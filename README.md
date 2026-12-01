@@ -4,7 +4,7 @@ Private development tool for Millennium Dawn. Existing extension identifier: `lo
 
 ## Changes in 0.7.7
 
-New and existing trait edits share a staged document, with one final Apply All or Review Diff. Valid form changes are staged automatically; draft localization uses snapshots to reject conflicting edits. Duplicate archetypes are indexed from verified MD equipment files. The existing 0.7.6 draft format remains supported for finishing a previously saved draft. Live testing is required.
+New and existing trait edits share a staged document, with one final Apply All or Review Diff. Valid form changes are staged automatically; pending form input is stored separately so invalid or interrupted input can be restored. Draft localization uses snapshots to reject conflicting edits. Delete traits and heading editing retain their earlier workflow; finish or discard a draft before using those operations. Raw code must be staged separately from structured field changes. The final Apply writes editor buffers; use VS Code Save All for disk writes. Duplicate archetypes are indexed from verified MD equipment files. The existing 0.7.6 draft format remains supported for finishing a previously saved draft. Live testing is required.
 
 ## Changes in 0.7.6
 

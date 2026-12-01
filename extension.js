@@ -95,11 +95,14 @@ function activate(context){
     const draftKey='mdMioStudio.draft:'+doc.uri.toString();let draft=context.workspaceState.get(draftKey,null)||null;
     const digest=s=>crypto.createHash('sha256').update(s).digest('hex');
     let draftInfo=null,committingDraft=false;
+    const formKey=draftKey+':input';let pendingInput=context.workspaceState.get(formKey,null)||null,inputWrites=Promise.resolve();
+    function rememberInput(next){pendingInput=next;inputWrites=inputWrites.catch(()=>{}).then(()=>context.workspaceState.update(formKey,next));return inputWrites;}
+    async function clearInput(id){if(id===undefined||pendingInput?.id===id)await rememberInput(null);}
     async function persistDraft(next){await context.workspaceState.update(draftKey,next);draft=next;}
-    async function draftRender(){
+    async function draftRender(baseInfo){
       if(!draft||draft.org!==org)return;
       const changed=draft.base!==digest(doc.getText());
-      if(draft.batch){await batchRender(changed);return;}
+      if(draft.batch){await batchRender(changed,baseInfo);return;}
       const info=await engine.call('inspect',{text:draft.text,organization:org});
       const t=info.traits.find(t=>t.id===draft.token);
       if(!t)throw new Error('Draft trait missing');
@@ -107,9 +110,9 @@ function activate(context){
       draftInfo=info;
       send({type:'draftState',info,token:draft.token,stale:changed,warnings:draft.warnings||[],files:[path.basename(doc.uri.fsPath),path.basename(draft.locFile)],summary:{modifiers:Object.values(t.bonuses).reduce((a,b)=>a+Object.keys(b).length,0),links:t.parents.length+t.exclusive.length,keys:draft.description?2:1},name:draft.name});
     }
-    async function batchRender(stale){
+    async function batchRender(stale,baseInfo){
       const info=await engine.call('inspect',{text:draft.text,organization:org});
-      const original=await engine.call('inspect',{text:draft.original,organization:org});
+      const original=!stale&&baseInfo?baseInfo:await engine.call('inspect',{text:draft.original,organization:org});
       const old=new Map(original.traits.map(t=>[t.id,t]));const changed=[];
       for(const t of info.traits){const prior=old.get(t.id),loc=draft.names[t.id];if(loc)Object.assign(t,{display_name:loc.name,description:loc.description,localized:true});if(!prior||prior.raw!==t.raw||loc){t.draft=true;t.newDraft=!prior;changed.push(t.id);}}
       const deleted=original.traits.filter(t=>!info.traits.some(n=>n.id===t.id)).map(t=>t.id);
@@ -124,17 +127,20 @@ function activate(context){
       if(fresh||name.trim()!==(prior?.name??t.display_name)||(!t.localized&&!prior))entries[t.name]=name.trim();
       if((fresh&&description.trim())||(!fresh&&description.trim()!==(prior?.description??t.description)))entries[t.name+'_desc']=description.trim();
       if(!Object.keys(entries).length)return;
+      const info=await engine.call('inspect',{text:next.text,organization:org});const shared=info.traits.filter(a=>a.name===t.name);
+      if(!fresh&&shared.length>1&&await vscode.window.showWarningMessage('This localization key is shared. Update every reference?','Apply','Cancel')!=='Apply')throw new Error('Shared localization edit canceled');
       const source=t.loc_sources||[],desc=t.desc_sources||[];
       if(!fresh){existing[t.name]=source;existing[t.name+'_desc']=desc;}
       if(prior?.paths)for(const [key,rel] of Object.entries(prior.paths))existing[key]=[rel];
       const plans=await locPlans(entries,existing,preferred||prior?.paths?.[t.name]||(source.length===1?source[0]:''),[t.name,t.name+'_desc',...((await engine.call('inspect',{text:next.text,organization:org})).traits.filter(a=>a.editable).flatMap(a=>[a.name,a.name+'_desc']))],next.locations);
       if(!plans)throw new Error('Localization staging canceled');const paths={...(prior?.paths||{})};
       for(const plan of plans){const rel=relativeLoc(plan.d);const old=next.locations[rel];next.locations[rel]={base:old?.base||digest(plan.d.getText()),next:plan.next};for(const key of Object.keys(plan.entries))paths[key]=rel;}
-      next.names[t.id]={name:name.trim(),description:description.trim(),paths};
+      for(const a of shared.length?shared:[t])next.names[a.id]={name:name.trim(),description:description.trim(),paths};
     }
     async function batchStage(m,text,unchanged){
       if(draft&&!draft.batch)throw new Error('Apply or discard the draft from 0.7.6 before starting unified editing');
       if(draft)await draftCheckBase();
+      if(pendingInput&&pendingInput.base!==digest(text))throw new Error('Source changed since input was entered; discard the pending input to continue');
       const next=draft?JSON.parse(JSON.stringify(draft)):newBatch(text,m.trait);
       const action=m.action,fields={text:next.text,organization:org,trait:String(m.trait)},info=await engine.call('inspect',fields),t=info.traits.find(t=>t.id===m.trait);let result;
       if(action==='create'){
@@ -146,7 +152,6 @@ function activate(context){
       }else{
         if(!t?.editable||t.initial)throw new Error('Select local non-initial trait');
         if(action==='localization'){
-          if(info.traits.filter(a=>a.name===t.name).length>1&&await vscode.window.showWarningMessage('This localization key is shared. Update every reference?','Apply','Cancel')!=='Apply')return;
           await batchLoc(next,t,m.name,m.description);
         }else if(action==='pickEquipment'){
           let all=[],offset=0;do{const page=await engine.call('library',{...fields,kind:'equipment',offset});all.push(...page.rows);offset+=page.limit;if(offset>=page.total)break;}while(offset<10000);
@@ -155,20 +160,21 @@ function activate(context){
           const f=m.form;if(!f||typeof f.name!=='string'||!f.name.trim()||typeof f.description!=='string'||!Array.isArray(f.values)||f.values.length>200)throw new Error('Invalid draft form');
           if(f.name!== (next.names[t.id]?.name??t.display_name)||f.description!==(next.names[t.id]?.description??t.description))await batchLoc(next,t,f.name,f.description);
           if(f.values.length){result=await engine.call('patch',{...fields,values:f.values});fields.text=result.text;}
+          if(!f.position||!Number.isSafeInteger(f.position.x)||!Number.isSafeInteger(f.position.y))throw new Error('Invalid draft coordinates');
           if(f.position&&(f.position.x!==t.ax||f.position.y!==t.ay)){result=await engine.call('patch',{...fields,x:f.position.x,y:f.position.y});fields.text=result.text;}
           if(f.dependencies){result=await engine.call('dependencies',{...fields,dependencies:f.dependencies});fields.text=result.text;}
-          if(f.raw!==undefined){result=await engine.call('patch',{...fields,raw:f.raw});fields.text=result.text;}
+          if(f.raw!==undefined){if(f.values.length||f.dependencies||f.position.x!==t.ax||f.position.y!==t.ay)throw new Error('Stage raw code separately from structured edits');result=await engine.call('patch',{...fields,raw:f.raw});fields.text=result.text;}
         }else if(['icon','modifier','modifier_batch','dependencies','move','values','raw','equipment'].includes(action)){
           const op=['move','values','raw'].includes(action)?'patch':action,args={...fields};for(const k of ['icon','block','key','value','items','dependencies','x','y','values','raw','ids'])if(m[k]!==undefined)args[k]=m[k];if(action==='modifier')args.action=m.modAction;result=await engine.call(op,args);
         }else throw new Error('Unsupported staged operation');
         if(result)next.text=result.text;next.token=t.id;
       }
       if(!unchanged())throw new Error('Source changed; staged operation rejected');
-      if(next.text===next.original&&!Object.keys(next.locations).length){if(draft)await clearDraft();return;}
+      if(next.text===next.original&&!Object.keys(next.locations).length){await clearDraft();return;}
       await persistDraft(next);selectedId=next.token;
     }
     async function batchApply(m,text,version,unchanged){
-      await draftCheckBase();if(m.form)await batchStage({action:'form',trait:m.trait,form:m.form},text,unchanged);
+      if(draft)await draftCheckBase();if(m.form){await batchStage({action:'form',trait:m.trait,form:m.form},text,unchanged);await clearInput(m.inputId);}if(pendingInput)throw new Error('Pending input has not been validated; correct it before Apply');
       if(!draft?.batch)return;
       const current=await engine.call('inspect',{text,organization:org}),next=await engine.call('inspect',{text:draft.text,organization:org});
       const added=next.errors.filter(e=>!current.errors.includes(e));if(added.length)throw new Error(added.join('; '));
@@ -176,7 +182,7 @@ function activate(context){
       const changes=[{d:doc,version,old:text,next:draft.text}];
       for(const [rel,plan] of Object.entries(draft.locations)){const d=await locDocument(rel),old=d.getText();if(digest(old)!==plan.base)throw new Error('Localization changed: '+rel+' — draft preserved');changes.push({d,version:d.version,old,next:plan.next});}
       const ok=m.review?await previewApply(changes,'Apply all draft changes?',unchanged):await applyPlans(changes,unchanged);
-      if(ok){const token=draft.token,remember=draft.rememberLoc;await clearDraft();selectedId=token;followRequest={org,id:token};if(remember){locPrefs={...locPrefs,[org]:remember};await context.workspaceState.update(locPrefKey,locPrefs);}await openCode(doc);}
+      if(ok){const token=draft.token,remember=draft.rememberLoc,loc=draft.names[token]?.paths;await clearDraft();selectedId=token;followRequest={org,id:token};if(remember){locPrefs={...locPrefs,[org]:remember};await context.workspaceState.update(locPrefKey,locPrefs);}if(loc&&draftInfo===null){const rel=Object.values(loc)[0];if(rel){try{const d=await locDocument(rel),key=next.traits.find(t=>t.id===token)?.name,row=resolveKey(indexLines(d.getText()),key);if(row){const pos=d.positionAt(row.valueStart);await openCode(d,new vscode.Range(pos,pos));}}catch(e){send({type:'navStatus',message:'Applied; localization navigation unavailable: '+e.message});}}}await openCode(doc);}
     }
     async function clearDraft(){await persistDraft(null);draftInfo=null;send({type:'draftClosed'});}
     async function draftCheckBase(){if(!draft||draft.org!==org||draft.base!==digest(doc.getText()))throw new Error('Source changed since draft creation. Discard and recreate the draft.');}
@@ -222,7 +228,7 @@ function activate(context){
       const text=doc.getText(),version=doc.version;
       try{
         const nextOutline=outlineVersion===version?outline:await engine.call('outline',{text});if(ticket!==generation||version!==doc.version||dead)return;
-        outline=nextOutline;outlineVersion=version;const ids=outline.map(o=>o.id);if(!ids.includes(org))org=draft&&ids.includes(draft.org)?draft.org:ids[0]||'';
+        outline=nextOutline;outlineVersion=version;const ids=outline.map(o=>o.id);if(!ids.includes(org))org=draft&&ids.includes(draft.org)?draft.org:pendingInput&&ids.includes(pendingInput.org)?pendingInput.org:ids[0]||'';
         if(draft&&!ids.includes(draft.org)){send({type:'draftOrphan',message:'The draft MIO no longer exists in source. Discard the saved draft to continue.'});}
         const currentOrg=org,info=org?await engine.call('inspect',{text,organization:org}):null;
         if(ticket!==generation||version!==doc.version||dead||editing)return;
@@ -230,7 +236,7 @@ function activate(context){
         if(pending)selectedId=pending;
         if(selectedId&&!info?.traits.some(t=>t.id===selectedId))selectedId=null;
         send({type:'state',ids,org,info,version,reviews:reviews[org]||{},selected:selectedId,locRevision,guides:guidePrefs[org]||null});
-        const range=selectedId?sourceRange(selectedId):null;for(const editor of vscode.window.visibleTextEditors.filter(sameDoc))editor.setDecorations(highlight,range?[range]:[]);if(pending&&selectedId)reveal(selectedId);if(draft?.org===org)await draftRender();
+        const range=selectedId?sourceRange(selectedId):null;for(const editor of vscode.window.visibleTextEditors.filter(sameDoc))editor.setDecorations(highlight,range?[range]:[]);if(pending&&selectedId)reveal(selectedId);if(draft?.org===org)await draftRender(info);if(pendingInput?.org===org)send({type:'restoreInput',input:pendingInput,stale:pendingInput.base!==digest(text)});
       }catch(e){if(ticket===generation)send({type:'invalid',message:e.message});}
     }
     async function scan(force=false){
@@ -341,6 +347,10 @@ function activate(context){
       if(m.type==='reviewDecision'){
         if(pendingReview?.id===m.id&&['Apply','Cancel'].includes(m.choice)){const p=pendingReview;pendingReview=null;p.resolve(m.choice);}return;
       }
+      if(m.type==='rememberInput'){
+        if(typeof m.id!=='string'||m.org!==org||m.version!==doc.version||!m.form||typeof m.trait!=='string')return;
+        await rememberInput({id:m.id,org,trait:m.trait,base:digest(doc.getText()),form:m.form});return;
+      }
       if(editing)return;
       if(m.type==='ready'){if(ready)await refresh();else await scan(false);return;}
       if(m.type==='scan'){await scan(true);return;}
@@ -350,15 +360,15 @@ function activate(context){
         if(m.org!==org||![m.x,m.y].every(v=>Number.isSafeInteger(v)&&Math.abs(v)<=100000)||typeof m.showX!=='boolean'||typeof m.showY!=='boolean')return;
         guidePrefs={...guidePrefs,[org]:{x:m.x,y:m.y,showX:m.showX,showY:m.showY}};await context.workspaceState.update(guideKey,guidePrefs);return;
       }
-      if(m.type==='org'){if(draft){send({type:'draftBlocked',message:'Apply or discard the current draft before switching MIO.'});return;}if(!outline.some(o=>o.id===m.org))return;org=String(m.org);localIds.clear();selectedId=null;followRequest=null;for(const e of vscode.window.visibleTextEditors.filter(sameDoc))e.setDecorations(highlight,[]);await refresh();return;}
-      if(m.type==='draftDiscard'){editing=true;ownsEdit=true;await clearDraft();return;}
+      if(m.type==='org'){if(draft||pendingInput){send({type:'draftBlocked',message:'Apply or discard the current draft before switching MIO.'});return;}if(!outline.some(o=>o.id===m.org))return;org=String(m.org);localIds.clear();selectedId=null;followRequest=null;for(const e of vscode.window.visibleTextEditors.filter(sameDoc))e.setDecorations(highlight,[]);await refresh();return;}
+      if(m.type==='draftDiscard'){editing=true;ownsEdit=true;await clearInput();await clearDraft();return;}
       if(m.version!==doc.version||m.org!==org||(m.locRevision!==undefined&&m.locRevision!==locRevision)||pendingLocSync.size)throw new Error('Document changed; retry after refresh');
-      if(m.type==='select'){if(draft?.batch){selectedId=String(m.trait);return;}reveal(String(m.trait));return;}
+      if(m.type==='select'){if(draft?.batch){selectedId=String(m.trait);draft.token=selectedId;return;}reveal(String(m.trait));return;}
       const text=doc.getText(),version=doc.version,organization=org,localizationRevision=locRevision;
       const unchanged=()=>doc.version===version&&org===organization&&locRevision===localizationRevision;
       if(m.type==='batchStage'||m.type==='batchApply'){
         editing=true;ownsEdit=true;
-        if(m.type==='batchStage')await batchStage(m,text,unchanged);else if(draft?.batch)await batchApply(m,text,version,unchanged);return;
+        if(m.type==='batchStage'){await batchStage(m,text,unchanged);if(m.action==='form')await clearInput(m.inputId);}else if(draft?.batch||(!draft&&m.form))await batchApply(m,text,version,unchanged);return;
       }
       if(m.type==='draftApply'){
         editing=true;ownsEdit=true;await draftCheckBase();const pending=await stagePending(m.pendingFields);if(!unchanged())throw new Error('Source changed; retry');await persistDraft(pending);await checkNewToken(draft.token);

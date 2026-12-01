@@ -56,7 +56,7 @@ class Catalogue:
         self.org={}; self.equipment={}; self.groups={}; self.categories={}; self.icons={}; self.icon_paths={}; self.icon_cache={}; self.icon_file_cache={}; self.game_root=None; self.mods={}; self.samples=collections.defaultdict(list); self.loc={}; self.loc_files={}; self.loc_sources={}; self.mio_icons=set(); self.errors=[]; self.files=0; self.fingerprint=''; self.asset_root=None; self.scan_stats={}
     # Cache only parsed source contributions, never executable data or edits. A file's
     # stat signature is checked on every scan, including additions/deletions.
-    CACHE_SCHEMA=1
+    CACHE_SCHEMA=2
     CACHE_FIELDS=('org','equipment','groups','categories','icons','icon_paths','mods','samples','loc_files')
     SOURCE_DIRS={'organizations','equipment','equipment_groups','technologies','modifiers','interface','localisation','localization'}
     def _index_input(self,path,b):
