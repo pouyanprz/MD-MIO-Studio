@@ -2,6 +2,9 @@
 
 ## 0.7.7 — Unified Draft & Stability
 
+- Add persistent staged Undo/Redo (up to 20 steps per direction, bounded memory), with native text-field undo and a separate native file history after Apply All.
+- Highlight selected trait blocks in the source editor and uniquely resolved name/description rows in visible localization editors; do not open extra groups.
+
 - Preserve the camera's grid-relative center, zoom percentage and aspect ratio when switching Compact, Detailed or Hover modes; only Fit resets the view.
 
 - Stage creation, movement, modifier, icon, equipment, dependency, and localization changes across traits before one final WorkspaceEdit.

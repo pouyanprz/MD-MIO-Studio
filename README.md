@@ -4,6 +4,8 @@ Private development tool for Millennium Dawn. Existing extension identifier: `lo
 
 ## Changes in 0.7.7
 
+Draft Undo/Redo is available via the draft toolbar and Ctrl+Z/Ctrl+Y (Ctrl+Shift+Z also redoes) when focus is outside text fields. Validated edits are recorded as steps, not individual keystrokes; new edits invalidate the redo branch. History is stored with the draft, limited to 20 snapshots per direction and approximately 16 MiB per direction (retaining at least one step). Apply All or Discard All clears the draft history. Existing source and localization highlights use real source ranges; new uncommitted traits have no source range to highlight.
+
 New and existing trait edits share a staged document, with one final Apply All or Review Diff. Valid form changes are staged automatically; pending inspector form input is stored separately so invalid or interrupted input can be restored. Inputs in the initial create dialog and unapplied modifier-library queue are not persisted; use Create draft and Add to draft first. Draft localization uses snapshots to reject conflicting edits. Delete traits and heading editing retain their earlier workflow; finish or discard a draft before using those operations. Raw code must be staged separately from structured field changes. The final Apply writes editor buffers; use VS Code Save All for disk writes. Duplicate archetypes are indexed from verified MD equipment files. The existing 0.7.6 draft format remains supported for finishing a previously saved draft. Live testing is required.
 
 ## Changes in 0.7.6
