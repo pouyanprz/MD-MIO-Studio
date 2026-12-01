@@ -1,6 +1,10 @@
-# MD MIO Studio 0.8.7 — Smart Connection Routing
+# MD MIO Studio 0.9.0 — Diagnostics & Validation
 
 Private development tool for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the versioned VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
+
+## Changes in 0.9.0
+
+Open **Diagnostics** in the tree footer for structured errors, warnings and information, severity/search filters and source/trait navigation. Optional tree indicators are independent of review colors and selection. Current reports follow the source or staged Draft, including staged English localization. **Workspace Audit / Scan All** checks the indexed organization snapshot plus the current editor/Draft without writing files or decoding all trait icons. Scan All does not rebuild the catalogue; use existing Rescan after external changes. Audit counts include all findings; only the first 60 findings per organization are shown in the workspace summary. Optional localization/icon fallbacks, incomplete catalogues and inheritance overrides are treated conservatively. Observed modifiers are not a complete engine registry. Runtime conditions, full equipment-category semantics, shadowed duplicate MIO definitions and other unsaved editors are not exhaustively validated. Existing edit validation and source files are unchanged.
 
 ## Changes in 0.8.7
 

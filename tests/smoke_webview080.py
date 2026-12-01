@@ -103,6 +103,35 @@ with sync_playwright() as pw:
  page.locator('#tree').focus();page.keyboard.press('Escape');assert page.locator('.groupSelected').count()==0
  edge=page.locator('.edge[data-from="A"][data-to="B"]');before=edge.get_attribute('d');a=point(0,0);b=point(0,1);page.mouse.move(*a);page.mouse.down();page.mouse.move(*b,steps=6);assert edge.get_attribute('d')!=before
  page.keyboard.press('Escape');page.mouse.up();assert edge.get_attribute('d')==before
+ # Diagnostics use the real structured bridge output and independent indicators.
+ invalid_source='''ORG={allowed={always=yes}
+ trait={token=A position={x=0 y=0} all_parents={MISSING}}
+ trait={token=B position={x=1 y=0}}
+ }'''
+ invalid_info=run({'op':'inspect','text':invalid_source,'organization':org},cat)
+ state(invalid_info,'B');page.locator('#diagnosticMarkers').check();assert page.locator('.node[data-id="A"] .diagnosticMarker.error').count()==1
+ page.locator('#openDiagnostics').click();assert page.locator('#diagnosticDialog').is_visible();assert 'Dependency target missing: MISSING' in page.locator('#diagIssues').inner_text()
+ page.locator('#diagSeverity').select_option('error');assert page.locator('#diagIssues .diagIssue.info').count()==0
+ page.locator('#diagIssues .diagIssue').filter(has_text='Dependency target missing').get_by_role('button',name='Trait',exact=True).click()
+ assert page.locator('#diagnosticDialog').is_hidden();assert page.locator('.node.active').get_attribute('data-id')=='A'
+ page.locator('#openDiagnostics').click();page.locator('#diagScan').click();req=last('diagnosticAudit')
+ audit_data=run({'op':'diagnostic_audit','source':'fixture.txt','text':invalid_source},cat)
+ dispatch({'type':'diagnosticAudit','request':req['request'],'data':audit_data})
+ page.locator('#diagOrganizations .diagOrg').filter(has_text='ORG').click();assert 'Dependency target missing' in page.locator('#diagIssues').inner_text()
+ # The selected organization button is replaced during render; focus may be body.
+ before_close=page.evaluate("sent.filter(m=>m.type==='batchStage').length")
+ before_selection=page.locator('.node.active').get_attribute('data-id')
+ page.keyboard.press('Escape');assert page.locator('#diagnosticDialog').is_hidden()
+ assert page.locator('.node.active').get_attribute('data-id')==before_selection
+ assert page.evaluate("sent.filter(m=>m.type==='batchStage').length")==before_close
+ # Also close when an input has focus, and verify that Designer shortcuts do not fire.
+ page.locator('#openDiagnostics').click();page.locator('#diagSearch').fill('missing')
+ page.keyboard.press('Escape');assert page.locator('#diagnosticDialog').is_hidden()
+ assert page.locator('.node.active').get_attribute('data-id')==before_selection
+ page.locator('#openDiagnostics').click();page.locator('#diagSearch').fill('')
+ page.locator('#diagClose').click();assert page.locator('#diagnosticDialog').is_hidden()
+ page.locator('#diagnosticMarkers').uncheck();assert page.locator('.diagnosticMarker').count()==0
+ state(info,'A')
  # Smart routing: unrelated blocker changes an edge during a snapped drag.
  routing_source='''ORG = {
  allowed = { always = yes }
