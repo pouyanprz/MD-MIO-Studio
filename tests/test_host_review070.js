@@ -131,6 +131,9 @@ async function send(type,extra){const start=out.length;const work=msgs.fire({typ
  assert.equal(latest().info.headers[headingIndex].text,'ORG_b1_header');
  const groupCode=d.getText(),groupLoc=l.getText(),groupCount=applied;
  const a=latest().info.traits.find(t=>t.id==='A'),bb=latest().info.traits.find(t=>t.id==='B');
+ await msg('connectionValidate',{trait:'A',request:71,options:[{kind:'all_parents',dependencies:{all_parents:['B'],any_parent:[],mutually_exclusive:[]}}]});assert.equal(out.filter(m=>m.type==='connectionValidate').at(-1).results.all_parents.valid,true);
+ await msg('connectionValidate',{trait:'B',request:72,options:[{kind:'all_parents',dependencies:{all_parents:['A'],any_parent:[],mutually_exclusive:[]}}]});assert.equal(out.filter(m=>m.type==='connectionValidate').at(-1).results.all_parents.valid,false);assert.equal(d.getText(),groupCode);
+ await msg('uiPrefs',{rawHeight:145,reviewColors:false});assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).rawHeight,145);assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).reviewColors,false);
  await msg('rawValidate',{raw:'trait = { token = A',request:1});assert.equal(out.filter(m=>m.type==='rawValidate').at(-1).valid,false);
  await msg('rawValidate',{raw:a.raw,request:2});assert.equal(out.filter(m=>m.type==='rawValidate').at(-1).valid,true);
  await msg('rawOptions',{query:'military_industrial',request:3});assert.ok(out.filter(m=>m.type==='rawOptions').at(-1).options.includes('military_industrial_organization_task_capacity'));

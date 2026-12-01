@@ -59,3 +59,22 @@ body.inspectorHidden main{grid-template-columns:minmax(0,1fr)}body.inspectorHidd
 #rawInlineHost .inlineResizeHandle{display:block;position:absolute;bottom:0;left:0;right:0;height:7px;cursor:ns-resize;touch-action:none;z-index:4;border-top:1px solid var(--border)}
 #rawInlineHost .inlineResizeHandle:hover,#rawInlineHost .inlineResizeHandle:active{background:var(--accent)}
 #rawExpandedHost .inlineResizeHandle{display:none}
+
+/* Direct handles and validated connections. */
+.node .connectionHandle{opacity:0;pointer-events:none;fill:var(--card);stroke:var(--accent);stroke-width:2;cursor:crosshair}
+.node:hover .connectionHandle,.node.active .connectionHandle,.node.groupSelected .connectionHandle,.node.connectModeNode .connectionHandle{opacity:1;pointer-events:all}
+.node .connectionHandle:hover{fill:var(--accent);stroke-width:3}
+.node.connectValid rect.nodebody{stroke:#65b58d!important;stroke-width:3}
+.node.connectInvalid rect.nodebody{stroke:#e25555!important;stroke-width:3}
+#tempConnection{pointer-events:none}
+#tempConnection .tempConnection{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-dasharray:6 4;pointer-events:none}
+#tempConnection.connectionValid .tempConnection{stroke:#65b58d}
+#tempConnection.connectionInvalid .tempConnection{stroke:#e25555}
+.edge.edgeSelected{stroke:var(--accent);stroke-width:3.5;opacity:1}
+.connectionStatus{font-size:11px;color:var(--muted);padding:4px 8px;white-space:normal}
+#connectionMenu .connectionOption{display:flex;align-items:center;gap:8px;white-space:nowrap;min-width:190px}
+.connectionOption kbd{margin-left:auto;font-size:10px;color:var(--muted)}
+.connectionSwatch{width:24px;border-top:2px solid #8796a2;display:inline-block}
+.connectionSwatch.any_parent{border-top:2px dashed #d1b275}
+.connectionSwatch.mutually_exclusive{border-top:2px dotted var(--red)}
+.connectionSwatch.remove{border-color:var(--red)}

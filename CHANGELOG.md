@@ -2,6 +2,10 @@
 
 ## 0.8.2 — Connection & Review Workflow
 
+- Enable direct handle dragging and retained Connect Mode; preview valid targets, select a connection type with 1/2/3, and validate changes through the engine before staging.
+- Connect multiple selected traits to a local target in one undoable operation; keep advanced N-of-M rules read-only.
+- Live line movement for individual and grouped drag; select and remove connections separately from traits.
+- Smart clipboard focus, preserving native text copy/paste and queuing an immediate paste while the clipboard is being filled.
 - Retain the Description fields in a disabled On Hold state; stop creating description localization while preserving existing keys.
 - Shorter inline code editor with a bottom-edge resize handle, saved height, and collapse control.
 - Independent review colors, selection outlines and draft outlines, with a saved visibility toggle.
