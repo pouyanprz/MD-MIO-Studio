@@ -1,6 +1,7 @@
 """Read-only process bridge. All file writes are handled by the VS Code host."""
 import json, sys, pathlib, re, math
 from functools import lru_cache
+from group080 import group_move, group_delete, group_paste, raw_checked, raw_options
 from edit060 import edit_trait, catalogue_rows, localized_entries, patch_loc, unescape_loc, multiline_block, source_eol, field_indent, insert_fields, modifier_value, validate_typed_changes
 from core import Catalogue, parse, children, inspect, patch_trait, balance, get, val, words, BONUS
 
@@ -131,12 +132,23 @@ def run(req, cat):
                 if t.key not in ('trait','initial_trait'): continue
                 token=next((x.value.strip('"') for x in children(t) if x.key=='token' and isinstance(x.value,str)), '__initial__' if t.key=='initial_trait' else '')
                 if token: traits.append({'id':token,'start':offset(t.start),'end':offset(t.end)})
-            result.append({'id':n.key,'start':offset(n.start),'end':offset(n.end),'traits':traits})
+            headers=[{'key':val(children(h),'text'),'start':offset(h.start),'end':offset(h.end)} for h in children(n) if h.key=='tree_header_text']
+            result.append({'id':n.key,'start':offset(n.start),'end':offset(n.end),'traits':traits,'headers':headers})
         return result
     matches=[n for n in nodes if n.key==req['organization']]
     if len(matches)!=1: raise ValueError('Organization missing or duplicate')
     n=matches[0]; fragment=text[n.start:n.end]; info=inspect(fragment,cat)
     if op=='inspect': return cat.decorate(info)
+    if op=='raw_options':return raw_options(fragment,info,cat,req)
+    if op in ('raw_validate','raw_edit'):
+        changed,after=raw_checked(fragment,info,cat,req)
+        return {'text':text[:n.start]+changed+text[n.end:],'warnings':after['warnings'],'errors':[]}
+    if op in ('group_move','group_delete','group_paste'):
+        entries=[]
+        if op=='group_move':changed=group_move(fragment,info,cat,req)
+        elif op=='group_delete':changed=group_delete(fragment,info,cat,req)
+        else:changed,entries=group_paste(fragment,info,cat,req,text)
+        return {'text':text[:n.start]+changed+text[n.end:],'entries':entries}
     if op=='heading_options':
         prefix=req['organization']+'_b'; pattern=re.compile(re.escape(prefix)+r'(\d+)_header(?![\w.:-])'); found=set()
         for k in cat.loc_sources:found.update(int(m.group(1)) for m in pattern.finditer(k))
