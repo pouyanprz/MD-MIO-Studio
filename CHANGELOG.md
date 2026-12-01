@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.7.10 — Smart Headings & Trait Clipboard
+
+- Generate sequential heading keys from existing source, indexed English localization and staged entries; edit display labels and choose localization destination in one draft workflow.
+- Validate task-capacity integers and existing localization keys for custom modifier tooltips in the UI and engine; provide unit step controls for carrier size and entrenchment without restricting precision.
+- Add Ctrl+C/Ctrl+V and context-menu trait snapshot copying and pasting within the current organization, with editable placement and shared draft history.
+- Preserve ordinary text clipboard behavior and validate copied links through the existing engine.
+
+## 0.7.9 — Draft History & Display Fixes
+
+- Stage heading creation, editing and removal with shared Apply All and draft Undo/Redo.
+- Wrap detailed modifier labels without cutting off numeric values and preserve inspector numeric controls in narrow layouts.
+- Exercise staged history across heading, icon, equipment, modifier, dependency, raw code, localization, all four creation modes and movement operations, including redo branching.
+- Retain initial Fit when switching organizations.
+
+## 0.7.8 — Camera Recovery & Unified Draft
+
+- Guard initial Fit against hidden, zero-sized and transiently collapsed viewports.
+- Refit when a usable viewport becomes available; preserve the camera center and zoom percentage on subsequent resize.
+- Assign a distinct package version to the corrected test build. Includes the unreleased 0.7.7 changes listed below.
+
+## 0.7.7 — Unified Draft & Stability
+
+- Add persistent staged Undo/Redo (up to 20 steps per direction, bounded memory), with native text-field undo and a separate native file history after Apply All.
+- Highlight selected trait blocks in the source editor and uniquely resolved name/description rows in visible localization editors; do not open extra groups.
+
+- Preserve the camera's grid-relative center, zoom percentage and aspect ratio when switching Compact, Detailed or Hover modes; only Fit resets the view.
+
+- Stage creation, movement, modifier, icon, equipment, dependency, and localization changes across traits before one final WorkspaceEdit.
+- Autosave valid form changes to the draft; show a dirty status, collapse warnings, distinguish draft nodes and preserve camera on draft refresh.
+- Reject source and localization conflicts without discarding staged changes.
+- Index equipment duplicate archetypes from MD source and invalidate old catalogue caches.
+
 ## 0.7.6 — Draft Trait Workflow
 
 - Stage new traits in the tree and edit their data before changing MD source.

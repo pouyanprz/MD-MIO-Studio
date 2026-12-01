@@ -6,6 +6,25 @@ LOC=re.compile(r'^([ \t]*)([^\s:#]+):(\d*)[ \t]+"((?:\\.|[^"\\])*)"([ \t]*(?:#[^
 def ident(v):
     if not isinstance(v,str) or not ID.fullmatch(v):raise ValueError('Invalid identifier')
     return v
+INTEGER_MODIFIERS={'military_industrial_organization_task_capacity'}
+TEXT_MODIFIERS={'custom_modifier_tooltip'}
+def modifier_value(key,value,cat):
+    value=str(value)
+    if key in TEXT_MODIFIERS:
+        ident(value)
+        if len(cat.loc_sources.get(value,[]))!=1:raise ValueError('Choose an existing unique localization key: '+value)
+    elif key in INTEGER_MODIFIERS:
+        if not re.fullmatch(r'[+-]?\d+',value):raise ValueError(key+' requires an integer')
+    elif not re.fullmatch(r'[+-]?(?:\d+(?:\.\d*)?|\.\d+)',value):raise ValueError('Invalid numeric modifier value')
+    return value
+def validate_typed_changes(before,after,cat):
+    old={t['id']:t for t in before['traits']}
+    for t in after['traits']:
+        prior=old.get(t['id'],{}).get('bonuses',{})
+        for block,values in t['bonuses'].items():
+            for key,value in values.items():
+                if key in INTEGER_MODIFIERS|TEXT_MODIFIERS and value!=prior.get(block,{}).get(key):
+                    modifier_value(key,value,cat)
 def localized_entries(text):
     return [(m[2],m[4]) for m in LOC.finditer(text)]
 def escape_loc(v):
@@ -162,10 +181,17 @@ def edit_trait(fragment,info,cat,req):
         if type(x) is not int or type(y) is not int or max(abs(x),abs(y))>100000:raise ValueError('Invalid coordinates')
         if any(not a['initial'] and (a['ax'],a['ay'])==(x,y) for a in by.values()):raise ValueError('Position already occupied')
         mode=req.get('mode','new'); eol=source_eol(fragment)
-        if mode not in ('new','child','sibling','duplicate'):raise ValueError('Invalid creation mode')
-        if mode=='duplicate':
-            if not local:raise ValueError('Only local non-initial traits can be duplicated')
-            raw=t['raw']
+        if mode not in ('new','child','sibling','duplicate','paste'):raise ValueError('Invalid creation mode')
+        if mode in ('duplicate','paste'):
+            if mode=='duplicate':
+                if not local:raise ValueError('Only local non-initial traits can be duplicated')
+                raw=t['raw']
+            else:
+                raw=req.get('source_raw');parsed=parse(raw) if isinstance(raw,str) and len(raw)<=1000000 else []
+                if len(parsed)!=1 or parsed[0].key!='trait' or not isinstance(parsed[0].value,list):raise ValueError('Invalid copied trait')
+                source=children(parsed[0]);scope=words(source,'limit_to_equipment_type');icon=val(source,'icon')
+                if scope and not cat.expand(scope)<=cat.expand(info['scope']):raise ValueError('Copied equipment outside organization scope')
+                if icon and icon not in cat.icons:raise ValueError('Copied icon is not indexed')
             for k,v in [('token',token),('name',token),('relative_position_id',None),('mutually_exclusive',None),('position','{ x = '+str(x)+' y = '+str(y)+' }')]:raw=replace_field(raw,k,v)
             if req.get('icon'):
                 if req['icon'] not in cat.icons:raise ValueError('Unknown icon')
@@ -235,8 +261,8 @@ def edit_trait(fragment,info,cat,req):
         if bn and not isinstance(bn[0].value,list):raise ValueError('Unsupported modifier block')
         exists=[a for a in children(bn[0]) if a.key==key] if bn else []
         if action=='add':
-            value=str(req['value']);
-            if exists or not re.fullmatch(r'[+-]?(?:\d+(?:\.\d*)?|\.\d+)',value):raise ValueError('Duplicate modifier or invalid value')
+            value=modifier_value(key,req['value'],cat)
+            if exists:raise ValueError('Duplicate modifier')
             if bn:
                 a=bn[0]; eol=source_eol(raw); indent=field_indent(raw,a)
                 at=a.ve-1; line=raw.rfind('\n',a.vs,at)+1

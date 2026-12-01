@@ -1,6 +1,24 @@
-# MD MIO Studio 0.7.6 — Draft Trait Workflow
+# MD MIO Studio 0.7.10 — Smart Headings & Trait Clipboard
 
 Private development tool for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the versioned VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
+
+## Changes in 0.7.10
+
+Smart headings use a display name, existing localization file and a numbered `<organization>_bN_header` key. Numbering advances beyond matching source, indexed localization and staged keys; existing keys are retained when renaming. Heading removal retains localization, as before. Task capacity requires integer values; carrier size and entrenchment use unit step buttons without imposing an unverified integer-only restriction. Custom modifier tooltip uses an existing unique localization key. Other numeric modifiers retain decimal editing. Ctrl+C/Ctrl+V and tree context menus copy a snapshot of a local trait within the same organization and open the paste dialog with editable position, generated token and copied name/description. Relative position and mutual exclusion links are removed as in Duplicate; ordinary dependencies are validated. Text field clipboard shortcuts are unaffected. Clipboard is local to the editor session. All changes remain staged until Apply All.
+
+## Changes in 0.7.9
+
+Heading add/edit/remove now uses the same draft history and Apply All as trait edits. Detailed modifier rows wrap without truncating numeric values; the card still shows a limited number of rows and the tooltip contains the full list. Narrow inspector rows keep their numeric controls visible. Trait deletion retains its earlier protected direct workflow and native file undo. Switching MIOs intentionally fits the newly selected tree. The 0.7.9 package has a distinct internal version; the preceding test builds remain unpublished.
+
+## Changes in 0.7.8
+
+Defer initial Fit until the tree has a usable viewport, and preserve the camera center and zoom on real layout changes. This package has a distinct internal extension version from all 0.7.7 test builds. It includes the unreleased unified draft changes below. Live VS Code verification is pending.
+
+## Changes in 0.7.7
+
+Draft Undo/Redo is available via the draft toolbar and Ctrl+Z/Ctrl+Y (Ctrl+Shift+Z also redoes) when focus is outside text fields. Validated edits are recorded as steps, not individual keystrokes; new edits invalidate the redo branch. History is stored with the draft, limited to 20 snapshots per direction and approximately 16 MiB per direction (retaining at least one step). Apply All or Discard All clears the draft history. Existing source and localization highlights use real source ranges; new uncommitted traits have no source range to highlight.
+
+New and existing trait edits share a staged document, with one final Apply All or Review Diff. Valid form changes are staged automatically; pending inspector form input is stored separately so invalid or interrupted input can be restored. Inputs in the initial create dialog and unapplied modifier-library queue are not persisted; use Create draft and Add to draft first. Draft localization uses snapshots to reject conflicting edits. Trait deletion retains its earlier workflow; finish or discard a draft before deleting traits. Raw code must be staged separately from structured field changes. The final Apply writes editor buffers; use VS Code Save All for disk writes. Duplicate archetypes are indexed from verified MD equipment files. The existing 0.7.6 draft format remains supported for finishing a previously saved draft. Live testing is required.
 
 ## Changes in 0.7.6
 
@@ -33,7 +51,7 @@ Benchmark on the six uploaded MD source archives, median of three scans: 0.7.0 2
 ## Existing v0.7 features
 
 - **Connect**: toggle Connect in the toolbar, drag from one non-initial trait to another, then select All parents, Any parent or Mutually exclusive. Click or right-click a connection to change its type or remove it. Turn Connect off for normal dragging. Advanced N-of-M rules remain source-only. The target must be editable; both traits must be local for reciprocal exclusion. The bridge checks cycles, duplicates and direct contradictory prerequisites; this is not a full runtime unlock simulator.
-- **Card detail**: Compact, Detailed or Hover. Detailed displays up to five modifier rows plus a count; Hover and Detailed expose the complete raw modifier list in the tooltip. Raw numbers retain original scale rather than assuming percentage units. Switching display modes fits the view to the new grid.
+- **Card detail**: Compact, Detailed or Hover. Detailed displays up to five modifier rows plus a count; Hover and Detailed expose the complete raw modifier list in the tooltip. Raw numbers retain original scale rather than assuming percentage units. Switching display modes preserves the zoom percentage and grid-relative camera center in 0.7.7. Use Fit to reset the view.
 - **Modifiers**: in Inspector > Modifiers > Add modifiers, select scope, search, queue multiple observed modifiers and edit values. Apply selected once to review and commit the batch. No AI suggestions are made.
 - **Icons**: default library is MIO-related, with heuristic Air/Land/Naval/Other categories, search, cached file existence and previews, and Available only. Toggle All GFX or disable Available only for diagnostics. Missing or undecodable assets cannot be selected in the picker. Set `mdMioStudio.gameRoot` to the actual HOI4 installation and Rescan if needed; not every texture exists in the mod/game, and no placeholder art is fabricated. A page may contain fewer than 36 renderable icons if decoding fails.
 - **Create trait**: English localization file is selected from the parent/sibling source when unique, then a remembered choice, then a unique most-used localization file within the MIO. It can be changed in the form. Only files with an actual English header are indexed. In v0.7.2, new entries are inserted after the last matching local trait localization line in the selected file; otherwise the insertion point must be chosen explicitly. Copy source icon/equipment are explicit options. The generated token remains stable.

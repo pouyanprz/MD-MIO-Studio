@@ -1,7 +1,7 @@
 """Read-only process bridge. All file writes are handled by the VS Code host."""
 import json, sys, pathlib, re, math
 from functools import lru_cache
-from edit060 import edit_trait, catalogue_rows, localized_entries, patch_loc, unescape_loc, multiline_block, source_eol, field_indent, insert_fields
+from edit060 import edit_trait, catalogue_rows, localized_entries, patch_loc, unescape_loc, multiline_block, source_eol, field_indent, insert_fields, modifier_value, validate_typed_changes
 from core import Catalogue, parse, children, inspect, patch_trait, balance, get, val, words, BONUS
 
 def integer(v):
@@ -99,6 +99,7 @@ def run(req, cat):
     if op=='scan': return cat.scan(req['root'],req.get('game_root'),req.get('cache_path'),req.get('full',False))
     if op=='catalog': return cat.summary()
     if op=='loc_files': return sorted(cat.loc_files)
+    if op=='loc_key_sources': return {key:cat.loc_sources.get(key,[]) for key in req.get('keys',[])}
     if op=='loc_patch': return patch_loc(req['text'],req['entries'],req.get('anchor'))
     if op=='loc_sync':
         path=req['path']; old=cat.loc_files.get(path,{}); new=dict(localized_entries(req['text']))
@@ -136,6 +137,13 @@ def run(req, cat):
     if len(matches)!=1: raise ValueError('Organization missing or duplicate')
     n=matches[0]; fragment=text[n.start:n.end]; info=inspect(fragment,cat)
     if op=='inspect': return cat.decorate(info)
+    if op=='heading_options':
+        prefix=req['organization']+'_b'; pattern=re.compile(re.escape(prefix)+r'(\d+)_header(?![\w.:-])'); found=set()
+        for k in cat.loc_sources:found.update(int(m.group(1)) for m in pattern.finditer(k))
+        for key in req.get('staged_keys',[]):found.update(int(m.group(1)) for m in pattern.finditer(key))
+        for h in info['headers']:found.update(int(m.group(1)) for m in pattern.finditer(h['text']))
+        for item in cat.org.values():found.update(int(m.group(1)) for m in pattern.finditer(item['text']))
+        return {'key':prefix+str(max(found,default=0)+1)+'_header'}
     if op=='suggest': raise ValueError('Modifier suggestions are disabled')
     if op=='library': return catalogue_rows(cat,info,req)
     if op=='modifier_batch':
@@ -145,12 +153,12 @@ def run(req, cat):
         for item in items:
             if not isinstance(item,dict):raise ValueError('Invalid modifier entry')
             changed,_=edit_trait(changed,inspect(changed,cat),cat,{'op':'modifier','trait':req['trait'],'action':'add','block':item['block'],'key':item['key'],'value':item['value']})
-        after=inspect(changed,cat);added=set(after['errors'])-set(info['errors'])
+        after=inspect(changed,cat);validate_typed_changes(info,after,cat);added=set(after['errors'])-set(info['errors'])
         if added:raise ValueError('New validation errors: '+'; '.join(sorted(added)))
         return {'text':text[:n.start]+changed+text[n.end:],'selected':req['trait'],'warnings':after['warnings']}
     if op in ('create','delete','icon','equipment','modifier'):
         if op=='create' and any(a.key=='token' and isinstance(a.value,str) and a.value.strip('"')==req.get('token') for a in __import__('core').walk(nodes)):raise ValueError('Token already exists in current file')
-        changed,selected=edit_trait(fragment,info,cat,req); after=inspect(changed,cat)
+        changed,selected=edit_trait(fragment,info,cat,req); after=inspect(changed,cat);validate_typed_changes(info,after,cat)
         added=set(after['errors'])-set(info['errors'])
         if added:raise ValueError('New validation errors: '+'; '.join(sorted(added)))
         return {'text':text[:n.start]+changed+text[n.end:], 'selected':selected,'warnings':after['warnings']}
@@ -158,13 +166,13 @@ def run(req, cat):
     if op in ('patch','dependencies','header'):
         raw=req.get('raw')
         if 'values' in req:
-            import re
             t=next((x for x in info['traits'] if x['id']==req['trait'] and x['editable']),None)
             if not t:raise ValueError('Trait is read-only')
             raw=t['raw']; nodes=children(parse(raw)[0]); edits=[]
             for item in req['values']:
-                block,key,value=item['block'],item['key'],str(item['value'])
-                if block not in BONUS or not re.fullmatch(r'[+-]?(?:\d+(?:\.\d*)?|\.\d+)',value):raise ValueError('Invalid numeric modifier value')
+                block,key=item['block'],item['key']
+                if block not in BONUS:raise ValueError('Unknown modifier block')
+                value=modifier_value(key,item['value'],cat)
                 candidates=[n for n in nodes if n.key==block]
                 if len(candidates)!=1:raise ValueError('Modifier block missing or ambiguous')
                 matches=[n for n in children(candidates[0]) if n.key==key]
@@ -185,6 +193,7 @@ def run(req, cat):
             else:changed=patch_trait(fragment,cat,req['trait'],raw)
 
         after=inspect(changed,cat)
+        validate_typed_changes(info,after,cat)
         added=set(after['errors'])-set(info['errors'])
         if added: raise ValueError('New validation errors: '+'; '.join(sorted(added)))
         return {'text':text[:n.start]+changed+text[n.end:], 'warnings':after['warnings']}

@@ -15,6 +15,15 @@ class PerformanceTest(unittest.TestCase):
   c=Catalogue();c.loc_files={'a.yml':{'K':'old','A':'keep'},'b.yml':{'K':'winner'}};c.loc={'K':'winner','A':'keep'};c.loc_sources={'K':['a.yml','b.yml'],'A':['a.yml']}
   run({'op':'loc_sync','path':'a.yml','text':'l_english:\n K:0 "changed"\n A:0 "keep"\n'},c);self.assertEqual(c.loc['K'],'winner');self.assertEqual(c.loc['A'],'keep');self.assertEqual(c.loc_sources['K'],['a.yml','b.yml'])
   run({'op':'loc_sync','path':'b.yml','text':'l_english:\n Z:0 "new"\n'},c);self.assertEqual(c.loc['K'],'changed');self.assertEqual(c.loc_sources['K'],['a.yml']);self.assertEqual(c.loc['Z'],'new')
+ def test_duplicate_archetype_index(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=pathlib.Path(d);eq=root/'common/units/equipment';eq.mkdir(parents=True)
+   (eq/'MD_x_plane_airframes.txt').write_text('duplicate_archetypes = { small_plane_strike_airframe = { archetype = small_plane_airframe type = { tactical_bomber } } }')
+   c=Catalogue();c.scan(root);self.assertIn('small_plane_strike_airframe',c.equipment)
+   org='ORG = { equipment_type = { small_plane_strike_airframe not_defined_in_fixture } }'
+   info=run({'op':'inspect','organization':'ORG','text':org},c)
+   self.assertNotIn('Unverified equipment: small_plane_strike_airframe',info['warnings'])
+   self.assertIn('Unverified equipment: not_defined_in_fixture',info['warnings'])
  def test_real_archives_warm_cache_equivalence(self):
   with tempfile.TemporaryDirectory() as d:
    cache=pathlib.Path(d)/'cache.json';a=Catalogue();first=a.scan(os.environ['MD_TEST_SOURCE'],cache_path=cache);b=Catalogue();second=b.scan(os.environ['MD_TEST_SOURCE'],cache_path=cache)

@@ -56,7 +56,7 @@ class Catalogue:
         self.org={}; self.equipment={}; self.groups={}; self.categories={}; self.icons={}; self.icon_paths={}; self.icon_cache={}; self.icon_file_cache={}; self.game_root=None; self.mods={}; self.samples=collections.defaultdict(list); self.loc={}; self.loc_files={}; self.loc_sources={}; self.mio_icons=set(); self.errors=[]; self.files=0; self.fingerprint=''; self.asset_root=None; self.scan_stats={}
     # Cache only parsed source contributions, never executable data or edits. A file's
     # stat signature is checked on every scan, including additions/deletions.
-    CACHE_SCHEMA=1
+    CACHE_SCHEMA=2
     CACHE_FIELDS=('org','equipment','groups','categories','icons','icon_paths','mods','samples','loc_files')
     SOURCE_DIRS={'organizations','equipment','equipment_groups','technologies','modifiers','interface','localisation','localization'}
     def _index_input(self,path,b):
@@ -99,7 +99,7 @@ class Catalogue:
                 if n.key: self.groups[n.key]=words(children(n),'equipment_type')
         elif '/equipment/' in '/'+low:
             for n in ns:
-                if n.key=='equipments':
+                if n.key in ('equipments','duplicate_archetypes'):
                     for e in children(n):
                         if e.key: self.equipment[e.key]=path
         elif '/technologies/' in '/'+low:
@@ -234,7 +234,7 @@ class Catalogue:
         self.icon_cache[key]=result;return result
     def decorate(self,info):
         info['display_name']=self.loc.get(info['name'],info['name'])
-        for h in info.get('headers',[]): h['label']=self.loc.get(h['text'],h['text']); h['localized']=h['text'] in self.loc
+        for h in info.get('headers',[]): h['label']=self.loc.get(h['text'],h['text']); h['localized']=h['text'] in self.loc; h['loc_sources']=self.loc_sources.get(h['text'],[])
         for t in info['traits']:
             key=t['name']; t['localized']=key in self.loc; t['display_name']=self.loc.get(key,key);t['description']=self.loc.get(key+'_desc',''); t['loc_sources']=self.loc_sources.get(key,[]); t['desc_sources']=self.loc_sources.get(key+'_desc',[]);t['preview']=self.icon_preview(t['icon'])
         return info
