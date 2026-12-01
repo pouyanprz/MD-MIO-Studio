@@ -105,7 +105,7 @@ async function send(type,extra){const start=out.length;const work=msgs.fire({typ
  console.log('PASS: history matrix for headings, icons, equipment, modifier add/value/remove, links, raw code, localization, new/child/sibling/duplicate creation, movement and redo branching.');
  const featureCode=d.getText(),featureLoc=l.getText(),featureCount=applied;
  const msg=(type,extra={})=>msgs.fire({type,version:d.version,org:'ORG',trait:'A',...extra});
- await msg('headingOptions',{request:1});const opt=out.filter(m=>m.type==='headingOptions').at(-1);assert.equal(opt.key,'ORG_b1_header');assert.equal(opt.preferred,'localisation/english/a_l_english.yml');
+ await msg('headingOptions',{request:1});const opt=out.filter(m=>m.type==='headingOptions').at(-1);assert.ok(opt,JSON.stringify(out.slice(-5)));assert.equal(opt.key,'ORG_b1_header');assert.equal(opt.preferred,'localisation/english/a_l_english.yml');
  await msg('batchStage',{action:'header',modAction:'add',key:opt.key,name:'A new heading',x:2,locFile:opt.preferred});let h=out.filter(m=>m.type==='draftState').at(-1).info.headers.find(h=>h.text===opt.key);assert.equal(h.label,'A new heading');assert.equal(h.localized,true);assert.equal(d.getText(),featureCode);assert.equal(l.getText(),featureLoc);
  await msg('headingOptions',{request:2});assert.equal(out.filter(m=>m.type==='headingOptions').at(-1).key,'ORG_b2_header');
  const idx=out.filter(m=>m.type==='draftState').at(-1).info.headers.findIndex(h=>h.text===opt.key);

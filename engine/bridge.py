@@ -166,7 +166,6 @@ def run(req, cat):
     if op in ('patch','dependencies','header'):
         raw=req.get('raw')
         if 'values' in req:
-            import re
             t=next((x for x in info['traits'] if x['id']==req['trait'] and x['editable']),None)
             if not t:raise ValueError('Trait is read-only')
             raw=t['raw']; nodes=children(parse(raw)[0]); edits=[]
