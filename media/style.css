@@ -196,3 +196,20 @@ body.inspectorHidden main{grid-template-columns:minmax(0,1fr)}body.inspectorHidd
 /* Smart routing is visual-only; unresolved paths keep their semantic style. */
 #routingMode{max-width:146px}#routingNotice{color:var(--gold)}.edge.routingFallback{opacity:.55}
 #connectionMenu .connectionOption span:nth-child(2){white-space:normal;overflow-wrap:anywhere;max-width:340px}
+
+/* 0.9.0: independent diagnostics, never recolor review/selection/draft borders. */
+.diagnosticFooter{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 12px;border-top:1px solid var(--border);background:var(--panel);font-size:11px}
+.diagnosticFooter button{padding:4px 8px}.diagnosticFooter label{margin-left:auto;display:flex;align-items:center;gap:4px;color:var(--muted)}
+.diagnosticMarker circle{fill:#946d27;stroke:#e4c384;stroke-width:1.5}.diagnosticMarker.error circle{fill:#a83c45;stroke:#ffc0bf}.diagnosticMarker text{fill:white!important;font-size:12px!important;font-weight:700}
+#diagnosticDialog{width:min(1050px,calc(100vw - 24px));height:min(740px,calc(100vh - 24px));max-width:none;max-height:none;padding:0;border:1px solid var(--border);background:var(--surface);color:var(--text);overflow:hidden}
+#diagnosticDialog[open]{display:flex;flex-direction:column}#diagnosticDialog::backdrop{background:#0008}
+.diagHead,.diagTools,.diagCounts{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.diagHead{justify-content:space-between;background:var(--panel)}.diagHead h2{margin:0}.diagHead small{letter-spacing:0}
+.diagTools input{min-width:120px;flex:1;background:var(--vscode-input-background);color:var(--vscode-input-foreground);border:1px solid var(--border);padding:7px;border-radius:4px}
+.diagTools button[aria-pressed=true],.diagOrg[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.diagCount{display:flex;align-items:center;gap:6px;padding:3px 12px}.diagCount strong{font-size:21px}.diagCount.error strong,.diagIssue.error small:first-child{color:#e47777}.diagCount.warning strong,.diagIssue.warning small:first-child{color:#d1b275}.diagCount.info strong,.diagIssue.info small:first-child{color:#75aad6}
+#diagStatus,.diagFoot{padding:8px 14px;font-size:11px;color:var(--muted);overflow-wrap:anywhere;border-bottom:1px solid var(--border)}
+.diagBody{display:flex;min-height:0;flex:1}.diagFoot{border-top:1px solid var(--border);border-bottom:0}
+#diagOrganizations{width:min(34%,300px);min-width:130px;overflow:auto;display:flex;flex-direction:column;gap:5px;border-right:1px solid var(--border);padding:8px}
+.diagOrg{display:flex;flex-direction:column;text-align:left;gap:3px;white-space:normal;overflow-wrap:anywhere}.diagOrg small{letter-spacing:0}.diagOrg strong{font-size:11px}
+#diagIssues{flex:1;min-width:0;overflow:auto;padding:8px 14px}.diagIssue{display:flex;align-items:flex-start;gap:8px;border-bottom:1px solid var(--border);padding:9px 0}.diagIssueBody{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}.diagIssueBody small{letter-spacing:0}.diagIssueBody p{margin:2px 0;color:var(--muted);font-size:11px}.diagIssueActions{display:flex;gap:4px;flex-wrap:wrap}.diagIssueActions button{padding:4px 8px}.diagMuted{color:var(--muted);font-size:12px}

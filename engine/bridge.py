@@ -2,6 +2,7 @@
 import json, sys, pathlib, re, math
 from functools import lru_cache
 from game_preview085 import game_preview_assets
+from diagnostics090 import report as diagnostic_report, audit as diagnostic_audit
 from group080 import group_move, group_delete, group_paste, raw_checked, raw_options
 from edit060 import edit_trait, catalogue_rows, localized_entries, patch_loc, unescape_loc, multiline_block, source_eol, field_indent, insert_fields, modifier_value, validate_typed_changes
 from core import Catalogue, parse, children, inspect, patch_trait, balance, get, val, words, BONUS
@@ -162,6 +163,7 @@ def run(req, cat):
     if op=='scan': return cat.scan(req['root'],req.get('game_root'),req.get('cache_path'),req.get('full',False))
     if op=='catalog': return cat.summary()
     if op=='game_preview_assets': return game_preview_assets(cat)
+    if op=='diagnostic_audit': return diagnostic_audit(cat,req.get('source',''),req.get('text'),req.get('loc_overrides'))
     if op=='loc_files': return sorted(cat.loc_files)
     if op=='loc_key_sources': return {key:cat.loc_sources.get(key,[]) for key in req.get('keys',[])}
     if op=='loc_patch': return patch_loc(req['text'],req['entries'],req.get('anchor'))
@@ -201,7 +203,11 @@ def run(req, cat):
     matches=[n for n in nodes if n.key==req['organization']]
     if len(matches)!=1: raise ValueError('Organization missing or duplicate')
     n=matches[0]; fragment=text[n.start:n.end]; info=inspect(fragment,cat)
-    if op=='inspect': return cat.decorate(info)
+    if op=='inspect':
+        info=cat.decorate(info)
+        try:info['diagnostics']=diagnostic_report(fragment,info,cat,True,req.get('loc_overrides'))
+        except (ValueError,RecursionError,TypeError,KeyError,OverflowError) as e:info['diagnostics']={'issues':[{'severity':'warning','category':'Catalogue','code':'diagnostic_failed','message':'Diagnostics incomplete: '+str(e),'organization':info['id']}],'counts':{'error':0,'warning':1,'info':0},'incomplete':True}
+        return info
     if op=='raw_options':return raw_options(fragment,info,cat,req)
     if op in ('raw_validate','raw_edit'):
         changed,after=raw_checked(fragment,info,cat,req)

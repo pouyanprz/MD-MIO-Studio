@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 — Diagnostics & Validation
+
+- Structured current-MIO diagnostics with severity filters, search, optional independent tree indicators and source/trait navigation.
+- Read-only indexed workspace audit with current source/Draft and staged localization; report catalogue scan findings and stale snapshots.
+- Distinguish structural reachability from optional parent cycles, unresolved source identifiers, documented localization fallbacks and incomplete inheritance.
+- Preserve existing source mutation/validation behavior; runtime and engine registry coverage remain limited.
+
+
 ## 0.8.7 — Smart Connection Routing
 
 - Add Classic / Smart routing selection and persist the preference locally; Classic remains the default.
