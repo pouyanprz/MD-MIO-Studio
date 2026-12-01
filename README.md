@@ -1,8 +1,12 @@
-# MD MIO Studio 0.7.3 — Code Formatting & Minor Improvements
+# MD MIO Studio 0.7.4 — Development Preview
 
-Private development preview for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the new VSIX over v0.7.2 and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
+Private development preview for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the preview VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
 
-## Formatting and visual guide in 0.7.3
+## Development preview 0.7.4
+
+Includes adjustable per-MIO X/Y visual guides, in-tree Apply/Cancel for structural reviews, automatic cleanup of owned Diff tabs, serialized edits, localization whitespace and new-block spacing fixes. Standalone regression tests are included; live VS Code, Undo/Redo and full MD integration verification are still pending. This is not a final release.
+
+## Formatting and visual guide in 0.7.3 (historical)
 
 The red boundary after column X=9 is a visual guide, not a new game-rule validator. Add Child Trait defaults to copying the source icon, equipment scope, on_complete and ai_will_do when present, with modifiers off by default. Settings can be toggled before creation. New fields follow the agreed order and independent blocks are separated by a blank line. Existing unrelated text is not reformatted. Missing completion and AI blocks are not invented.
 
