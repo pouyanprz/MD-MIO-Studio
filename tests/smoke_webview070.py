@@ -12,7 +12,11 @@ with sync_playwright() as pw:
  def dispatch(data):page.evaluate('(data)=>window.dispatchEvent(new MessageEvent("message",{data}))',data)
  def last():return page.evaluate('sent.at(-1)')
  dispatch({'type':'state','org':org,'ids':[org],'info':info,'version':1,'reviews':{}})
- assert page.locator('.node').count()==3;assert page.locator('.xLimitLine').count()==1;assert page.locator('.xLimitLine').get_attribute('d').startswith('M1957 ')
+ assert page.locator('.node').count()==3;assert page.locator('.xLimitLine').count()==1;assert page.locator('.xLimitLine').get_attribute('d').startswith('M1957 ');assert page.locator('.yLimitLine').count()==1
+ assert page.locator('#guideY').input_value()=='1'
+ page.locator('#guideX').fill('3');page.locator('#guideX').press('Tab');assert last()['type']=='guides' and last()['x']==3
+ page.locator('#guideY').fill('2');page.locator('#guideY').press('Tab');assert last()['type']=='guides' and last()['y']==2
+ assert page.locator('.xLimitLine').get_attribute('d').startswith('M721 ');assert ' 340 H' in page.locator('.yLimitLine').get_attribute('d')
  page.locator('#cardMode').select_option('detailed');assert page.locator('.cardModifier').count()==1
  page.locator('#cardMode').select_option('hover');assert mod.replace('_',' ') in page.locator('[data-id=A] title').text_content()
  page.locator('#cardMode').select_option('compact');page.locator('#connect').click()

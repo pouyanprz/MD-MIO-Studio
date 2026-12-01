@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.4 — Quality of Life & Stability
+
+- Adjustable X/Y visual guides with numeric inputs and per-MIO persistence.
+- In-tree review confirmation, owned Diff cleanup and serialized edit requests.
+- Trim localization boundary whitespace; normalize spacing at new trait and field insertion points.
+- Initial synchronization and selection improvements. Native Undo/Redo and live VS Code validation remain pending.
+
 ## 0.7.3 — Code Formatting & Minor Improvements
 
 - Show a red vertical boundary immediately after X=9 in the tree, including when the grid is hidden. Visual guide only; existing coordinates remain untouched.

@@ -17,7 +17,7 @@ function indexLines(text){
   if(headers.length!==1||headers[0][1]!=='l_english')throw new Error('Expected exactly one English localization header');
   return lines;
 }
-function escapeValue(v){if(typeof v!=='string'||v.length>10000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v))throw new Error('Invalid localization text');return v.replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\r\n|\r|\n/g,'\\n');}
+function escapeValue(v){if(typeof v!=='string'||v.length>10000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v))throw new Error('Invalid localization text');return v.trim().replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\r\n|\r|\n/g,'\\n');}
 function resolveKey(lines,key){
   if(!KEY.test(key))throw new Error('Invalid localization key: '+key);
   const candidates=lines.filter(r=>new RegExp('^[ \\t]*'+escapeRegex(key)+':').test(r.body));

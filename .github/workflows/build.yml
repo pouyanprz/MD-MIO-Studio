@@ -2,13 +2,15 @@ name: Build and test MD MIO Studio
 
 on:
   push:
-    branches: [dev]
+    branches: [dev, main]
 
 permissions:
   contents: read
 
 jobs:
   build:
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -30,6 +32,17 @@ jobs:
       - name: Install Python dependencies
         run: python -m pip install Pillow
 
+      - name: Read and validate release version
+        id: version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a normal version number, such as 0.7.4" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          python scripts/release_notes.py "$version" CHANGELOG.md > /tmp/md-mio-release-notes.md
+
       - name: Check JavaScript and Python syntax
         run: |
           node --check extension.js
@@ -42,7 +55,7 @@ jobs:
           node tests/test_localization072.js
           node tests/test_host_complete.js
           node tests/test_host_review070.js
-          PYTHONPATH=tests python -m unittest -v test_performance071.PerformanceTest.test_incremental_across_process_instances test_performance071.PerformanceTest.test_localization_sync_preserves_duplicate_order
+          PYTHONPATH=tests python -m unittest -v test_format074 test_performance071.PerformanceTest.test_incremental_across_process_instances test_performance071.PerformanceTest.test_localization_sync_preserves_duplicate_order
 
       - name: Report test scope
         run: |
@@ -79,7 +92,68 @@ jobs:
       - name: Upload VSIX
         uses: actions/upload-artifact@v4
         with:
-          name: MD-MIO-Studio-VSIX
+          name: MD-MIO-Studio-v${{ steps.version.outputs.version }}-VSIX
           path: dist/*.vsix
           if-no-files-found: error
           retention-days: 14
+
+  release:
+    name: Publish version on main
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ needs.build.outputs.version }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - name: Checkout exact tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Download verified VSIX
+        uses: actions/download-artifact@v4
+        with:
+          name: MD-MIO-Studio-v${{ needs.build.outputs.version }}-VSIX
+          path: dist
+
+      - name: Publish tag and release without overwriting existing releases
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          asset="dist/MD_MIO_Studio_v$VERSION.vsix"
+          test -f "$asset"
+          python3 scripts/release_notes.py "$VERSION" CHANGELOG.md > /tmp/md-mio-release-notes.md
+
+          # Listing releases distinguishes an absent release from an API failure.
+          existing="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')"
+          if grep -Fxq "$tag" <<< "$existing"; then
+            echo "Release $tag already exists; no files or tags were changed." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # Never move an existing tag. Recover only when it points to this tested commit.
+          refs="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq '.[].ref')"
+          verify=()
+          if grep -Fxq "refs/tags/$tag" <<< "$refs"; then
+            target="$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq '.sha')"
+            if [[ "$target" != "$GITHUB_SHA" ]]; then
+              echo "Tag $tag points to a different commit; increment the version." >&2
+              exit 1
+            fi
+            verify+=(--verify-tag)
+          fi
+          gh release create "$tag" "$asset" "${verify[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "MD MIO Studio $VERSION" \
+            --notes-file /tmp/md-mio-release-notes.md
+          echo "Published [$tag](https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag)." >> "$GITHUB_STEP_SUMMARY"
