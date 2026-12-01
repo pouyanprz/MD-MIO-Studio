@@ -94,7 +94,7 @@ function activate(context){
     const reviewKey='mdMioStudio.review:'+doc.uri.toString();let reviews=context.workspaceState.get(reviewKey,{})||{};
     const draftKey='mdMioStudio.draft:'+doc.uri.toString();let draft=context.workspaceState.get(draftKey,null)||null;
     const digest=s=>crypto.createHash('sha256').update(s).digest('hex');
-    let draftInfo=null;
+    let draftInfo=null,draftError='';
     const formKey=draftKey+':input';let pendingInput=context.workspaceState.get(formKey,null)||null,inputWrites=Promise.resolve();
     function rememberInput(next){pendingInput=next;inputWrites=inputWrites.catch(()=>{}).then(()=>context.workspaceState.update(formKey,next));return inputWrites;}
     async function clearInput(id){if(id===undefined||pendingInput?.id===id)await rememberInput(null);}
@@ -118,7 +118,7 @@ function activate(context){
       const deleted=original.traits.filter(t=>!info.traits.some(n=>n.id===t.id)).map(t=>t.id);
       let conflict=stale;for(const [rel,plan] of Object.entries(draft.locations)){try{if(digest((await locDocument(rel)).getText())!==plan.base)conflict=true;}catch{conflict=true;}}
       draftInfo=info;
-      send({type:'draftState',batch:true,info,token:draft.token,stale:conflict,warnings:info.warnings||[],errors:info.errors.filter(e=>!original.errors.includes(e)),files:[...(draft.text!==draft.original?[path.basename(doc.uri.fsPath)]:[]),...Object.keys(draft.locations).map(rel=>path.basename(rel))],summary:{changed:changed.length,deleted:deleted.length,created:changed.filter(id=>!old.has(id)).length},name:'Unsaved Changes'});
+      send({type:'draftState',batch:true,info,token:draft.token,stale:conflict,lastError:draftError,warnings:info.warnings||[],errors:info.errors.filter(e=>!original.errors.includes(e)),files:[...(draft.text!==draft.original?[path.basename(doc.uri.fsPath)]:[]),...Object.keys(draft.locations).map(rel=>path.basename(rel))],summary:{changed:changed.length,deleted:deleted.length,created:changed.filter(id=>!old.has(id)).length},name:'Unsaved Changes'});
     }
     function newBatch(text,token){return {batch:true,org,base:digest(text),original:text,text,token,locations:{},names:{},created:{},warnings:[]};}
     async function batchLoc(next,t,name,description,preferred='',fresh=false){
@@ -186,7 +186,7 @@ function activate(context){
       const ok=m.review?await previewApply(changes,'Apply all draft changes?',unchanged):await applyPlans(changes,unchanged);
       if(ok){const token=draft.token,remember=draft.rememberLoc,loc=draft.names[token]?.paths;await clearDraft();selectedId=token;followRequest={org,id:token};if(remember){locPrefs={...locPrefs,[org]:remember};await context.workspaceState.update(locPrefKey,locPrefs);}if(loc){const rel=Object.values(loc)[0];if(rel){try{const d=await locDocument(rel),key=Object.keys(loc).find(k=>loc[k]===rel),row=resolveKey(indexLines(d.getText()),key);if(row){const pos=d.positionAt(row.valueStart);await openCode(d,new vscode.Range(pos,pos));}}catch(e){send({type:'navStatus',message:'Applied; localization navigation unavailable: '+e.message});}}}await openCode(doc);}
     }
-    async function clearDraft(){await persistDraft(null);draftInfo=null;send({type:'draftClosed'});}
+    async function clearDraft(){draftError='';await persistDraft(null);draftInfo=null;send({type:'draftClosed'});}
     async function draftCheckBase(){if(!draft||draft.org!==org||draft.base!==digest(doc.getText()))throw new Error('Source changed since draft creation. Discard and recreate the draft.');}
     async function stagePending(fields){
       if(fields===undefined)return draft;
@@ -239,7 +239,7 @@ function activate(context){
         if(selectedId&&!info?.traits.some(t=>t.id===selectedId))selectedId=null;
         send({type:'state',ids,org,info,version,reviews:reviews[org]||{},selected:selectedId,locRevision,guides:guidePrefs[org]||null});
         const range=selectedId?sourceRange(selectedId):null;for(const editor of vscode.window.visibleTextEditors.filter(sameDoc))editor.setDecorations(highlight,range?[range]:[]);if(pending&&selectedId)reveal(selectedId);if(draft?.org===org)await draftRender(info);if(pendingInput?.org===org)send({type:'restoreInput',input:pendingInput,stale:pendingInput.base!==digest(text)});
-      }catch(e){if(ticket===generation)send({type:'invalid',message:e.message});}
+      }catch(e){if(ticket===generation){send({type:'invalid',message:e.message});if(draft||pendingInput)send({type:'draftOrphan',message:'Source cannot be parsed. Draft preserved; fix the source or discard the draft.'});}}
     }
     async function scan(force=false){
       if(scanning)return;scanning=true;ready=false;++generation;
@@ -363,13 +363,13 @@ function activate(context){
         guidePrefs={...guidePrefs,[org]:{x:m.x,y:m.y,showX:m.showX,showY:m.showY}};await context.workspaceState.update(guideKey,guidePrefs);return;
       }
       if(m.type==='org'){if(draft||pendingInput){send({type:'draftBlocked',message:'Apply or discard the current draft before switching MIO.'});return;}if(!outline.some(o=>o.id===m.org))return;org=String(m.org);localIds.clear();selectedId=null;followRequest=null;for(const e of vscode.window.visibleTextEditors.filter(sameDoc))e.setDecorations(highlight,[]);await refresh();return;}
-      if(m.type==='draftDiscard'){editing=true;ownsEdit=true;await clearInput();await clearDraft();return;}
+      if(m.type==='draftDiscard'){editing=true;ownsEdit=true;if(m.confirm&&await vscode.window.showWarningMessage('Discard all unsaved draft changes?',{modal:true,detail:'No MD source files will be changed.'},'Discard')!=='Discard')return;await clearInput();await clearDraft();return;}
       if(m.version!==doc.version||m.org!==org||(m.locRevision!==undefined&&m.locRevision!==locRevision)||pendingLocSync.size)throw new Error('Document changed; retry after refresh');
       if(m.type==='select'){if(draft?.batch){selectedId=String(m.trait);draft.token=selectedId;return;}reveal(String(m.trait));return;}
       const text=doc.getText(),version=doc.version,organization=org,localizationRevision=locRevision;
       const unchanged=()=>doc.version===version&&org===organization&&locRevision===localizationRevision;
       if(m.type==='batchStage'||m.type==='batchApply'){
-        editing=true;ownsEdit=true;
+        editing=true;ownsEdit=true;draftError='';
         if(m.type==='batchStage'){await batchStage(m,text,unchanged);if(m.action==='form')await clearInput(m.inputId);}else if(draft?.batch||(!draft&&m.form))await batchApply(m,text,version,unchanged);return;
       }
       if(m.type==='draftApply'){
@@ -463,7 +463,7 @@ function activate(context){
       }else if(m.type==='balance'){
         const r=await engine.call(m.type,{text:draft?.batch?draft.text:text,organization,trait:m.trait,selected:Array.isArray(m.selected)?m.selected:[]});if(doc.version===version&&org===organization)send({type:'details',data:r,request:m.request});
       }
-    }catch(e){send({type:'error',message:e.message});if(!ownsEdit)await refresh();}finally{if(ownsEdit){editing=false;clearTimeout(timer);await refresh();}}});
+    }catch(e){if(['batchStage','batchApply','draftEdit','draftApply'].includes(m.type))draftError=e.message;send({type:'error',message:e.message});if(!ownsEdit)await refresh();}finally{if(ownsEdit){editing=false;clearTimeout(timer);await refresh();}}});
     panel.onDidDispose(()=>{dead=true;if(pendingReview){pendingReview.resolve('Cancel');pendingReview=null;}clearTimeout(timer);listeners.delete(dirtyListener);change.dispose();messages.dispose();cursor.dispose();visibleEditors.dispose();panelState.dispose();for(const e of vscode.window.visibleTextEditors.filter(sameDoc))e.setDecorations(highlight,[]);});
   }};
   context.subscriptions.push(vscode.window.registerCustomEditorProvider('mdMioStudio.tree',provider,{supportsMultipleEditorsPerDocument:false,webviewOptions:{retainContextWhenHidden:true}}),vscode.commands.registerCommand('mdMioStudio.openSide',openSide),vscode.commands.registerCommand('mdMioStudio.open',async()=>{const doc=vscode.window.activeTextEditor?.document;if(doc)await vscode.commands.executeCommand('vscode.openWith',doc.uri,'mdMioStudio.tree');else vscode.window.showInformationMessage('Open an MD organization TXT file first.');}));
