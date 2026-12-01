@@ -109,7 +109,8 @@ function activate(context){
     async function clearDraft(){await persistDraft(null);draftInfo=null;send({type:'draftClosed'});}
     async function draftCheckBase(){if(!draft||draft.org!==org||draft.base!==digest(doc.getText()))throw new Error('Source changed since draft creation. Discard and recreate the draft.');}
     async function checkNewToken(token){
-      const escaped=token.replace(/[.*+?^${}()|[\]\\]/g,'\\const reviewKey='mdMioStudio.review:'+doc.uri.toString();let reviews=context.workspaceState.get(reviewKey,{})||{};');
+      if(typeof token!=='string'||!/^[A-Za-z0-9_][A-Za-z0-9_.:-]*$/.test(token))throw new Error('Invalid token');
+          const escaped=token.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
       const pattern=new RegExp('\\btoken\\s*=\\s*"?'+escaped+'(?=$|[^A-Za-z0-9_.:-])');
       const files=await vscode.workspace.findFiles(new vscode.RelativePattern(vscode.Uri.file(session.root),'**/military_industrial_organization/organizations/*.txt'),'**/.git/**');
       const docs=new Map((vscode.workspace.textDocuments||[]).map(d=>[d.uri.toString(),d]));docs.set(doc.uri.toString(),doc);
@@ -126,7 +127,7 @@ function activate(context){
       if(!range&&id)send({type:'navStatus',message:'Inherited or ambiguous trait • no local source range'});
     }
     function follow(editor){
-      if(editing||!ready||!panel.visible||!sameDoc(editor)||!cfg.get('followCursor',true)||outlineVersion!==doc.version)return;
+      if(draft||editing||!ready||!panel.visible||!sameDoc(editor)||!cfg.get('followCursor',true)||outlineVersion!==doc.version)return;
       const pos=doc.offsetAt(editor.selection.active), group=outline.find(o=>pos>=o.start&&pos<o.end);if(!group)return;
       const t=group.traits.find(t=>pos>=t.start&&pos<t.end);if(!t)return;
       if(group.id!==org){org=group.id;localIds.clear();followRequest={org,id:t.id};send({type:'invalid',message:'Synchronizing code…'});refresh();}
@@ -140,6 +141,7 @@ function activate(context){
       try{
         const nextOutline=outlineVersion===version?outline:await engine.call('outline',{text});if(ticket!==generation||version!==doc.version||dead)return;
         outline=nextOutline;outlineVersion=version;const ids=outline.map(o=>o.id);if(!ids.includes(org))org=draft&&ids.includes(draft.org)?draft.org:ids[0]||'';
+        if(draft&&!ids.includes(draft.org)){send({type:'draftOrphan',message:'The draft MIO no longer exists in source. Discard the saved draft to continue.'});}
         const currentOrg=org,info=org?await engine.call('inspect',{text,organization:org}):null;
         if(ticket!==generation||version!==doc.version||dead||editing)return;
         localIds=new Set((info?.traits||[]).filter(t=>t.editable).map(t=>t.id));const pending=followRequest?.org===currentOrg?followRequest.id:null;followRequest=null;
@@ -282,7 +284,7 @@ function activate(context){
         const plans=await locPlans(entries,{},draft.locFile,info.traits.filter(tr=>tr.editable).flatMap(tr=>[tr.name,tr.name+'_desc']));if(!plans)return;
         const changes=[{d:doc,version,old:text,next:draft.text},...plans];
         const ok=m.review?await previewApply(changes,'Apply draft trait?',unchanged):await applyPlans(changes,unchanged);
-        if(ok){const token=draft.token;if(draft.rememberLoc&&plans.length){locPrefs={...locPrefs,[organization]:relativeLoc(plans[0].d)};await context.workspaceState.update(locPrefKey,locPrefs);}await clearDraft();selectedId=token;followRequest={org,id:token};if(!m.review)await openCode(doc);}
+        if(ok){const token=draft.token;if(draft.rememberLoc&&plans.length){locPrefs={...locPrefs,[organization]:relativeLoc(plans[0].d)};await context.workspaceState.update(locPrefKey,locPrefs);}await clearDraft();selectedId=token;followRequest={org,id:token};await openCode(doc);}
         return;
       }
       if(m.type==='draftEdit'){
