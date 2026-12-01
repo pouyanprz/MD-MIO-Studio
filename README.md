@@ -1,6 +1,10 @@
-# MD MIO Studio 0.8.2 — Connection & Review Workflow
+# MD MIO Studio 0.8.3 — UI Consistency & Editing Polish
 
 Private development tool for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the versioned VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
+
+## Changes in 0.8.3
+
+Connection handles now appear on all four sides of a hovered or selected trait. Dragging a handle starts the preview at that side; final lines still use automatic geometric routing and MD prerequisite semantics are unchanged. Any Parent is dashed even when it contains only one parent. Copy outlines disappear after three seconds, another selection, Escape or placement, without clearing the clipboard. Paste preview marks only invalid individual positions red and identifies the collision; group staging remains atomic. The inline raw editor has a bottom-right corner grip, a 220 px default, a 140–420 px height range and persisted height; the expanded editor is unchanged. Existing saved heights are clamped to the new range. Header and toolbar controls have aligned dimensions, grouped tools and consistent active states; Inspector spacing and tooltips are polished. No changes to the draft bar, minimap or trait-card layout.
 
 ## Changes in 0.8.2
 

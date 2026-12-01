@@ -143,7 +143,7 @@ async function send(type,extra){const start=out.length;const work=msgs.fire({typ
  await msg('draftHistory',{direction:'undo'});assert.equal(out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id===multiTarget.id).parents.length,0);
  await msg('draftHistory',{direction:'redo'});assert.deepEqual(out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id===multiTarget.id).parents.sort(),['A','B']);
  await msg('draftDiscard');assert.equal(d.getText(),groupCode);
- await msg('uiPrefs',{rawHeight:145,reviewColors:false});assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).rawHeight,145);assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).reviewColors,false);
+ await msg('uiPrefs',{rawHeight:145,reviewColors:false});assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).rawHeight,145);assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).reviewColors,false);await msg('uiPrefs',{rawHeight:1200});assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).rawHeight,420);await msg('uiPrefs',{rawHeight:100});assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).rawHeight,140);
  await msg('rawValidate',{raw:'trait = { token = A',request:1});assert.equal(out.filter(m=>m.type==='rawValidate').at(-1).valid,false);
  await msg('rawValidate',{raw:a.raw,request:2});assert.equal(out.filter(m=>m.type==='rawValidate').at(-1).valid,true);
  await msg('rawOptions',{query:'military_industrial',request:3});assert.ok(out.filter(m=>m.type==='rawOptions').at(-1).options.includes('military_industrial_organization_task_capacity'));

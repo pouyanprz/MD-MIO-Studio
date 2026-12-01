@@ -35,6 +35,8 @@ with sync_playwright() as pw:
  def click_point(x,y):page.mouse.click(*point(x,y))
  state()
  assert page.locator('.node').count()==3,errors
+ assert page.locator('.toolbarGroup').count()==4
+ heights=[page.locator('#'+k).bounding_box()['height'] for k in ['org','toggleInspector','side','scan']];assert max(heights)-min(heights)<=1,heights
  node('A').click();node('B').click(modifiers=['Control']);assert page.locator('.groupSelected').count()==2,errors
  assert page.locator('#groupToolbar').is_visible()
  page.keyboard.press('ArrowDown');req=last('batchStage');assert req['action']=='groupMove' and len(req['moves'])==2 and all(m['y']==1 for m in req['moves']),req
@@ -42,11 +44,13 @@ with sync_playwright() as pw:
  page.locator('#tree').focus();page.keyboard.press('Control+c');req=last('copyGroup');assert set(req['ids'])=={'A','B'},req
  clip={'org':org,'items':[{'id':'A','name':'A','description':'','x':0,'y':0,'parents':[]},{'id':'B','name':'B','description':'','x':1,'y':0,'parents':['A']}]}
  dispatch({'type':'groupCopied','clip':clip,'request':req['request']});assert page.locator('.copiedNode').count()==2
- page.wait_for_timeout(120)
+ page.wait_for_timeout(3200);assert page.locator('.copiedNode').count()==0;assert page.locator('#clipboardToolbar').is_hidden()
  page.keyboard.press('Control+v');page.mouse.move(*point(0,0));assert page.locator('#ghostPlacement').get_attribute('class')=='ghostInvalid'
+ page.mouse.move(*point(1,0));assert page.locator('#ghostPlacement .ghostBlocked').count()==1;assert page.locator('#ghostPlacement .ghostFree').count()==1;assert 'Occupied by B' in page.locator('#dragHint').inner_text();assert '1 / 2 blocked' in page.locator('#dragHint').inner_text()
  page.mouse.move(*point(1,1));assert page.locator('#ghostPlacement').get_attribute('class')=='ghostValid';assert page.locator('#ghostPlacement .ghostBody').count()==2;assert page.locator('#ghostPlacement .ghostEdge').count()==1
- page.keyboard.press('Escape');assert page.locator('#ghostPlacement').count()==0
+ page.keyboard.press('Escape');assert page.locator('#ghostPlacement').count()==0;assert page.locator('.copiedNode').count()==0
  page.keyboard.press('Control+v');click_point(1,1);req=last('batchStage');assert req['action']=='groupPaste' and req['dx']==1 and req['dy']==1,req
+ assert page.locator('.copiedNode').count()==0
  state(info,'A')
  # Contextual selection does not resize or pan the canvas.
  camera_before=page.locator('#tree').get_attribute('viewBox')
@@ -66,10 +70,13 @@ with sync_playwright() as pw:
  state(info,'A')
  # Direct connect uses a visible handle, not the card body. A+B connect to C as one action.
  node('A').click();node('B').click(modifiers=['Control']);assert page.locator('.groupSelected').count()==2
- handle=page.locator('[data-id="A"] .connectionHandle');r=handle.bounding_box();page.mouse.move(r['x']+r['width']/2,r['y']+r['height']/2);page.mouse.down();page.mouse.move(*point(4,3),steps=8)
+ assert page.locator('[data-id="A"] .connectionHandle').count()==4
+ handle=page.locator('[data-id="A"] .connectionHandle[data-side="right"]');r=handle.bounding_box();page.mouse.move(r['x']+r['width']/2,r['y']+r['height']/2);page.mouse.down();page.mouse.move(*point(4,3),steps=8)
  assert page.locator('#tempConnection').get_attribute('class')=='connectionValid';assert page.locator('#tempConnection path').count()==2
+ start_x=page.evaluate('W/2');assert page.locator('#tempConnection path').first.get_attribute('d').startswith('M'+str(int(start_x))+' 0 L')
  page.mouse.up();req=last('connectionValidate');assert req['trait']=='C';assert set(req['options'][0]['dependencies']['all_parents'])=={'A','B'}
  dispatch({'type':'connectionValidate','request':req['request'],'results':{o['kind']:{'valid':True} for o in req['options']}});page.keyboard.press('1');req=last('batchStage');assert req['action']=='dependencies' and req['trait']=='C' and set(req['dependencies']['all_parents'])=={'A','B'}
+ any_source=source.replace('all_parents = { A }','any_parent = { A }');any_info=run({'op':'inspect','text':any_source,'organization':org},cat);state(any_info,'A');assert page.locator('.edge.any[data-from="A"][data-to="B"]').count()==1;assert page.locator('.edge.any').evaluate('(n)=>getComputedStyle(n).strokeDasharray')!='none';assert 'alternativeArrow' in page.locator('.edge.any').get_attribute('marker-end')
  state(info,'A')
  # Live edge route follows a single trait drag and returns to source state on cancel.
  page.locator('#tree').focus();page.keyboard.press('Escape');assert page.locator('.groupSelected').count()==0
@@ -81,10 +88,10 @@ with sync_playwright() as pw:
  state(info,'A')
  # Copy/paste must work when a non-text inspector control has focus, but not inside text.
  page.locator('#tree').focus();page.keyboard.press('Escape');node('A').click();page.locator('#fit').focus();page.keyboard.press('Control+c');req=last('copyGroup');assert req['ids']==['A'],req
- page.keyboard.press('Control+v');single={'org':org,'items':[clip['items'][0]]};dispatch({'type':'groupCopied','clip':single,'request':req['request']});assert page.locator('#ghostPlacement').count()==1;page.keyboard.press('Escape')
+ page.keyboard.press('Control+v');single={'org':org,'items':[clip['items'][0]]};dispatch({'type':'groupCopied','clip':single,'request':req['request']});assert page.locator('#ghostPlacement').count()==1;assert page.locator('.copiedNode').count()==0;page.keyboard.press('Escape');assert page.locator('.copiedNode').count()==0
  old_count=page.evaluate("sent.filter(m=>m.type==='copyGroup').length");page.locator('#locName').focus();page.keyboard.press('Control+c');assert page.evaluate("sent.filter(m=>m.type==='copyGroup').length")==old_count
  assert page.locator('#locDesc').is_disabled()
- state(info,'A');page.locator('[data-tab=advanced]').click();assert page.locator('#rawInlineHost #rawEditorText').is_visible();page.locator('#showReviewColors').uncheck();assert page.locator('#tree.hideReviewColors').count()==1;page.locator('#showReviewColors').check();assert page.locator('#tree.hideReviewColors').count()==0;resize=page.locator('.inlineResizeHandle');resize.scroll_into_view_if_needed();r=resize.bounding_box();page.mouse.move(r['x']+r['width']/2,r['y']+r['height']/2);page.mouse.down();page.mouse.move(r['x']+r['width']/2,r['y']+r['height']/2-50,steps=5);page.mouse.up();assert last('uiPrefs')['rawHeight']<=160;page.locator('#rawCollapse').click();assert page.locator('#rawInlineHost').is_hidden();page.locator('#rawCollapse').click();assert page.locator('#rawInlineHost #rawEditorText').is_visible();page.locator('#openRawEditor').click();assert page.locator('#rawEditorOverlay').is_visible()
+ state(info,'A');page.locator('[data-tab=advanced]').click();assert page.locator('#rawInlineHost #rawEditorText').is_visible();page.locator('#showReviewColors').uncheck();assert page.locator('#tree.hideReviewColors').count()==1;page.locator('#showReviewColors').check();assert page.locator('#tree.hideReviewColors').count()==0;resize=page.locator('.inlineResizeHandle');resize.scroll_into_view_if_needed();r=resize.bounding_box();wrap=page.locator('#rawInlineHost .rawEditWrap');assert abs(wrap.bounding_box()['height']-220)<2;assert r['width']<=20;page.mouse.move(r['x']+r['width']/2,r['y']+r['height']/2);page.mouse.down();page.mouse.move(r['x']+r['width']/2,r['y']+r['height']/2-300,steps=5);page.mouse.up();assert last('uiPrefs')['rawHeight']==140;assert abs(wrap.bounding_box()['height']-140)<2;resize.focus();page.keyboard.press('End');assert last('uiPrefs')['rawHeight']==420;assert abs(wrap.bounding_box()['height']-420)<2;resize.focus();page.keyboard.press('Home');assert last('uiPrefs')['rawHeight']==140;page.locator('#rawCollapse').click();assert page.locator('#rawInlineHost').is_hidden();page.locator('#rawCollapse').click();assert page.locator('#rawInlineHost #rawEditorText').is_visible();page.locator('#openRawEditor').click();assert page.locator('#rawEditorOverlay').is_visible()
  req=last('rawValidate');dispatch({'type':'rawValidate','request':req['request'],'valid':True,'warnings':[]});assert page.locator('#rawUpdateDraft').is_disabled()
  assert page.locator('#rawPaint .raw-key').count()>0;assert page.locator('#rawLineNumbers').inner_text().strip()=='1'
  ed=page.locator('#rawEditorText');ed.fill('trait = {\n token = A\n name = A\n position = { x = 0 y = 0 }\n}');ed.press('Home');ed.press('Tab');assert '\t' in ed.input_value()
