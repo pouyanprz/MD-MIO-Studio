@@ -1,0 +1,97 @@
+{
+  "name": "md-mio-studio",
+  "displayName": "MD MIO Studio",
+  "description": "Graphical Millennium Dawn MIO editor",
+  "version": "0.7.3",
+  "publisher": "local-development",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "mdMioStudio.tree",
+        "displayName": "MD MIO Studio Tree",
+        "selector": [
+          {
+            "filenamePattern": "**/military_industrial_organization/organizations/*.txt"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "commands": [
+      {
+        "command": "mdMioStudio.open",
+        "title": "MD MIO Studio: Open Current File as Tree"
+      },
+      {
+        "command": "mdMioStudio.openSide",
+        "title": "MD MIO Studio: Open Tree to Side",
+        "icon": "$(split-horizontal)"
+      }
+    ],
+    "configuration": {
+      "title": "MD MIO Studio",
+      "properties": {
+        "mdMioStudio.pythonPath": {
+          "type": "string",
+          "default": "python",
+          "scope": "machine",
+          "description": "Python 3.10+ executable on the extension host"
+        },
+        "mdMioStudio.sourceRoot": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "description": "Absolute MD source root on the extension host; defaults to containing workspace folder"
+        },
+        "mdMioStudio.gameRoot": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "description": "Optional HOI4 installation root for missing base game icon textures"
+        },
+        "mdMioStudio.followCursor": {
+          "type": "boolean",
+          "default": true,
+          "description": "Select the matching trait when moving the cursor in the source editor."
+        },
+        "mdMioStudio.revealCode": {
+          "type": "boolean",
+          "default": true,
+          "description": "Reveal and highlight a local trait in the visible code editor on tree selection."
+        }
+      }
+    },
+    "menus": {
+      "editor/title": [
+        {
+          "command": "mdMioStudio.openSide",
+          "when": "resourceExtname == .txt && resourceDirname =~ /organizations$/",
+          "group": "navigation@20"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "mdMioStudio.openSide",
+          "when": "resourceExtname == .txt && resourceDirname =~ /organizations$/",
+          "group": "navigation@20"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,94 @@
+# Changelog
+
+## 0.7.3 — Code Formatting & Minor Improvements
+
+- Show a red vertical boundary immediately after X=9 in the tree, including when the grid is hidden. Visual guide only; existing coordinates remain untouched.
+- Generate new traits in the agreed field order: token, name, icon, prerequisites, position, equipment scope, bonuses, on_complete, ai_will_do. Use tabs and a blank line between independent sections.
+- Insert new modifier and dependency blocks in canonical positions without rearranging existing fields or comments.
+- Add Child Trait copies the source icon, equipment scope, completion effect and AI weight by default; copying modifiers is opt-in. Absent source fields remain absent.
+- Preserve the v0.7.2 localization span-edit implementation, graphical connections and performance optimizations.
+- 32 Python tests, three simulated VS Code host tests, eight localization checks and a Chromium smoke test passed. Live VS Code installation and in-game validation remain pending.
+
+## 0.7.2 — Code Formatting & Localization Fix
+
+- Localization rename edits only the existing quoted value in the live VS Code document, without opening a diff tab for ordinary renames. Shared keys within the current tree still request confirmation.
+- New trait localization is inserted after the last matching local trait localization entry (including descriptions) in the selected file. If no related entry exists, choose the insertion line. Creation and duplication retain structural review.
+- Preserve unrelated text, indentation, comments, BOM and line endings in localization; reject ambiguous, duplicate or unsupported keys and stale document versions. Explicit UTF-8 bridge transport.
+- Generate multiline modifier, parent, exclusion and equipment-list blocks with tab indentation; preserve unrelated code and compact coordinate blocks.
+- Preserve v0.7.1 performance and existing graphical editing, including Connect.
+- Verified in Python, simulated VS Code and Chromium; live Windows VS Code and in-game validation remain pending.
+
+## 0.7.1 — Performance Update
+
+### Improved
+- Persistent per-workspace source catalogue in VS Code extension storage. Unchanged loose files and ZIP archives reuse indexed results; new, modified and deleted files are reconciled on the next scan.
+- Faster tokenization and bounded recent-document parsing cache.
+- Skip unchanged open localization documents, deduplicate synchronization per document version, and update only changed keys.
+- Reuse texture path resolution and avoid redundant decorated inspection for library requests.
+- Highlight selected nodes in place; throttle grid repaint during panning.
+- Report source scan duration; retain the v0.7 UI and all editing functionality.
+
+### Verification
+- 27 Python tests, three simulated VS Code host tests and Chromium interactive smoke test passed. On the six provided MD archives (296 source files), median scan times: v0.7.0 2.095 s; v0.7.1 cold 2.106 s; v0.7.1 warm 0.119 s (about 17.6x faster for the scan only). Indexed catalogue fields matched the previous version.
+
+### Known issues
+- First launch must still build the index; cold scan speed is approximately unchanged. Full Windows/VS Code startup performance has not been measured. External source changes mark the catalogue stale; use Rescan to reconcile changed files. ZIPs are cached as archive units. Icon previews remain session-cached, not persisted on disk. Cache uses size and timestamps; delete the catalogue-v071 JSON in VS Code workspace storage if a full rebuild is needed. No new UI features, game preview, GitHub updater or AI integration. Modifier Suggestions remain disabled.
+
+## 0.7.0 — Visual Editing & UI Update
+
+### Added
+- Direct drag-to-connect and editable dependency edges.
+- Compact/Detailed/Hover trait cards with raw modifier summaries.
+- Inline searchable manual modifier library, queue and atomic batch application.
+- Icon category and availability filters; parent icon/equipment copy options.
+- In-form localization destination, remembered preference and parent-derived defaults.
+- Native read-only VS Code diff tabs before apply.
+
+### Improved / Fixed
+- Position Apply alignment, shorter icon labels and cached asset resolution.
+- English localization selection by actual file header; insertion near parent key, preserving unrelated text, BOM and CRLF in fixtures.
+- Reject direct conflicting and cyclic dependencies.
+
+### Known issues
+- Actual VS Code/Windows testing required; asset availability depends on the full workspace and game installation. Categories are name-based. Advanced N-of-M source editing remains manual. Detailed cards summarize up to five rows; full list in tooltip. Native diff tested with simulated host only. Modifier suggestions disabled. No In-Game Preview, MCP or private GitHub updater yet.
+
+
+## 0.6.0 — Complete Trait Editor
+
+### Added
+- Create a trait from the toolbar or an empty grid cell; create children or siblings, duplicate local traits, and delete local traits with dependency checks.
+- Automatically propose an editable token from the organization ID and display name. The display name and description are independent from the token after creation.
+- Edit existing English trait localization or choose an existing English YML file for a new key. TXT and YML creation edits are submitted together through VS Code WorkspaceEdit.
+- Browse a paged searchable icon library using indexed MD GFX definitions and real texture previews where available. Optional all-GFX search.
+- Manually add/remove observed MD modifiers and choose equipment within the organization's scope.
+- Search traits by name or token; General, Modifiers, Links and Advanced inspector tabs; contextual trait actions.
+- Explicit confirmation preview for the new structural and localization operations; reject stale document versions.
+
+### Improved
+- Retain v0.5 workspace cache, persistent Python process, position grid, headings, dependency editor, review notes, balance panel and code navigation.
+- Preserve unrelated text and comments during span edits; update cached English localization from edited documents without a full source scan.
+- New token and deletion checks also inspect actual MIO files (including open unsaved buffers).
+
+### Fixed
+- Trait creation checks token and grid collisions; localization editing rejects duplicate keys or ambiguous indexed files.
+
+### Removed
+- No existing feature intentionally removed. Smart Modifier Suggestions remains disabled.
+
+### Known Issues
+- Real VS Code/Windows installation and in-game validation are not yet tested for this version. Tests use actual supplied MD definitions, fixture localization, mocked VS Code and Chromium.
+- New traits are draft blocks; select their icon and configure any required MD effects, AI rules and bonuses before gameplay testing. No scripted effects are automatically guessed.
+- Only existing English localization files are writable; no new YML creation, other languages, organization/heading display-text editing, or token refactor. Delete retains localization deliberately. Shared localization keys affect all references; the confirmation warns of this.
+- Safe Delete checks MIO organization files, not all external scripts/events. Stale source catalogue entries require Rescan. Modifiers are observed per block, not a fully verified engine applicability list.
+- Unavailable assets remain labelled; DDS/TGA requires Pillow. Icon filtering is based on indexed MIO usage/paths, not semantic categorization.
+- Preview shows changed text snippets in a native confirmation, capped at 12,000 characters, not a full native Diff viewer. Save All and review actual Git Diff separately.
+- Inherited traits are read-only for editing and deletion. Child/sibling creation can reference inherited traits. Advanced parent rules must be edited in raw code. AI/MCP is not implemented.
+
+## 0.5.0
+Grid, headings, dependency management, position editing and independent balance panel.
+
+## 0.4.0
+Persistent engine, workspace cache, tab retention, side-by-side code navigation.
+
+## 0.3.0
+Native-themed UI, localization reader, icon preview, inspector and VSIX installation.

@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const {planLocalization,indexLines,resolveKey}=require('../localization');
+const original='\ufeffl_english:\r\n A:0 "IrAn-140" # keep\r\n Z:0 "Vezārat-e Niru فارسی 🛠"\r\n B:0 "Last"\r\n B_desc:0 "Desc"\r\n # unrelated\r\n T:0 "other"\r\n';
+const rename=planLocalization(original,{A:'Iran-140'},new Set(['A']),['A']);
+assert.equal(rename.edits.length,1);assert.equal(original.slice(rename.edits[0].start,rename.edits[0].end),'IrAn-140');assert.equal(rename.next,original.replace('IrAn-140','Iran-140'));
+const insert=planLocalization(original,{C:'New child',C_desc:'New desc'},new Set(),['A','B','B_desc']);
+assert.equal(insert.edits.length,1);assert.equal(insert.edits[0].start,insert.edits[0].end);assert.equal(insert.next,original.replace(' # unrelated',' C:0 "New child"\r\n C_desc:0 "New desc"\r\n # unrelated'));
+const eof='l_english:\n A: "First"';assert.equal(planLocalization(eof,{B:'Next'},new Set(),['A']).next,eof+'\n B: "Next"');
+assert.throws(()=>planLocalization(original,{A:'x'},new Set(),['B']),/already exists/);
+assert.throws(()=>planLocalization(original+' A:0 "Duplicate"\r\n',{A:'x'},new Set(['A']),['A']),/Duplicate/);
+assert.throws(()=>planLocalization(original,{X:'x'},new Set(),['missing']),/choose insertion/);
+assert.throws(()=>resolveKey(indexLines('l_english:\n A:0 missing\n'),'A'),/Unsupported/);
+const both=planLocalization(original,{A:'new',A_desc:'desc'},new Set(['A']),['A']);assert.equal(both.next,original.replace('IrAn-140','new').replace(' Z:0',' A_desc:0 "desc"\r\n Z:0'));
+console.log('PASS: 8 localization span regression checks');

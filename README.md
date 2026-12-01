@@ -1,0 +1,84 @@
+# MD MIO Studio 0.7.3 — Code Formatting & Minor Improvements
+
+Private development preview for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the new VSIX over v0.7.2 and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
+
+## Formatting and visual guide in 0.7.3
+
+The red boundary after column X=9 is a visual guide, not a new game-rule validator. Add Child Trait defaults to copying the source icon, equipment scope, on_complete and ai_will_do when present, with modifiers off by default. Settings can be toggled before creation. New fields follow the agreed order and independent blocks are separated by a blank line. Existing unrelated text is not reformatted. Missing completion and AI blocks are not invented.
+
+## Localization and formatting in 0.7.2
+
+Apply localization edits only the selected key’s value directly in the existing TextDocument. Normal rename does not open a preview. Missing descriptions are inserted after the existing related name/description. For a new trait or duplicate, insert localization immediately after the last matching local trait key or description in the destination file. If no related key exists, select the insertion line. Structural creation retains the diff and Apply/Cancel review. VS Code owns disk writes; Save All when satisfied. Duplicate keys and stale documents are rejected. The engine transport is explicitly UTF-8. Newly generated modifier and dependency blocks are multiline with tabs; existing unrelated code is not reformatted.
+
+## Performance in 0.7.1
+
+The first scan creates a persistent catalogue in VS Code workspace storage (not inside MD). Subsequent scans reuse unchanged files or ZIP archives and rebuild entries for changed or new files, removing deleted entries. Rescan reconciles external changes; the in-session source watcher still reports stale data. Icon previews are cached in memory. Selecting traits updates highlights without rebuilding the entire SVG. No new editing controls are introduced.
+
+Benchmark on the six uploaded MD source archives, median of three scans: 0.7.0 2.095 s, 0.7.1 first scan 2.106 s, 0.7.1 cached scan 0.119 s. These measurements exclude VS Code startup, the complete Windows workspace, and actual asset loading. First scan is not materially faster.
+
+## Existing v0.7 features
+
+- **Connect**: toggle Connect in the toolbar, drag from one non-initial trait to another, then select All parents, Any parent or Mutually exclusive. Click or right-click a connection to change its type or remove it. Turn Connect off for normal dragging. Advanced N-of-M rules remain source-only. The target must be editable; both traits must be local for reciprocal exclusion. The bridge checks cycles, duplicates and direct contradictory prerequisites; this is not a full runtime unlock simulator.
+- **Card detail**: Compact, Detailed or Hover. Detailed displays up to five modifier rows plus a count; Hover and Detailed expose the complete raw modifier list in the tooltip. Raw numbers retain original scale rather than assuming percentage units. Switching display modes fits the view to the new grid.
+- **Modifiers**: in Inspector > Modifiers > Add modifiers, select scope, search, queue multiple observed modifiers and edit values. Apply selected once to review and commit the batch. No AI suggestions are made.
+- **Icons**: default library is MIO-related, with heuristic Air/Land/Naval/Other categories, search, cached file existence and previews, and Available only. Toggle All GFX or disable Available only for diagnostics. Missing or undecodable assets cannot be selected in the picker. Set `mdMioStudio.gameRoot` to the actual HOI4 installation and Rescan if needed; not every texture exists in the mod/game, and no placeholder art is fabricated. A page may contain fewer than 36 renderable icons if decoding fails.
+- **Create trait**: English localization file is selected from the parent/sibling source when unique, then a remembered choice, then a unique most-used localization file within the MIO. It can be changed in the form. Only files with an actual English header are indexed. In v0.7.2, new entries are inserted after the last matching local trait localization line in the selected file; otherwise the insertion point must be chosen explicitly. Copy source icon/equipment are explicit options. The generated token remains stable.
+- **Review**: native VS Code read-only diff tabs show old/proposed contents of each affected document. Apply or Cancel from the review notification. Text edits check document versions before commit. Preserve original BOM, line endings and unrelated contents through span edits; VS Code controls file encoding and disk writes. Save All when satisfied.
+- Position Apply aligns with coordinate inputs. Existing cache, persistent Python engine, two-way synchronization, side-by-side navigation, headings, review, balance and grid retained.
+
+## Tests
+
+`MD_TEST_SOURCE` should point to the uploaded MD reference source directory or equivalent workspace. Run `python -m unittest discover -s tests`, `node tests/test_host.js`, `node tests/test_host_complete.js`, and `node tests/test_host_review070.js`. Optional Chromium webview smoke test: install Playwright, set `CHROMIUM_PATH` if required and run `python tests/smoke_webview070.py`.
+
+32 Python tests, three simulated VS Code host tests, eight localization regression checks and Chromium webview smoke test passed for v0.7.3; localization regression fixtures include BOM, CRLF and non-ASCII characters. Actual installed extension testing on Windows, real full-asset icon resolution, and in-game validation are still required. Native Diff API is simulated in host testing, not tested in a live VS Code process here. The manually packaged VSIX uses the existing publisher/name. Source reference ZIPs are not included.
+
+## Next milestones (not implemented)
+
+- Private GitHub repository for the extension, separate from the Millennium Dawn workspace; source-only commit, CI tests and VSIX release automation. Check licenses before any reuse of third-party utility code. No repository created, credentials or uploads to GitHub yet. Review private-release updater design and permissions before implementing.
+- v0.8.0: In-Game Preview / Design mode. Investigate actual MD GUI definitions and assets; preserve current editor.
+- Later: MCP/Codex review gate, full organization editing, broader validation and advanced balance. No AI modifications to source without explicit approval.
+
+---
+
+## Earlier documentation (v0.6 and prior)
+
+# MD MIO Studio 0.6.0 — Development Preview
+
+Native VS Code custom editor for Millennium Dawn MIO organization TXT files. Python 3.10+ remains required on the extension host. Extension ID: `local-development.md-mio-studio` (unchanged from 0.4.0).
+
+## Upgrade from 0.4.0
+Install `MD_MIO_Studio_v0.5.0.vsix` using Extensions → … → Install from VSIX, then reload VS Code. No uninstall, source extraction, or F5 required. Existing settings and workspace review annotations use the same identifiers. Back up or commit existing mod edits first. This is a manually packaged VSIX, not a Marketplace release. Automatic Marketplace updates are not available. Alternatively extract the source ZIP and run F5 in its extension root.
+
+## Speed and navigation
+- The extension retains its webview when hidden, preserving the selected organization, trait, pan and zoom during tab switching. A persistent Python engine and catalogue are shared per source root, game root and Python configuration for the current extension-host session. Opening another editor reuses the catalogue; repeated webview readiness does not trigger a complete scan.
+- Initial cold scan and explicit Rescan still perform a full scan. Relevant changes inside the workspace mark the catalogue stale; click Rescan to update inherited definitions, graphics and localization. Unsaved changes in the current MIO document still synchronize after a short debounce. Incremental/disk-persistent indexing is not yet implemented. External game installation changes and changes outside the watched workspace may require a manual Rescan. Reload VS Code after changing source/game/Python paths.
+- From the source text editor, run **MD MIO Studio: Open Tree to Side** in the Command Palette, or use the editor-title/context action. From an open tree, use **Code** to open the corresponding source editor beside it. Use **Inspector** to hide/show the right panel when space is limited.
+- Selecting a local trait reveals its exact opening line and highlights the block in any visible text editor for the same file, without changing editor focus. Moving the text cursor within a local trait selects it in the visible tree, including traits in another organization in the same file. Unicode UTF-16 offsets are handled and ranges are refreshed after edits. Ambiguous and inherited traits without a local definition do not navigate to guessed offsets. Cross-file inherited navigation is not implemented.
+- Settings `mdMioStudio.followCursor` and `mdMioStudio.revealCode` independently control the two navigation directions (enabled by default). Highlight can still show when reveal is disabled.
+
+## Existing functionality
+Card-based tree with localization fallback, dependency lines, minimap, pan, zoom, snap-to-grid dragging, numeric modifier editing, dependency/equipment display, raw code editing and review notes stored in VS Code workspace state. English localization is read from existing MD YAML files. Icons are resolved from GFX; actual texture must exist in the MD workspace or optional HOI4 installation. Install Pillow into configured Python for DDS/TGA: `python -m pip install Pillow`. Set `mdMioStudio.gameRoot` if needed. Missing graphics are labelled rather than fabricated. Full localization text editing is not implemented. See the 0.5 editing section below. Modifier Suggestions remains disabled. No AI writes or MCP integration are implemented; review is a local annotation, not an AI approval gate.
+
+## Tests and limitations
+`MD_TEST_SOURCE=<folder containing six supplied MD archives> python -m unittest discover -s tests -v` and `MD_TEST_SOURCE=<same folder> node tests/test_host.js`.
+Eleven Python tests passed on the supplied archives and synthetic icon/localization fixture. Host simulation used the real Python bridge and mocked VS Code APIs; it passed shared scanning, hide/show, UTF-16 ranges, cursor selection across organizations, updated ranges after edits, stale-cache notice, manual rescan and side command. Chromium smoke test passed webview rendering, selection messaging, incoming selection without a feedback loop, inspector toggle, Code button, zoom and review. Actual VS Code installation, navigation, editor-title menu and latency on Windows have not yet been verified for this release. v0.3 installation and UI were confirmed by user. Source scan remains limited; unverified equipment warnings may persist. See ARCHITECTURE.md for future features.
+
+## 0.5 editing
+- Grid toggle, coordinate labels, selected cell, snapped drag preview and occupied-cell rejection. X/Y fields and arrow keys edit integer resolved positions for local non-initial traits. Relative offsets are preserved; dependent positions are revalidated.
+- Headings read verified `tree_header_text` blocks (text key, X coordinate), including inherited headings. Headings dialog adds, edits or deletes local headings. Labels use existing localization or a shortened key fallback; editing localization text in YAML is not yet implemented. Inherited headings are read-only.
+- Numeric controls use explicit minus/plus buttons with a step inferred from the existing numeric precision (0.01 by default, down to 0.000001); no blanket percentage conversion.
+- Independent dependency selectors for `all_parents`, `any_parent` and `mutually_exclusive`. Reciprocal exclusion changes are atomic for editable local traits, and rejected when the counterpart cannot safely be edited. Cycle and new validation errors are rejected. Unverified advanced parent blocks remain read-only.
+- Balance moves to a separate dialog. Path selection clears stale totals; no analysis with an empty selection. Raw additive output is grouped by equipment scope. Not a game simulator. Modifier Suggestions remain disabled.
+- 0.5 tests: 11 Python tests (including dependency edits, reciprocal exclusions, cycles, collisions, relative coordinates and heading CRUD), mocked VS Code host and Chromium smoke tests. Actual VS Code Windows installation and full MD graphics/localization still require user testing.
+
+# 0.6.0 — Complete Trait Editor
+
+Update in-place via Extensions → Install from VSIX → Reload. The publisher/name remains `local-development.md-mio-studio`. Python 3.10+ and optional Pillow are still required.
+
+- Click **+ Trait** or right-click a grid cell. Right-click a trait to add a child/sibling, duplicate, or delete. A proposed token is generated from the organization ID and display name; it can be edited before creation. A new draft needs an icon and any required game-specific bonuses/effects/AI rules before in-game use.
+- General tab: edit display name/description, browse GFX icons, select equipment and position. Existing English YML keys are located by the source index; choose an existing English YML when needed. Cancel a preview to discard the edit. The original token is not renamed. If there are no indexed real English YML files, open the complete MD workspace and Rescan.
+- Modifiers tab: manual library sourced from observed MD MIO blocks, plus remove buttons and existing numeric editing. The library is not an AI recommendation or a complete engine compatibility table.
+- Links tab: existing parent/exclusion controls. Advanced tab: review, notes and raw code. Search a trait via the toolbar and Enter.
+- The new structural operations and localization edits preview changed snippets and require Apply. VS Code applies workspace edits to text documents; use File → Save All and inspect Git changes before committing. No automatic commit. Existing edits such as drag and numeric adjustments continue to work as before.
+- Deletion blocks known MIO-file references and retains localization. Duplicate copies the original code except position, token/name and exclusion/relative links; inspect copied conditions manually. No cross-project token refactor yet.
+- Modifier suggestions remain OFF. AI and MCP are not included. See CHANGELOG.md for known issues and test scope.
