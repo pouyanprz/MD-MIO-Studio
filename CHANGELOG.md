@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 — Advanced Editing
+
+- Add an expanded raw trait code editor with syntax coloring, line numbers, indentation, literal find/replace, indexed completions and live structural validation.
+- Stage validated raw code as a single draft operation; preserve token and localization key identity.
+- Add Ctrl+click and Shift+drag selection, atomic group movement, alignment, distribution and deletion with draft history.
+- Add visual clipboard, grid-snapped ghost placement and atomic group paste with remapped structural links.
+- Reveal heading source blocks and localization rows in the existing code editor group.
+
 ## 0.7.10 — Smart Headings & Trait Clipboard
 
 - Generate sequential heading keys from existing source, indexed English localization and staged entries; edit display labels and choose localization destination in one draft workflow.

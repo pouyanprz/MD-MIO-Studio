@@ -127,7 +127,7 @@ async function send(type,extra){const start=out.length;const work=msgs.fire({typ
  const headingCode=d.getText(),headingLoc=l.getText();
  await msg('batchStage',{action:'header',modAction:'edit',index:headingIndex,key:'ORG_b1_header',name:'Existing heading renamed',x:4});
  assert.equal(d.getText(),headingCode);assert.equal(l.getText(),headingLoc);assert.equal(openedSources.at(-1)?.document,l);
- await msg('batchApply');assert.equal(d.getText(),headingCode);assert.match(l.getText(),/ORG_b1_header:0 "Existing heading renamed"/);assert.equal(openedSources.at(-1)?.document,l);assert.ok(sourceDecorations.at(-1).ranges.some(r=>l.getText().slice(r.start,r.end).includes('ORG_b1_header:0 "Existing heading renamed"')));
+ await msg('batchApply');assert.equal(d.getText(),headingCode);assert.match(l.getText(),/ORG_b1_header:0 "Existing heading renamed"/);assert.equal(openedSources.at(-1)?.document,l);assert.ok(sourceDecorations.some(e=>e.document===l&&e.ranges.some(r=>l.getText().slice(r.start,r.end).includes('ORG_b1_header:0 "Existing heading renamed"'))));
  assert.equal(latest().info.headers[headingIndex].text,'ORG_b1_header');
  const groupCode=d.getText(),groupLoc=l.getText(),groupCount=applied;
  const a=latest().info.traits.find(t=>t.id==='A'),bb=latest().info.traits.find(t=>t.id==='B');
