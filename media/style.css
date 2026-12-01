@@ -189,3 +189,6 @@ body.inspectorHidden main{grid-template-columns:minmax(0,1fr)}body.inspectorHidd
 #gamePreviewAssetDetails summary{cursor:pointer}
 .gamePreviewDisclaimer{margin-top:12px;border-top:1px solid #61685e;padding-top:8px}
 @media(max-width:680px){.gamePreviewBody{grid-template-columns:1fr;grid-template-rows:minmax(160px,1fr) minmax(100px,32%)}.gamePreviewDetails{border-left:0;border-top:1px solid #676e65}}
+
+/* Game Preview is retained as a visible, inactive placeholder. */
+#gamePreview:disabled,#gamePreview:disabled:hover{opacity:.55;color:var(--muted);background:var(--vscode-button-secondaryBackground);cursor:default}

@@ -84,21 +84,19 @@ with sync_playwright() as pw:
  state(adv_info,'C');assert page.locator('.edge.advancedParent').count()==2;assert page.locator('.advancedCount').text_content()=='2/2'
  page.locator('[data-tab=links]').click();assert page.locator('.advancedGroupRow').get_by_role('button',name='On Hold').is_disabled()
  state(info,'A');page.locator('[data-tab=general]').click()
- # Independent, read-only game preview with original sprite fixture.
- camera_before=page.locator('#tree').get_attribute('viewBox');selected_before=page.locator('#tree .node.active').get_attribute('data-id');messages_before=page.evaluate("sent.filter(m=>m.type==='batchStage').length")
- page.locator('#gamePreview').click();assert page.locator('#gamePreviewDialog').is_visible();req=last('gamePreviewAssets');assert req['request']>0
- assert page.locator('#gamePreviewTree .gpTrait').count()==3
- from game_preview085 import REFERENCE
- import base64,io
- from PIL import Image
- def sample(w,h,color):
-  buf=io.BytesIO();Image.new('RGBA',(w,h),color).save(buf,format='PNG');return {'width':w,'height':h,'data':'data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()}
- art={'layout':REFERENCE,'layoutSource':'test fixture','layoutPath':'fixture.gui','warnings':[],'assets':{'frame':{'status':'resolved','path':'fixture.dds','frames':{'3':sample(58,80,'red')}},'background':{'status':'resolved','path':'fixture.dds','frames':{'1':sample(100,100,'black')}}}}
- dispatch({'type':'gamePreviewAssets','request':req['request'],'data':art});assert page.locator('#gamePreviewTree .gpTraitFrame').count()==3;assert page.locator('#gamePreviewBackground').is_visible()
- page.locator('#gamePreviewTree .gpTrait[data-id="B"] .gpHit').click();assert page.locator('#gamePreviewTraitDetails').inner_text().find('B')>=0;assert page.locator('#gamePreviewTree .gpTrait[data-id="B"].gpSelected').count()==1
- page.locator('#gamePreviewPlus').click();assert page.locator('#gamePreviewZoom').inner_text()=='120%';page.locator('#gamePreviewFit').click();assert page.locator('#gamePreviewZoom').inner_text()!='120%'
- page.keyboard.press('Delete');assert page.evaluate("sent.filter(m=>m.type==='batchStage').length")==messages_before
- page.keyboard.press('Escape');assert page.locator('#gamePreviewDialog').is_hidden();assert page.locator('#tree').get_attribute('viewBox')==camera_before;assert page.locator('#tree .node.active').get_attribute('data-id')==selected_before
+ # Game Preview remains visible but inactive; no asset request, dialog or edit.
+ camera_before=page.locator('#tree').get_attribute('viewBox');selected_before=page.locator('#tree .node.active').get_attribute('data-id');messages_before=page.evaluate("sent.length")
+ preview=page.locator('#gamePreview');assert preview.is_visible() and preview.is_disabled()
+ assert preview.inner_text()=='Game Preview (On Hold)'
+ box=preview.bounding_box();page.mouse.click(box['x']+box['width']/2,box['y']+box['height']/2)
+ assert page.locator('#gamePreviewDialog').is_hidden()
+ # Even direct calls to the old handlers cannot activate the deferred feature.
+ page.evaluate("document.getElementById('gamePreview').onclick(); document.getElementById('gamePreviewReload').onclick()")
+ dispatch({'type':'gamePreviewAssets','request':1,'data':{}})
+ assert page.locator('#gamePreviewDialog').is_hidden()
+ assert page.evaluate("sent.length")==messages_before
+ assert page.locator('#tree').get_attribute('viewBox')==camera_before
+ assert page.locator('#tree .node.active').get_attribute('data-id')==selected_before
  any_source=source.replace('all_parents = { A }','any_parent = { A }');any_info=run({'op':'inspect','text':any_source,'organization':org},cat);state(any_info,'A');assert page.locator('.edge.any[data-from="A"][data-to="B"]').count()==1;assert page.locator('.edge.any').evaluate('(n)=>getComputedStyle(n).strokeDasharray')!='none';assert 'alternativeArrow' in page.locator('.edge.any').get_attribute('marker-end')
  state(info,'A')
  # Live edge route follows a single trait drag and returns to source state on cancel.

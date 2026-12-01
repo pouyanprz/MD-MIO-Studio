@@ -686,9 +686,13 @@ function gpRender(){
  gpSelectVisual();gpDetails();gpReport();if(gpFitMode)gpFit();else{gpSetScale(gpScale);gpScroll.scrollLeft=oldX;gpScroll.scrollTop=oldY;}
 }
 function gpLoad(){
+ if(!GAME_PREVIEW_ENABLED||!gpDialog.open)return;
  gpData=null;gpReport();$('gamePreviewStatus').textContent='Read-only · loading game artwork…';post('gamePreviewAssets',{request:++gpRequest});
 }
+// Feature is on hold. Keep the implementation for a future redesign.
+const GAME_PREVIEW_ENABLED=false;
 $('gamePreview').onclick=()=>{
+ if(!GAME_PREVIEW_ENABLED)return;
  if(!state?.info||busy||formDirty||rawDirty()||proposal||gesture||placement||!treeShortcutsAvailable()){$('status').textContent='Finish pending editing before opening Game Preview';return;}
  gpOrg=state.org;gpSelection=trait?.id||null;gpData=null;gpScale=1;gpFitMode=false;gpDialog.showModal();gpRender();gpScroll.scrollLeft=0;gpScroll.scrollTop=0;gpLoad();
 };
@@ -700,6 +704,7 @@ gpDialog.addEventListener('close',()=>{if(gpDialog.open)return;gpRequest++;gpDat
 gpScroll.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();gpZoom(e.deltaY<0?1.12:1/1.12);}},{passive:false});
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(gpDialog.open&&gpFitMode)gpFit();}).observe(gpScroll);
 window.addEventListener('message',e=>{
+ if(!GAME_PREVIEW_ENABLED)return;
  const m=e.data;if(m.type==='gamePreviewAssets'){if(!gpDialog.open||m.request!==gpRequest)return;gpData=m.data||{error:m.error||'Assets unavailable'};gpRender();return;}
  if(!gpDialog.open)return;
  if(m.type==='invalid'){gpDialog.close();return;}

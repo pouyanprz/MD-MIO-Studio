@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.6 — Game Preview On Hold
+
+- Grey out and disable Game Preview; prevent dialog opening and asset requests.
+- Preserve the preview prototype and asset resolver for a later visual redesign.
+- Keep graphical N-of-M on hold and preserve Designer behavior.
+- Move Smart Connection Routing to the next planned 0.8.x update.
+
+
 ## 0.8.5 — In-Game Preview
 
 - Separate read-only game-tree preview of source or Draft; preserve Designer camera, selection and editing workflow.

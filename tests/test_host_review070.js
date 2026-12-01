@@ -148,7 +148,7 @@ async function send(type,extra){const start=out.length;const work=msgs.fire({typ
  assert.equal(out.filter(m=>m.type==='connectionValidate').at(-1).results.advanced_parent.valid,false);
  const errorsBefore=out.filter(m=>m.type==='error').length;await msg('batchStage',{action:'advanced_parent',trait:multiTarget.id,advanced,expectedRaw:multiTarget.raw});
  assert.equal(out.filter(m=>m.type==='error').length,errorsBefore+1);assert.equal(d.getText(),groupCode);
- await msg('gamePreviewAssets',{request:85});const gp=out.filter(m=>m.type==='gamePreviewAssets').at(-1);assert.equal(gp.request,85);assert.equal(gp.data.layout.entryW,87);assert.equal(d.getText(),groupCode);
+ const beforePreview=out.length;await msg('gamePreviewAssets',{request:85});assert.equal(out.length,beforePreview);assert.equal(d.getText(),groupCode);
  await msg('uiPrefs',{rawHeight:145,reviewColors:false});assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).rawHeight,145);assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).reviewColors,false);await msg('uiPrefs',{rawHeight:1200});assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).rawHeight,420);await msg('uiPrefs',{rawHeight:100});assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).rawHeight,140);
  await msg('rawValidate',{raw:'trait = { token = A',request:1});assert.equal(out.filter(m=>m.type==='rawValidate').at(-1).valid,false);
  await msg('rawValidate',{raw:a.raw,request:2});assert.equal(out.filter(m=>m.type==='rawValidate').at(-1).valid,true);
