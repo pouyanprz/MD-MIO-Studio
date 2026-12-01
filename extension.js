@@ -185,6 +185,19 @@ function activate(context){
         if(plan.next===base)delete next.locations[rel];
       }
     }
+    async function checkGroupDeleteReferences(ids,remainingText){
+      if(!ids.length)return;
+      const escaped=ids.map(id=>id.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+      const pattern=new RegExp('(^|[^A-Za-z0-9_.:-])(?:'+escaped.join('|')+')(?=$|[^A-Za-z0-9_.:-])');
+      const files=await vscode.workspace.findFiles(new vscode.RelativePattern(vscode.Uri.file(session.root),'**/military_industrial_organization/organizations/*.txt'),'**/.git/**');
+      const docs=new Map((vscode.workspace.textDocuments||[]).map(d=>[d.uri.toString(),d]));
+      if(pattern.test(remainingText))throw new Error('Possible reference to deleted trait in current MIO file');
+      for(const uri of files){
+        if(uri.toString()===doc.uri.toString())continue;
+        const raw=docs.get(uri.toString())?.getText()??await fs.promises.readFile(uri.fsPath,'utf8');
+        if(pattern.test(raw))throw new Error('Possible reference to deleted trait in '+path.basename(uri.fsPath));
+      }
+    }
     async function batchStage(m,text,unchanged){
       if(draft&&!draft.batch)throw new Error('Apply or discard the draft from 0.7.6 before starting unified editing');
       if(draft)await draftCheckBase();
@@ -198,7 +211,7 @@ function activate(context){
           for(const row of result.entries){await checkNewToken(row.id);const c=groupClip.items.find(c=>c.id===row.source);next.created[row.id]=true;await batchLoc(next,{id:row.id,name:row.id,loc_sources:[],desc_sources:[]},c.name+' Copy',c.description,c.locFile||locPrefs[org]||'',true);}
           next.token=result.entries[0].id;
         }else{
-          result=await engine.call(action==='groupMove'?'group_move':'group_delete',{...fields,moves:m.moves,ids:m.ids});next.text=result.text;if(action==='groupDelete')for(const id of m.ids){if(next.created[id])await removeStagedNewLocalization(next,id);delete next.created[id];delete next.names[id];}
+          result=await engine.call(action==='groupMove'?'group_move':'group_delete',{...fields,moves:m.moves,ids:m.ids});next.text=result.text;if(action==='groupDelete')await checkGroupDeleteReferences(m.ids,next.text);if(action==='groupDelete')for(const id of m.ids){if(next.created[id])await removeStagedNewLocalization(next,id);delete next.created[id];delete next.names[id];}
           next.token=action==='groupMove'?m.moves[0].id:null;
         }
       }else if(action==='create'){
@@ -243,6 +256,7 @@ function activate(context){
       if(!unchanged())throw new Error('Source changed during validation; draft preserved');
       const current=await engine.call('inspect',{text,organization:org}),next=await engine.call('inspect',{text:draft.text,organization:org});
       const added=next.errors.filter(e=>!current.errors.includes(e));if(added.length)throw new Error(added.join('; '));
+      await checkGroupDeleteReferences(current.traits.filter(t=>t.editable&&!t.initial&&!next.traits.some(n=>n.id===t.id)).map(t=>t.id),draft.text);
       for(const token of Object.keys(draft.created)){await checkNewToken(token);const t=next.traits.find(a=>a.id===token);if(!t||t.loc_sources.length||t.desc_sources.length)throw new Error('New trait localization key now exists: '+token);}
       const freshHeadings=Object.entries(draft.headingNames||{}).filter(([,h])=>h.fresh).map(([k])=>k);if(freshHeadings.length){const sources=await engine.call('loc_key_sources',{keys:freshHeadings});for(const key of freshHeadings)if(sources[key]?.length)throw new Error('New heading localization key now exists: '+key);}
       const changes=[{d:doc,version,old:text,next:draft.text}];
