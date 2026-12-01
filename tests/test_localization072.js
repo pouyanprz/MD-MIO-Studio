@@ -12,3 +12,9 @@ assert.throws(()=>planLocalization(original,{X:'x'},new Set(),['missing']),/choo
 assert.throws(()=>resolveKey(indexLines('l_english:\n A:0 missing\n'),'A'),/Unsupported/);
 const both=planLocalization(original,{A:'new',A_desc:'desc'},new Set(['A']),['A']);assert.equal(both.next,original.replace('IrAn-140','new').replace(' Z:0',' A_desc:0 "desc"\r\n Z:0'));
 console.log('PASS: 8 localization span regression checks');
+
+const trimmed=planLocalization(original,{A:'  Iran  140  '},new Set(['A']),['A']);
+assert.equal(trimmed.next,original.replace('IrAn-140','Iran  140'));
+const trimNew=planLocalization(original,{C:'  Child  ',C_desc:'  First\nSecond  '},new Set(),['A','B','B_desc']);
+assert.equal(trimNew.next,original.replace(' # unrelated',' C:0 "Child"\r\n C_desc:0 "First\\nSecond"\r\n # unrelated'));
+console.log('PASS: localization edge whitespace; internal spaces and line endings preserved');

@@ -42,7 +42,7 @@ jobs:
           node tests/test_localization072.js
           node tests/test_host_complete.js
           node tests/test_host_review070.js
-          PYTHONPATH=tests python -m unittest -v test_performance071.PerformanceTest.test_incremental_across_process_instances test_performance071.PerformanceTest.test_localization_sync_preserves_duplicate_order
+          PYTHONPATH=tests python -m unittest -v test_format074 test_performance071.PerformanceTest.test_incremental_across_process_instances test_performance071.PerformanceTest.test_localization_sync_preserves_duplicate_order
 
       - name: Report test scope
         run: |

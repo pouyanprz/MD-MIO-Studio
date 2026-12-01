@@ -10,7 +10,7 @@ def localized_entries(text):
     return [(m[2],m[4]) for m in LOC.finditer(text)]
 def escape_loc(v):
     if not isinstance(v,str) or len(v)>10000:raise ValueError('Invalid localization text')
-    return v.replace('\\','\\\\').replace('"','\\"').replace('\r\n','\n').replace('\r','\n').replace('\n','\\n')
+    return v.strip().replace('\\','\\\\').replace('"','\\"').replace('\r\n','\n').replace('\r','\n').replace('\n','\\n')
 def unescape_loc(v):return re.sub(r'\\([\\"n])',lambda m:'\n' if m[1]=='n' else m[1],v)
 def patch_loc(text,entries,anchor=None):
     if re.findall(r'^\ufeff?[ \t]*(l_[A-Za-z_]+):[ \t]*(?:#[^\r\n]*)?\r?$',text,re.M)!=['l_english']:raise ValueError('Expected a single English localization header')
@@ -76,9 +76,12 @@ def insert_fields(raw,fields):
             prev=next((x for x in reversed(ns) if x.end<=start),None)
             tight_before=key in IDENTITY and prev is not None and prev.key in IDENTITY
             tight_after=key in IDENTITY and following is not None and following.key in IDENTITY
-            # Existing blank line before the insertion is reused, not duplicated.
-            gap_before='' if not prev or tight_before or before.endswith(eol+eol) else eol
-            gap_after='' if not following or tight_after or after.startswith(eol) else eol
+            # Normalize only blank lines touching the inserted field.
+            while re.search(r'(?<=\n)[ \t]*\r?\n\Z',before):
+                before=re.sub(r'(?<=\n)[ \t]*\r?\n\Z','',before)
+            after=re.sub(r'\A(?:[ \t]*\r?\n)+','',after)
+            gap_before='' if not prev or tight_before else eol
+            gap_after='' if not following or tight_after else eol
             # Rebase generated block indentation if the surrounding trait differs.
             normalized=field.replace('\r\n','\n').split('\n')
             value=eol.join([indent+normalized[0]]+[indent+line[2:] if line.startswith('\t\t') else line for line in normalized[1:]])
@@ -199,8 +202,13 @@ def edit_trait(fragment,info,cat,req):
         # Insert a complete trait without consuming any existing source text.
         at=n.end-1;line=fragment.rfind('\n',0,at)+1
         if line>0 and not fragment[line:at].strip():
-            return fragment[:line]+eol+'\t'+raw+eol+fragment[line:],token
-        return fragment[:at]+eol+'\t'+raw+eol+fragment[at:],token
+            before=fragment[:line]
+            # Keep exactly one blank line before the new trait without touching
+            # any preceding field/comment or the organization's closing brace.
+            while re.search(r'(?<=\n)[ \t]*\r?\n\Z',before):
+                before=re.sub(r'(?<=\n)[ \t]*\r?\n\Z','',before)
+            return before+eol+'\t'+raw+eol+fragment[line:],token
+        return fragment[:at]+eol*2+'\t'+raw+eol+fragment[at:],token
     if not local:raise ValueError('Select a local non-initial trait')
     raw=t['raw']
     if op=='delete':
