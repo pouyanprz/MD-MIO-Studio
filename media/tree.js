@@ -262,9 +262,11 @@ function chooseRoutedEdge(e,edge){
   else connectionMenu(e,[choice.from],choice.to,choice.kind);
  }
  if(routingMode!=='smart'){open(edge);return;}
- const p=treePoint(e),matches=[];
- for(const item of routingEdges){const r=routingPlan.get(MioRouting.key(item));if(r&&MioRouting.distanceToPath(p,r.points)<=3)matches.push(item);}
- if(matches.length<2){open(edge);return;}
+ const p=treePoint(e),near=[];
+ for(const item of routingEdges){const r=routingPlan.get(MioRouting.key(item));if(!r)continue;const distance=MioRouting.distanceToPath(p,r.points);if(distance<=8.01)near.push({item,distance});}
+ near.sort((a,b)=>a.distance-b.distance);if(!near.length){open(edge);return;}
+ const matches=near.filter(a=>a.distance<=near[0].distance+2).map(a=>a.item);
+ if(matches.length===1){const item=matches[0];open({from:item.from,to:item.to,kind:item.kind,index:item.index});return;}
  clearEdgeSelection();const menu=$('connectionMenu');menu.replaceChildren(html('div','Choose connection','connectionTitle'),html('div','Multiple connections share this location','connectionStatus'));
  for(const item of matches){
   const from=state.info.traits.find(t=>t.id===item.from),to=state.info.traits.find(t=>t.id===item.to);

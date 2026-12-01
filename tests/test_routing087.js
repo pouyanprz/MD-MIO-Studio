@@ -24,6 +24,10 @@ assert.deepEqual([...R.plan(ts,edges,g)],[...rs],'non-deterministic routing');
 const sharedEdges=[E('A','B'),E('C','B')],group=[T('A',-1,0),T('C',1,0),T('B',0,2)];
 const shared=R.plan(group,sharedEdges,g);assert.equal(shared.size,2);
 assert.ok([...shared.values()].every(r=>!r.fallback));
+// Dense grid forces a route through multiple narrow corridors.
+const maze=[T('A',0,0),T('B',4,4)];
+for(let y=0;y<5;y++)for(let x=0;x<5;x++)if(!(x===0&&y===0)&&!(x===4&&y===4))maze.push(T('M'+x+'_'+y,x,y));
+const mazeRoute=route(maze,e);safe(mazeRoute,maze,e);assert.ok(mazeRoute.points.length>=5);
 // Impossible / capped routes are labelled rather than silently claiming obstacle avoidance.
 ts=[T('A',0,0),T('B',0,3),T('C',0,1)];assert.equal(R.plan(ts,[e],g,{maxWork:0}).get(R.key(e)).fallback,true);
 assert.equal(R.distanceToPath({x:0,y:20},[{x:0,y:0},{x:0,y:50}]),0);

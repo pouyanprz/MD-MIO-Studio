@@ -120,7 +120,26 @@ with sync_playwright() as pw:
  assert page.evaluate("""() => {const e=document.querySelector('.edge[data-from="A"][data-to="B"]');for(let i=0;i<e.getTotalLength();i+=2){const p=e.getPointAtLength(i);if(Math.abs(p.x)<88&&Math.abs(p.y-136)<50)return false;}return true;}""")
  a=point(0,1);b=point(2,1);page.mouse.move(*a);page.mouse.down();page.mouse.move(*b,steps=6);assert edge.get_attribute('d')!=smart;page.keyboard.press('Escape');page.mouse.up();assert edge.get_attribute('d')==smart
  page.locator('#routingMode').select_option('classic');assert edge.get_attribute('d')==classic;assert last('uiPrefs')['routingMode']=='classic'
- state(info,'A');page.locator('#fit').click()
+ # Shared trunk is selectable without accidentally removing either parent.
+ shared_source='''ORG = {
+ allowed = { always = yes }
+ trait = { token = A name = A position = { x=-1 y=0 } }
+ trait = { token = C name = C position = { x=1 y=0 } }
+ trait = { token = B name = B position = { x=0 y=2 } all_parents={ A C } }
+ }'''
+ shared_info=run({'op':'inspect','text':shared_source,'organization':org},cat)
+ state(shared_info,'B');page.locator('#fit').click();page.locator('#routingMode').select_option('smart')
+ # Both links have a common vertical final trunk at x=0, y=136..222.
+ loc=page.evaluate("""() => {let p=new DOMPoint(0,180).matrixTransform(document.getElementById('tree').getScreenCTM());return [p.x,p.y]}""")
+ previous=page.evaluate("sent.filter(m=>m.type==='batchStage').length")
+ page.mouse.click(*loc);assert page.locator('#connectionMenu .connectionTitle').inner_text()=='Choose connection'
+ assert page.locator('#connectionMenu .connectionOption').count()==2
+ page.keyboard.press('Delete');assert page.evaluate("sent.filter(m=>m.type==='batchStage').length")==previous
+ page.locator('#connectionMenu .connectionOption').filter(has_text='A → B').click()
+ req=last('connectionValidate');assert req['trait']=='B';dispatch({'type':'connectionValidate','request':req['request'],'results':{o['kind']:{'valid':True} for o in req['options']}})
+ assert page.locator('.edge.edgeSelected[data-from="A"][data-to="B"]').count()==1
+ page.keyboard.press('Delete');req=last('batchStage');assert req['action']=='dependencies' and req['trait']=='B' and req['dependencies']['all_parents']==['C']
+ state(info,'A');page.locator('#routingMode').select_option('classic');page.locator('#fit').click()
  # Click the A→B line; Delete removes the link, never the trait.
  hit=page.locator('.edgeHit[data-from="A"][data-to="B"]');box=hit.bounding_box();page.mouse.click(box['x']+box['width']/2,box['y']+box['height']/2);req=last('connectionValidate');assert req['trait']=='B';dispatch({'type':'connectionValidate','request':req['request'],'results':{o['kind']:{'valid':True} for o in req['options']}});assert page.locator('.edge.edgeSelected').count()==1
  page.keyboard.press('Delete');req=last('batchStage');assert req['action']=='dependencies' and req['trait']=='B' and req['dependencies']['all_parents']==[]
