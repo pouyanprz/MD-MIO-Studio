@@ -1,6 +1,10 @@
-# MD MIO Studio 0.7.9 — Draft History & Display Fixes
+# MD MIO Studio 0.7.10 — Smart Headings & Trait Clipboard
 
 Private development tool for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the versioned VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
+
+## Changes in 0.7.10
+
+Smart headings use a display name, existing localization file and a numbered `<organization>_bN_header` key. Numbering advances beyond matching source, indexed localization and staged keys; existing keys are retained when renaming. Heading removal retains localization, as before. Task capacity requires integer values; carrier size and entrenchment use unit step buttons without imposing an unverified integer-only restriction. Custom modifier tooltip uses an existing unique localization key. Other numeric modifiers retain decimal editing. Ctrl+C/Ctrl+V and tree context menus copy a snapshot of a local trait within the same organization and open the paste dialog with editable position, generated token and copied name/description. Relative position and mutual exclusion links are removed as in Duplicate; ordinary dependencies are validated. Text field clipboard shortcuts are unaffected. Clipboard is local to the editor session. All changes remain staged until Apply All.
 
 ## Changes in 0.7.9
 

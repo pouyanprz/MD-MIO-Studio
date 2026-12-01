@@ -234,7 +234,7 @@ class Catalogue:
         self.icon_cache[key]=result;return result
     def decorate(self,info):
         info['display_name']=self.loc.get(info['name'],info['name'])
-        for h in info.get('headers',[]): h['label']=self.loc.get(h['text'],h['text']); h['localized']=h['text'] in self.loc
+        for h in info.get('headers',[]): h['label']=self.loc.get(h['text'],h['text']); h['localized']=h['text'] in self.loc; h['loc_sources']=self.loc_sources.get(h['text'],[])
         for t in info['traits']:
             key=t['name']; t['localized']=key in self.loc; t['display_name']=self.loc.get(key,key);t['description']=self.loc.get(key+'_desc',''); t['loc_sources']=self.loc_sources.get(key,[]); t['desc_sources']=self.loc_sources.get(key+'_desc',[]);t['preview']=self.icon_preview(t['icon'])
         return info

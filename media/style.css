@@ -26,3 +26,5 @@ body.inspectorHidden main{grid-template-columns:minmax(0,1fr)}body.inspectorHidd
 
 /* Modifier rows stay readable even in narrow inspectors. */
 #modifiers .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;margin:9px 0}#modifiers .kv>span{grid-column:1/-1;min-width:0;overflow-wrap:anywhere}#modifiers .stepper{min-width:0;flex-shrink:1;width:100%;justify-content:flex-start}#modifiers .stepper button{flex:0 0 24px}#modifiers .stepper input.numericValue{width:100%;min-width:32px;max-width:112px;flex:1 1 74px}#modifiers .removeMod{justify-self:end}.draftHeading text{fill:var(--gold)}.draftHeading path{stroke-dasharray:5 3}.headingHistory{margin-bottom:8px}
+
+.headingForm .headingNameField{flex:1 1 100%;min-width:0}.headingNameField input,.headingNameField select{width:100%;min-width:0}.headingLivePreview{flex:1 1 100%;text-align:center;padding:10px;color:var(--gold);overflow-wrap:anywhere;border-bottom:1px solid var(--gold)}#modifiers .textModifier input.numericValue{max-width:none;flex:1 1 auto;text-align:left}#modQueue input[type=text]{min-width:0;width:100%;flex:1 1 120px}.headingRow small{font-size:10px}

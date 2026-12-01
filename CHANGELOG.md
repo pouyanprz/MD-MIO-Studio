@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.10 — Smart Headings & Trait Clipboard
+
+- Generate sequential heading keys from existing source, indexed English localization and staged entries; edit display labels and choose localization destination in one draft workflow.
+- Validate task-capacity integers and existing localization keys for custom modifier tooltips in the UI and engine; provide unit step controls for carrier size and entrenchment without restricting precision.
+- Add Ctrl+C/Ctrl+V and context-menu trait snapshot copying and pasting within the current organization, with editable placement and shared draft history.
+- Preserve ordinary text clipboard behavior and validate copied links through the existing engine.
+
 ## 0.7.9 — Draft History & Display Fixes
 
 - Stage heading creation, editing and removal with shared Apply All and draft Undo/Redo.
