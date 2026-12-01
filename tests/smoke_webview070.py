@@ -17,6 +17,12 @@ with sync_playwright() as pw:
  page.locator('#guideX').fill('3');page.locator('#guideX').press('Tab');assert last()['type']=='guides' and last()['x']==3
  page.locator('#guideY').fill('2');page.locator('#guideY').press('Tab');assert last()['type']=='guides' and last()['y']==2
  assert page.locator('.xLimitLine').get_attribute('d').startswith('M721 ');assert ' 340 H' in page.locator('.yLimitLine').get_attribute('d')
+ page.locator('#toggleGuideX').click();assert page.locator('.xLimitLine').count()==0 and page.locator('.yLimitLine').count()==1;assert last()['showX'] is False and last()['showY'] is True
+ page.locator('#toggleGuideY').click();assert page.locator('.guideLine').count()==0 and page.locator('.guideHit').count()==0;assert page.locator('#guideX').is_disabled() and page.locator('#guideY').is_disabled();assert last()['showX'] is False and last()['showY'] is False
+ assert page.locator('.gridline').count()>0
+ page.locator('#grid').click();assert page.locator('.gridline').count()==0 and page.locator('.guideLine').count()==0
+ page.locator('#toggleGuideX').click();assert page.locator('.xLimitLine').count()==1 and page.locator('.yLimitLine').count()==0;assert page.locator('#guideX').input_value()=='3';assert page.locator('.gridline').count()==0
+ page.locator('#toggleGuideY').click();assert page.locator('#guideY').input_value()=='2';page.locator('#grid').click()
  page.locator('#cardMode').select_option('detailed');assert page.locator('.cardModifier').count()==1
  page.locator('#cardMode').select_option('hover');assert mod.replace('_',' ') in page.locator('[data-id=A] title').text_content()
  page.locator('#cardMode').select_option('compact');page.locator('#connect').click()

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.5 — Synchronization & Stability
+
+- Independently toggle X and Y visual guides, including hiding both. Preserve coordinates and visibility per MIO independently of the grid.
+
+- Wait for in-flight localization synchronization before publishing tree state.
+- Reject edits prepared against stale localization or source revisions.
+- Keep valid trait selection, clear deleted trait selection and source decorations, and avoid unnecessary camera recentering.
+- Use the existing native WorkspaceEdit path for direct and multi-file edits; no separate undo stack.
+- Extend simulated host tests to exercise native Undo/Redo document-change events for create, delete, movement and localization. Live VS Code history validation remains pending.
+
 ## 0.7.4 — Quality of Life & Stability
 
 - Adjustable X/Y visual guides with numeric inputs and per-MIO persistence.
