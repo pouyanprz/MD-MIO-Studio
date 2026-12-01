@@ -1,10 +1,10 @@
-# MD MIO Studio 0.7.4 — Development Preview
+# MD MIO Studio 0.7.4 — Quality of Life & Stability
 
-Private development preview for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the preview VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
+Private development tool for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the versioned VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
 
-## Development preview 0.7.4
+## Changes in 0.7.4
 
-Includes adjustable per-MIO X/Y visual guides, in-tree Apply/Cancel for structural reviews, automatic cleanup of owned Diff tabs, serialized edits, localization whitespace and new-block spacing fixes. Standalone regression tests are included; live VS Code, Undo/Redo and full MD integration verification are still pending. This is not a final release.
+Includes adjustable per-MIO X/Y visual guides, in-tree Apply/Cancel for structural reviews, automatic cleanup of owned Diff tabs, serialized edits, localization whitespace and new-block spacing fixes. Standalone regression tests are included; live VS Code, Undo/Redo and full MD integration verification are still pending.
 
 ## Formatting and visual guide in 0.7.3 (historical)
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.4 — Development preview (not released)
+## 0.7.4 — Quality of Life & Stability
 
 - Adjustable X/Y visual guides with numeric inputs and per-MIO persistence.
 - In-tree review confirmation, owned Diff cleanup and serialized edit requests.
