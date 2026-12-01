@@ -247,7 +247,7 @@ function clearConnectionDrag(){
  svg.querySelector('#tempConnection')?.remove();for(const n of svg.querySelectorAll('.connectValid,.connectInvalid'))n.classList.remove('connectValid','connectInvalid');$('dragHint').hidden=true;
 }
 function renderConnectionDrag(g,p){
- const target=connectionTarget(p),plans=target?connectionTypes.map(([,kind])=>connectionPlan(g.ids,target.id,null,kind)):[],valid=plans.some(a=>a.valid);
+ const target=connectionTarget(p);if(g.previewTarget!==target?.id||!g.previewPlans){g.previewTarget=target?.id;g.previewPlans=target?connectionTypes.map(([,kind])=>connectionPlan(g.ids,target.id,null,kind)):[];}const plans=g.previewPlans,valid=plans.some(a=>a.valid);
  clearConnectionDrag();
  const layer=el('g',{id:'tempConnection',class:target?(valid?'connectionValid':'connectionInvalid'):'connectionNeutral','pointer-events':'none'});
  for(const id of g.ids){const from=state.info.traits.find(t=>t.id===id);if(!from)continue;

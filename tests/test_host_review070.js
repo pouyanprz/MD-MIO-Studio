@@ -133,6 +133,16 @@ async function send(type,extra){const start=out.length;const work=msgs.fire({typ
  const a=latest().info.traits.find(t=>t.id==='A'),bb=latest().info.traits.find(t=>t.id==='B');
  await msg('connectionValidate',{trait:'A',request:71,options:[{kind:'all_parents',dependencies:{all_parents:['B'],any_parent:[],mutually_exclusive:[]}}]});assert.equal(out.filter(m=>m.type==='connectionValidate').at(-1).results.all_parents.valid,true);
  await msg('connectionValidate',{trait:'B',request:72,options:[{kind:'all_parents',dependencies:{all_parents:['A'],any_parent:[],mutually_exclusive:[]}}]});assert.equal(out.filter(m=>m.type==='connectionValidate').at(-1).results.all_parents.valid,false);assert.equal(d.getText(),groupCode);
+ const multiTarget=latest().info.traits.find(t=>t.id==='ORG_history_new');
+ assert.ok(multiTarget);
+ const multiDeps={all_parents:['A','B'],any_parent:[],mutually_exclusive:[]};
+ await msg('connectionValidate',{trait:multiTarget.id,request:73,options:[{kind:'all_parents',dependencies:multiDeps}]});
+ assert.equal(out.filter(m=>m.type==='connectionValidate').at(-1).results.all_parents.valid,true);
+ await msg('batchStage',{action:'dependencies',trait:multiTarget.id,dependencies:multiDeps,expectedRaw:multiTarget.raw});
+ assert.deepEqual(out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id===multiTarget.id).parents.sort(),['A','B']);
+ await msg('draftHistory',{direction:'undo'});assert.equal(out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id===multiTarget.id).parents.length,0);
+ await msg('draftHistory',{direction:'redo'});assert.deepEqual(out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id===multiTarget.id).parents.sort(),['A','B']);
+ await msg('draftDiscard');assert.equal(d.getText(),groupCode);
  await msg('uiPrefs',{rawHeight:145,reviewColors:false});assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).rawHeight,145);assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).reviewColors,false);
  await msg('rawValidate',{raw:'trait = { token = A',request:1});assert.equal(out.filter(m=>m.type==='rawValidate').at(-1).valid,false);
  await msg('rawValidate',{raw:a.raw,request:2});assert.equal(out.filter(m=>m.type==='rawValidate').at(-1).valid,true);

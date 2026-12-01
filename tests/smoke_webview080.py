@@ -72,6 +72,7 @@ with sync_playwright() as pw:
  dispatch({'type':'connectionValidate','request':req['request'],'results':{o['kind']:{'valid':True} for o in req['options']}});page.keyboard.press('1');req=last('batchStage');assert req['action']=='dependencies' and req['trait']=='C' and set(req['dependencies']['all_parents'])=={'A','B'}
  state(info,'A')
  # Live edge route follows a single trait drag and returns to source state on cancel.
+ page.locator('#tree').focus();page.keyboard.press('Escape');assert page.locator('.groupSelected').count()==0
  edge=page.locator('.edge[data-from="A"][data-to="B"]');before=edge.get_attribute('d');a=point(0,0);b=point(0,1);page.mouse.move(*a);page.mouse.down();page.mouse.move(*b,steps=6);assert edge.get_attribute('d')!=before
  page.keyboard.press('Escape');page.mouse.up();assert edge.get_attribute('d')==before
  # Click the A→B line; Delete removes the link, never the trait.
@@ -79,7 +80,7 @@ with sync_playwright() as pw:
  page.keyboard.press('Delete');req=last('batchStage');assert req['action']=='dependencies' and req['trait']=='B' and req['dependencies']['all_parents']==[]
  state(info,'A')
  # Copy/paste must work when a non-text inspector control has focus, but not inside text.
- node('A').click();page.locator('#fit').focus();page.keyboard.press('Control+c');req=last('copyGroup');assert req['ids']==['A'],req
+ page.locator('#tree').focus();page.keyboard.press('Escape');node('A').click();page.locator('#fit').focus();page.keyboard.press('Control+c');req=last('copyGroup');assert req['ids']==['A'],req
  page.keyboard.press('Control+v');single={'org':org,'items':[clip['items'][0]]};dispatch({'type':'groupCopied','clip':single,'request':req['request']});assert page.locator('#ghostPlacement').count()==1;page.keyboard.press('Escape')
  old_count=page.evaluate("sent.filter(m=>m.type==='copyGroup').length");page.locator('#locName').focus();page.keyboard.press('Control+c');assert page.evaluate("sent.filter(m=>m.type==='copyGroup').length")==old_count
  assert page.locator('#locDesc').is_disabled()
