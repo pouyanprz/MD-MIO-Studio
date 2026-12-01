@@ -1,6 +1,10 @@
-# MD MIO Studio 0.8.3 — UI Consistency & Editing Polish
+# MD MIO Studio 0.8.4 — Design Productivity
 
 Private development tool for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the versioned VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
+
+## Changes in 0.8.4
+
+Edit individual explicit N-of-M parent groups from Dependencies or a purple connection; create a group from the multi-connection menu. Existing unsupported group syntax remains editable in Raw Code. Search live by trait name/token, navigate with arrows and Enter, and toggle prerequisite/descendant highlighting without changing group selection. Draft overview shows net added, modified, deleted, moved and dependency-changed traits (categories overlap). Matching small corner grips resize Review Notes and Raw Code. Template Library and full visual trigger/effect/AI editors remain deferred.
 
 ## Changes in 0.8.3
 

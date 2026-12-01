@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.4 — Design Productivity
+
+- Edit explicit N-of-M parent groups individually, with engine validation and atomic draft operations.
+- Live trait search with keyboard navigation and camera focus; opt-in dependency highlighting independent of group selection.
+- Expandable net draft changes overview.
+- Matching compact corner resize grips for review notes and raw code.
+- Defer persistent templates and advanced logic editors.
+
+
 ## 0.8.3 — UI Consistency & Editing Polish
 
 - Four-sided connection handles with side-specific drag previews; preserve automatic final routing and existing dependency semantics.
