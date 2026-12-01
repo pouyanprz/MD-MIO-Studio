@@ -1,6 +1,10 @@
-# MD MIO Studio 0.8.6 — Game Preview On Hold
+# MD MIO Studio 0.8.7 — Smart Connection Routing
 
 Private development tool for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the versioned VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
+
+## Changes in 0.8.7
+
+The tree toolbar offers **Routing: Classic / Smart**. Classic remains the default; the selected mode is saved in local workspace preferences. Smart uses deterministic orthogonal paths, avoids other trait cards, chooses among four sides, penalizes unrelated overlaps and crossings, and can share same-kind paths to the same target. Click an overlapping segment to select the individual dependency before editing. The algorithm tests fast candidate routes first and uses bounded A* when no candidate clears obstacles. Unresolved paths retain Classic geometry and are counted in the legend. Snapped single/group drag positions replan all connections, including those obstructed by an unrelated moving trait; no source changes result from routing itself. Global crossing minimization is not guaranteed. Game Preview and graphical N-of-M remain on hold.
 
 ## Changes in 0.8.6
 

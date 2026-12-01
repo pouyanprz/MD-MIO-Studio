@@ -4,7 +4,7 @@
 - 0.8.4: Design Productivity (merged).
 - 0.8.5: In-Game Preview prototype (visual fidelity not accepted).
 - 0.8.6: Game Preview On Hold; retain implementation without activating it.
-- Next 0.8.x (version TBD): Smart Connection Routing.
+- 0.8.7: Smart Connection Routing (visual-only; Classic / Smart).
 - 0.9.0: Diagnostics & Validation, workspace audit.
 - 0.9.1: Performance & Stability.
 - 0.9.2: Release Candidate, full MD testing and documentation.

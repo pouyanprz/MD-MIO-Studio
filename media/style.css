@@ -192,3 +192,7 @@ body.inspectorHidden main{grid-template-columns:minmax(0,1fr)}body.inspectorHidd
 
 /* Game Preview is retained as a visible, inactive placeholder. */
 #gamePreview:disabled,#gamePreview:disabled:hover{opacity:.55;color:var(--muted);background:var(--vscode-button-secondaryBackground);cursor:default}
+
+/* Smart routing is visual-only; unresolved paths keep their semantic style. */
+#routingMode{max-width:146px}#routingNotice{color:var(--gold)}.edge.routingFallback{opacity:.55}
+#connectionMenu .connectionOption span:nth-child(2){white-space:normal;overflow-wrap:anywhere;max-width:340px}

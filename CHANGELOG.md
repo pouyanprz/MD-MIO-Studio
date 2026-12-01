@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.7 — Smart Connection Routing
+
+- Add Classic / Smart routing selection and persist the preference locally; Classic remains the default.
+- Deterministic orthogonal obstacle avoidance, four-sided ports, semantic lane separation, and bounded A* fallback; report unresolved classic routes.
+- Replan snapped single/group drag paths, including unrelated blockers, without changing source or camera.
+- Preserve independent edge identities and choose an individual connection on shared segments.
+- Keep Game Preview and graphical N-of-M on hold; add routing and webview regression tests.
+
+
 ## 0.8.6 — Game Preview On Hold
 
 - Grey out and disable Game Preview; prevent dialog opening and asset requests.

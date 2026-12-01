@@ -19,7 +19,7 @@ markup=re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]+>','',markup)
 markup=re.sub(r'\$\{web.asWebviewUri\(vscode.Uri.joinPath\(media,\'([^\']+)\'\)\)\}',lambda m:(root/'media'/m[1]).as_uri(),markup)
 markup=markup.replace('<body>','<body><script>window.sent=[];window.acquireVsCodeApi=()=>({postMessage:m=>window.sent.push(m)});</script>')
 markup=re.sub(r'<link rel="stylesheet"[^>]+>',lambda _:'<style>'+ (root/'media/style.css').read_text()+''' :root{--vscode-editor-background:#1e1e1e;--vscode-sideBar-background:#252526;--vscode-editor-foreground:#ddd;--vscode-descriptionForeground:#aaa;--vscode-editorWidget-background:#292e34;--vscode-input-background:#333;--vscode-input-foreground:#eee;--vscode-button-secondaryBackground:#363d45;--vscode-font-family:Arial;--vscode-editor-font-family:monospace}</style>''',markup)
-markup=re.sub(r'<script(?:\s+nonce="[^"]*")?\s+src="[^"]+"></script>',lambda _:'<script>'+ (root/'media/tree.js').read_text()+'</script>',markup)
+markup=re.sub(r'<script(?:\s+nonce="[^"]*")?\s+src="[^"]*/([^/"]+\.js)"></script>',lambda m:'<script>'+ (root/'media'/m[1]).read_text()+'</script>',markup)
 with sync_playwright() as pw:
  kw={'args':['--no-sandbox','--disable-dev-shm-usage']}
  if os.environ.get('CHROMIUM_PATH'):kw['executable_path']=os.environ['CHROMIUM_PATH']
@@ -103,6 +103,24 @@ with sync_playwright() as pw:
  page.locator('#tree').focus();page.keyboard.press('Escape');assert page.locator('.groupSelected').count()==0
  edge=page.locator('.edge[data-from="A"][data-to="B"]');before=edge.get_attribute('d');a=point(0,0);b=point(0,1);page.mouse.move(*a);page.mouse.down();page.mouse.move(*b,steps=6);assert edge.get_attribute('d')!=before
  page.keyboard.press('Escape');page.mouse.up();assert edge.get_attribute('d')==before
+ # Smart routing: unrelated blocker changes an edge during a snapped drag.
+ routing_source='''ORG = {
+ allowed = { always = yes }
+ trait = { token = A name = A position = { x=0 y=0 } }
+ trait = { token = B name = B position = { x=0 y=3 } all_parents={ A } }
+ trait = { token = C name = C position = { x=0 y=1 } }
+ }'''
+ routing_info=run({'op':'inspect','text':routing_source,'organization':org},cat)
+ state(routing_info,'C');page.locator('#fit').click()
+ edge=page.locator('.edge[data-from="A"][data-to="B"]');classic=edge.get_attribute('d');camera_before=page.locator('#tree').get_attribute('viewBox')
+ page.locator('#routingMode').select_option('smart');assert last('uiPrefs')['routingMode']=='smart';smart=edge.get_attribute('d');assert smart!=classic;assert page.locator('#tree').get_attribute('viewBox')==camera_before
+ assert smart==page.locator('.edgeHit[data-from="A"][data-to="B"]').get_attribute('d')
+ assert page.locator('.edge.routingFallback').count()==0
+ # Verify against the actual routed SVG path and blocker body, not a screenshot.
+ assert page.evaluate("""() => {const e=document.querySelector('.edge[data-from="A"][data-to="B"]');for(let i=0;i<e.getTotalLength();i+=2){const p=e.getPointAtLength(i);if(Math.abs(p.x)<88&&Math.abs(p.y-136)<50)return false;}return true;}""")
+ a=point(0,1);b=point(2,1);page.mouse.move(*a);page.mouse.down();page.mouse.move(*b,steps=6);assert edge.get_attribute('d')!=smart;page.keyboard.press('Escape');page.mouse.up();assert edge.get_attribute('d')==smart
+ page.locator('#routingMode').select_option('classic');assert edge.get_attribute('d')==classic;assert last('uiPrefs')['routingMode']=='classic'
+ state(info,'A');page.locator('#fit').click()
  # Click the A→B line; Delete removes the link, never the trait.
  hit=page.locator('.edgeHit[data-from="A"][data-to="B"]');box=hit.bounding_box();page.mouse.click(box['x']+box['width']/2,box['y']+box['height']/2);req=last('connectionValidate');assert req['trait']=='B';dispatch({'type':'connectionValidate','request':req['request'],'results':{o['kind']:{'valid':True} for o in req['options']}});assert page.locator('.edge.edgeSelected').count()==1
  page.keyboard.press('Delete');req=last('batchStage');assert req['action']=='dependencies' and req['trait']=='B' and req['dependencies']['all_parents']==[]
