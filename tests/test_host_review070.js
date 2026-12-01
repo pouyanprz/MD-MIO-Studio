@@ -49,5 +49,15 @@ async function send(type,extra){const start=out.length;const work=msgs.fire({typ
  const reviewStart=out.length,reviewWork=msgs.fire({type:'draftApply',review:true,version:d.version,org:'ORG'});let pending;for(let i=0;i<200&&!pending;i++){pending=out.slice(reviewStart).find(m=>m.type==='reviewProposal');if(!pending)await new Promise(r=>setTimeout(r,10));}assert.ok(pending);await msgs.fire({type:'reviewDecision',id:pending.id,choice:'Cancel'});await reviewWork;assert.equal(applied,beforeDraft);assert.ok(saved.get('mdMioStudio.draft:'+d.uri.toString()));
  await msgs.fire({type:'draftApply',version:d.version,org:'ORG',pendingFields:{name:'Final draft name',description:'Draft description',values:[]}});assert.equal(applied,beforeDraft+1);assert.match(d.getText(),/token = ORG_new_draft/);assert.match(l.getText(),/ORG_new_draft:0 "Final draft name"/);assert.equal(latest().selected,'ORG_new_draft');
  await msgs.fire({type:'create',draft:true,version:d.version,org:'ORG',trait:'A',mode:'child',name:'Discard me',description:'',token:'ORG_discard',x:9,y:1,locFile:'localisation/english/a_l_english.yml'});const preDiscard=d.getText();await msgs.fire({type:'draftDiscard',version:d.version,org:'ORG'});assert.equal(d.getText(),preDiscard);assert.equal(applied,beforeDraft+1);
+ const bCode=d.getText(),bLoc=l.getText(),bCount=applied;
+ await msgs.fire({type:'batchStage',action:'move',version:d.version,org:'ORG',trait:'A',x:10,y:2});
+ assert.equal(d.getText(),bCode);assert.equal(applied,bCount);assert.equal(out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id==='A').ax,10);
+ await msgs.fire({type:'batchStage',action:'move',version:d.version,org:'ORG',trait:'B',x:11,y:2});
+ assert.equal(d.getText(),bCode);assert.equal(out.filter(m=>m.type==='draftState').at(-1).summary.changed,2);
+ await msgs.fire({type:'batchStage',action:'localization',version:d.version,org:'ORG',trait:'A',name:'Batch A',description:'A test description'});
+ assert.equal(l.getText(),bLoc);
+ await msgs.fire({type:'batchApply',version:d.version,org:'ORG',trait:'B'});
+ assert.equal(applied,bCount+1);assert.match(l.getText(),/A:0 "Batch A"/);assert.equal(latest().info.traits.find(t=>t.id==='A').ax,10);assert.equal(latest().info.traits.find(t=>t.id==='B').ax,11);
+ console.log('PASS: unified multi-trait staging and atomic commit.');
  console.log('PASS: draft staging, rename, move, atomic apply and discard.');console.log('PASS: native change-event simulation for move, create, delete, rename and undo/redo; no extra writes.');console.log('PASS: direct rename preserves unrelated Unicode text; append after last MIO entry; canceled structural preview changes nothing; atomic create; safe delete.');
  }finally{await dis.fire();for(const a of ctx.subscriptions.reverse())a.dispose();fs.rmSync(root,{recursive:true,force:true});}})().catch(e=>{console.error(e);process.exitCode=1;});

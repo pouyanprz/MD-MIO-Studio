@@ -99,7 +99,7 @@ class Catalogue:
                 if n.key: self.groups[n.key]=words(children(n),'equipment_type')
         elif '/equipment/' in '/'+low:
             for n in ns:
-                if n.key=='equipments':
+                if n.key in ('equipments','duplicate_archetypes'):
                     for e in children(n):
                         if e.key: self.equipment[e.key]=path
         elif '/technologies/' in '/'+low:

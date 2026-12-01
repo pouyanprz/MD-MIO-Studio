@@ -1,6 +1,10 @@
-# MD MIO Studio 0.7.6 — Draft Trait Workflow
+# MD MIO Studio 0.7.7 — Unified Draft & Stability
 
 Private development tool for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the versioned VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
+
+## Changes in 0.7.7
+
+New and existing trait edits share a staged document, with one final Apply All or Review Diff. Valid form changes are staged automatically; draft localization uses snapshots to reject conflicting edits. Duplicate archetypes are indexed from verified MD equipment files. The existing 0.7.6 draft format remains supported for finishing a previously saved draft. Live testing is required.
 
 ## Changes in 0.7.6
 

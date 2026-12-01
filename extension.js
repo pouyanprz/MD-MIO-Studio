@@ -28,7 +28,7 @@ function activate(context){
     const game=cfg.get('gameRoot',''), python=cfg.get('pythonPath','python');
     const key=JSON.stringify([root,game,python]); let session=pools.get(key);
     if(!session||session.engine.closed){
-      session={root,game,engine:new Engine(python,path.join(context.extensionPath,'engine','bridge.py')),summary:null,flight:null,dirty:false,locVersions:new Map(),cachePath:context.storageUri?.fsPath?path.join(context.storageUri.fsPath,'catalogue-v071-'+crypto.createHash('sha256').update(key).digest('hex')+'.json'):undefined};pools.set(key,session);
+      session={root,game,engine:new Engine(python,path.join(context.extensionPath,'engine','bridge.py')),summary:null,flight:null,dirty:false,locVersions:new Map(),cachePath:context.storageUri?.fsPath?path.join(context.storageUri.fsPath,'catalogue-v077-'+crypto.createHash('sha256').update(key).digest('hex')+'.json'):undefined};pools.set(key,session);
     }
     return session;
   }
@@ -68,7 +68,7 @@ function activate(context){
     const nonce=crypto.randomBytes(24).toString('base64');
     web.html=`<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${web.cspSource}; img-src data:; script-src 'nonce-${nonce}';"><link rel="stylesheet" href="${web.asWebviewUri(vscode.Uri.joinPath(media,'style.css'))}"></head><body>
     <header class="top"><div class="brand"><span class="brandmark">M</span><div><b>MD MIO Studio</b><small>ORGANIZATION WORKBENCH · ${require('./package.json').version}</small></div></div><div class="orgpick"><label for="org">ORGANIZATION</label><select id="org"></select></div><button id="toggleInspector" title="Toggle Trait Inspector" aria-pressed="true">Inspector</button><button id="side" title="Open code and tree side by side">◫ Code</button><button id="scan" title="Refresh MD catalogue">↻ Rescan</button><span id="status" role="status">Starting…</span></header><div id="proposalBar" role="region" aria-label="Review proposed changes" hidden><div><strong id="proposalTitle"></strong><small id="proposalFiles"></small></div><button id="proposalApply">Apply</button><button id="proposalCancel">Cancel</button></div>
-    <div id="draftBar" hidden><div><strong>Unsaved Draft</strong><small id="draftSummary"></small><small id="draftWarnings"></small></div><button id="draftApply">Apply</button><button id="draftReview">Review Diff</button><button id="draftDiscard">Discard</button></div><main><section class="workspace"><div class="workspaceHead"><div><small>ORGANIZATION TREE</small><h2 id="orgtitle">Loading…</h2><div id="stats"></div></div><div class="toolbar"><button id="minus" title="Zoom out">−</button><span id="zoomlevel">100%</span><button id="plus" title="Zoom in">+</button><button id="fit">Fit</button><button id="grid" aria-pressed="true">Grid</button><div class="guideControls" title="Visual guides only · drag lines or edit coordinates"><button id="toggleGuideX" aria-pressed="true" aria-label="Toggle X guide" title="Show or hide vertical X guide">X</button><input id="guideX" type="number" step="1" aria-label="Vertical guide after column"><button id="toggleGuideY" aria-pressed="true" aria-label="Toggle Y guide" title="Show or hide horizontal Y guide">Y</button><input id="guideY" type="number" step="1" aria-label="Horizontal guide after row"></div><button id="connect" aria-pressed="false" title="Drag from one trait to another">Connect</button><select id="cardMode" title="Trait card detail"><option value="compact">Compact</option><option value="detailed">Detailed</option><option value="hover">Hover</option></select><button id="newTrait">+ Trait</button><input id="traitSearch" type="search" placeholder="Find trait…" aria-label="Find trait"><button id="headers">Headings</button><button id="balancePanel">Balance</button></div></div><div class="canvas"><svg id="tree" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="MIO trait tree"></svg><div class="legend"><span><i class="solid"></i> All parents</span><span><i class="dashed"></i> Any / N of M</span><span><i class="redline"></i> Exclusive</span><span>Drag trait · scroll to zoom · drag background to pan</span></div><div id="dragHint" hidden></div><svg id="minimap" aria-label="Overview" viewBox="0 0 180 100"></svg></div><details id="diagnostics"><summary id="problemcount">Diagnostics</summary><pre id="problems"></pre></details></section>
+    <div id="draftBar" hidden><div><strong id="draftTitle">Unsaved Changes</strong><small id="draftSummary"></small><small id="draftStatus"></small><details id="draftWarningsBox" hidden><summary id="draftWarningCount"></summary><small id="draftWarnings"></small></details></div><button id="draftApply">Apply All</button><button id="draftReview">Review Diff</button><button id="draftDiscard">Discard All</button></div><main><section class="workspace"><div class="workspaceHead"><div><small>ORGANIZATION TREE</small><h2 id="orgtitle">Loading…</h2><div id="stats"></div></div><div class="toolbar"><button id="minus" title="Zoom out">−</button><span id="zoomlevel">100%</span><button id="plus" title="Zoom in">+</button><button id="fit">Fit</button><button id="grid" aria-pressed="true">Grid</button><div class="guideControls" title="Visual guides only · drag lines or edit coordinates"><button id="toggleGuideX" aria-pressed="true" aria-label="Toggle X guide" title="Show or hide vertical X guide">X</button><input id="guideX" type="number" step="1" aria-label="Vertical guide after column"><button id="toggleGuideY" aria-pressed="true" aria-label="Toggle Y guide" title="Show or hide horizontal Y guide">Y</button><input id="guideY" type="number" step="1" aria-label="Horizontal guide after row"></div><button id="connect" aria-pressed="false" title="Drag from one trait to another">Connect</button><select id="cardMode" title="Trait card detail"><option value="compact">Compact</option><option value="detailed">Detailed</option><option value="hover">Hover</option></select><button id="newTrait">+ Trait</button><input id="traitSearch" type="search" placeholder="Find trait…" aria-label="Find trait"><button id="headers">Headings</button><button id="balancePanel">Balance</button></div></div><div class="canvas"><svg id="tree" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="MIO trait tree"></svg><div class="legend"><span><i class="solid"></i> All parents</span><span><i class="dashed"></i> Any / N of M</span><span><i class="redline"></i> Exclusive</span><span>Drag trait · scroll to zoom · drag background to pan</span></div><div id="dragHint" hidden></div><svg id="minimap" aria-label="Overview" viewBox="0 0 180 100"></svg></div><details id="diagnostics"><summary id="problemcount">Diagnostics</summary><pre id="problems"></pre></details></section>
     <aside><div class="inspectorHead"><small>TRAIT INSPECTOR</small><h2 id="trait">Select a trait</h2><div id="meta"></div></div><div class="inspectorBody"><div id="empty">Select a trait in the tree to inspect its data.</div><div id="fields" hidden><nav id="inspectorTabs" class="tabs"><button data-tab="general">General</button><button data-tab="modifiers">Modifiers</button><button data-tab="links">Links</button><button data-tab="advanced">Advanced</button></nav><div data-section="general"><div class="identity"><img id="preview" hidden><div><div id="iconkey"></div><small id="iconstatus"></small></div></div><button id="changeIcon">Browse icons</button><p id="description" hidden></p><section><h3>LOCALIZATION</h3><label>Display name<input id="locName" type="text"></label><label>Description<textarea id="locDesc" rows="3"></textarea></label><small id="locKey"></small><button id="saveLoc">Apply localization</button><button id="openLoc">Open source</button></section><section><h3>POSITION & EQUIPMENT</h3><div id="position"></div><div class="positionEdit"><label>X <input id="posX" type="number" step="1"></label><label>Y <input id="posY" type="number" step="1"></label><button id="savepos">Apply</button></div><div id="scope"></div><button id="editEquipment">Edit equipment scope</button></section><section><h3>TRAIT ACTIONS</h3><div class="actionrow"><button id="childTrait">Add child</button><button id="siblingTrait">Add sibling</button><button id="duplicateTrait">Duplicate</button><button id="deleteTrait">Delete</button></div></section></div><div data-section="modifiers"><section><h3>MODIFIERS</h3><div id="modifiers"></div><button id="savevalues" disabled>Apply modifier values</button><button id="addModifier">+ Add modifiers</button><div id="modLibrary" hidden><label>Modifier scope<select id="modBlock"><option value="equipment_bonus">Equipment</option><option value="production_bonus">Production</option><option value="organization_modifier">Organization</option></select></label><input id="modQuery" type="search" placeholder="Search modifiers…"><div id="modResults"></div><div id="modQueue"></div><button id="modApply">Apply selected</button><button id="modClose">Close</button></div></section></div><div data-section="links"><section><h3>DEPENDENCIES</h3><div id="deps"></div><button id="savedeps">Apply dependencies</button></section></div><div data-section="advanced"><section><h3>REVIEW</h3><select id="review"><option value="pending">Needs review</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select><textarea id="notes" placeholder="Review notes" rows="3"></textarea><button id="savereview">Save review</button></section><details><summary>Advanced · raw trait code</summary><textarea id="raw" spellcheck="false" disabled></textarea><button id="apply" disabled>Apply manual trait edit</button></details></div></div></div></aside></main><div class="overlay" id="headingOverlay" hidden><section class="dialog"><div class="dialogHead"><h2>Tree headings</h2><button id="closeHeaders">Close</button></div><div id="headingError" role="alert"></div><p class="notice">Edit local heading positions and localization keys. Inherited headings are read-only.</p><div id="headingList"></div><div class="headingForm"><label>Localization key<input id="headingKey" type="text" placeholder="Existing or explicit key"></label><label>Column X<input id="headingX" type="number" step="1" value="0"></label><button id="addHeading">Add heading</button></div></section></div><div class="overlay" id="balanceOverlay" hidden><section class="dialog"><div class="dialogHead"><h2>Balance analysis</h2><button id="closeBalance">Close</button></div><p class="notice">Select traits for a raw additive preview. Initial bonuses are included automatically only when a path is analyzed. Not an in-game simulation.</p><div class="balanceLayout"><div><div id="pathCount"></div><button id="clearPath">Clear path</button><div id="pathList"></div><button id="balance">Analyze selected traits</button></div><div id="details"></div></div></section></div><div id="traitMenu" class="traitMenu" hidden></div><div class="overlay" id="createOverlay" hidden><section class="dialog compact"><div class="dialogHead"><h2 id="createTitle">New trait</h2><button id="closeCreate">Close</button></div><p id="createHint" class="notice"></p><label>Display name<input id="createName"></label><label>Token<input id="createToken"></label><label>Description<textarea id="createDesc" rows="3"></textarea></label><div class="positionEdit"><label>X<input type="number" id="createX" step="1"></label><label>Y<input type="number" id="createY" step="1"></label></div><label>Localization file<select id="createLoc"></select></label><label class="inlineCheck"><input type="checkbox" id="rememberLoc" checked> Remember for this MIO</label><label class="inlineCheck"><input type="checkbox" id="inheritIcon" checked> Copy source icon</label><label class="inlineCheck"><input type="checkbox" id="inheritEquipment"> Copy source equipment</label><label class="inlineCheck"><input type="checkbox" id="inheritOnComplete"> Copy On Complete</label><label class="inlineCheck"><input type="checkbox" id="inheritAI"> Copy AI Will Do</label><label class="inlineCheck"><input type="checkbox" id="inheritModifiers"> Copy modifiers</label><p class="notice">Review the changes before applying.</p><button id="confirmCreate">Create draft</button></section></div><div class="overlay" id="iconOverlay" hidden><section class="dialog"><div class="dialogHead"><h2>Icon library</h2><button id="closeIcons">Close</button></div><div class="actionrow"><input id="iconQuery" type="search" placeholder="Search GFX identifiers…"><select id="iconCategory"><option value="all">All categories</option><option value="air">Air</option><option value="land">Land</option><option value="naval">Naval</option><option value="other">Other</option></select><label><input id="allIcons" type="checkbox"> All GFX</label><label><input id="availableIcons" type="checkbox" checked> Available only</label><button id="iconPrev">Previous</button><button id="iconNext">Next</button><span id="iconCount"></span></div><div id="iconLibrary"></div></section></div><div id="connectionMenu" class="traitMenu" hidden></div><script nonce="${nonce}" src="${web.asWebviewUri(vscode.Uri.joinPath(media,'tree.js'))}"></script></body></html>`;
     let org='',generation=0,dead=false,ready=false,outline=[],outlineVersion=-1,selectedId=null,followRequest=null,scanning=false,localIds=new Set(),editing=false,pendingReview=null,locRevision=0;
     const pendingLocSync=new Set();
@@ -94,17 +94,89 @@ function activate(context){
     const reviewKey='mdMioStudio.review:'+doc.uri.toString();let reviews=context.workspaceState.get(reviewKey,{})||{};
     const draftKey='mdMioStudio.draft:'+doc.uri.toString();let draft=context.workspaceState.get(draftKey,null)||null;
     const digest=s=>crypto.createHash('sha256').update(s).digest('hex');
-    let draftInfo=null;
+    let draftInfo=null,committingDraft=false;
     async function persistDraft(next){await context.workspaceState.update(draftKey,next);draft=next;}
     async function draftRender(){
       if(!draft||draft.org!==org)return;
       const changed=draft.base!==digest(doc.getText());
+      if(draft.batch){await batchRender(changed);return;}
       const info=await engine.call('inspect',{text:draft.text,organization:org});
       const t=info.traits.find(t=>t.id===draft.token);
       if(!t)throw new Error('Draft trait missing');
       Object.assign(t,{display_name:draft.name,description:draft.description,localized:true,draft:true});
       draftInfo=info;
       send({type:'draftState',info,token:draft.token,stale:changed,warnings:draft.warnings||[],files:[path.basename(doc.uri.fsPath),path.basename(draft.locFile)],summary:{modifiers:Object.values(t.bonuses).reduce((a,b)=>a+Object.keys(b).length,0),links:t.parents.length+t.exclusive.length,keys:draft.description?2:1},name:draft.name});
+    }
+    async function batchRender(stale){
+      const info=await engine.call('inspect',{text:draft.text,organization:org});
+      const original=await engine.call('inspect',{text:draft.original,organization:org});
+      const old=new Map(original.traits.map(t=>[t.id,t]));const changed=[];
+      for(const t of info.traits){const prior=old.get(t.id),loc=draft.names[t.id];if(loc)Object.assign(t,{display_name:loc.name,description:loc.description,localized:true});if(!prior||prior.raw!==t.raw||loc){t.draft=true;t.newDraft=!prior;changed.push(t.id);}}
+      const deleted=original.traits.filter(t=>!info.traits.some(n=>n.id===t.id)).map(t=>t.id);
+      let conflict=stale;for(const [rel,plan] of Object.entries(draft.locations)){try{if(digest((await locDocument(rel)).getText())!==plan.base)conflict=true;}catch{conflict=true;}}
+      draftInfo=info;
+      send({type:'draftState',batch:true,info,token:draft.token,stale:conflict,warnings:info.warnings||[],errors:info.errors.filter(e=>!original.errors.includes(e)),files:[...(draft.text!==draft.original?[path.basename(doc.uri.fsPath)]:[]),...Object.keys(draft.locations).map(rel=>path.basename(rel))],summary:{changed:changed.length,deleted:deleted.length,created:changed.filter(id=>!old.has(id)).length},name:'Unsaved Changes'});
+    }
+    function newBatch(text,token){return {batch:true,org,base:digest(text),original:text,text,token,locations:{},names:{},created:{},warnings:[]};}
+    async function batchLoc(next,t,name,description,preferred='',fresh=false){
+      if(typeof name!=='string'||!name.trim()||typeof description!=='string')throw new Error('Enter a valid name and description');
+      const entries={},existing={};const prior=next.names[t.id];
+      if(fresh||name.trim()!==(prior?.name??t.display_name)||(!t.localized&&!prior))entries[t.name]=name.trim();
+      if((fresh&&description.trim())||(!fresh&&description.trim()!==(prior?.description??t.description)))entries[t.name+'_desc']=description.trim();
+      if(!Object.keys(entries).length)return;
+      const source=t.loc_sources||[],desc=t.desc_sources||[];
+      if(!fresh){existing[t.name]=source;existing[t.name+'_desc']=desc;}
+      if(prior?.paths)for(const [key,rel] of Object.entries(prior.paths))existing[key]=[rel];
+      const plans=await locPlans(entries,existing,preferred||prior?.paths?.[t.name]||(source.length===1?source[0]:''),[t.name,t.name+'_desc',...((await engine.call('inspect',{text:next.text,organization:org})).traits.filter(a=>a.editable).flatMap(a=>[a.name,a.name+'_desc']))],next.locations);
+      if(!plans)throw new Error('Localization staging canceled');const paths={...(prior?.paths||{})};
+      for(const plan of plans){const rel=relativeLoc(plan.d);const old=next.locations[rel];next.locations[rel]={base:old?.base||digest(plan.d.getText()),next:plan.next};for(const key of Object.keys(plan.entries))paths[key]=rel;}
+      next.names[t.id]={name:name.trim(),description:description.trim(),paths};
+    }
+    async function batchStage(m,text,unchanged){
+      if(draft&&!draft.batch)throw new Error('Apply or discard the draft from 0.7.6 before starting unified editing');
+      if(draft)await draftCheckBase();
+      const next=draft?JSON.parse(JSON.stringify(draft)):newBatch(text,m.trait);
+      const action=m.action,fields={text:next.text,organization:org,trait:String(m.trait)},info=await engine.call('inspect',fields),t=info.traits.find(t=>t.id===m.trait);let result;
+      if(action==='create'){
+        await checkNewToken(m.token);if(!m.locFile)throw new Error('Choose a localization file');
+        result=await engine.call('create',{...fields,token:m.token,x:m.x,y:m.y,mode:m.mode,inherit_icon:!!m.inheritIcon,inherit_equipment:!!m.inheritEquipment,inherit_on_complete:!!m.inheritOnComplete,inherit_ai:!!m.inheritAI,inherit_modifiers:!!m.inheritModifiers});
+        next.text=result.text;next.token=result.selected;next.created[result.selected]=true;
+        await batchLoc(next,{id:result.selected,name:result.selected,loc_sources:[],desc_sources:[]},m.name,m.description,m.locFile,true);
+        if(m.rememberLoc)next.rememberLoc=m.locFile;
+      }else{
+        if(!t?.editable||t.initial)throw new Error('Select local non-initial trait');
+        if(action==='localization'){
+          if(info.traits.filter(a=>a.name===t.name).length>1&&await vscode.window.showWarningMessage('This localization key is shared. Update every reference?','Apply','Cancel')!=='Apply')return;
+          await batchLoc(next,t,m.name,m.description);
+        }else if(action==='pickEquipment'){
+          let all=[],offset=0;do{const page=await engine.call('library',{...fields,kind:'equipment',offset});all.push(...page.rows);offset+=page.limit;if(offset>=page.total)break;}while(offset<10000);
+          const ids=new Set(t.scope);const options=all.map(r=>({label:r.id,description:r.source,picked:ids.has(r.id)}));for(const id of ids)if(!all.some(r=>r.id===id))options.push({label:id,description:'Unverified existing scope',picked:true});const chosen=await vscode.window.showQuickPick(options,{canPickMany:true,placeHolder:'Draft equipment scope'});if(!chosen)return;result=await engine.call('equipment',{...fields,ids:chosen.map(c=>c.label)});
+        }else if(action==='form'){
+          const f=m.form;if(!f||typeof f.name!=='string'||!f.name.trim()||typeof f.description!=='string'||!Array.isArray(f.values)||f.values.length>200)throw new Error('Invalid draft form');
+          if(f.name!== (next.names[t.id]?.name??t.display_name)||f.description!==(next.names[t.id]?.description??t.description))await batchLoc(next,t,f.name,f.description);
+          if(f.values.length){result=await engine.call('patch',{...fields,values:f.values});fields.text=result.text;}
+          if(f.position&&(f.position.x!==t.ax||f.position.y!==t.ay)){result=await engine.call('patch',{...fields,x:f.position.x,y:f.position.y});fields.text=result.text;}
+          if(f.dependencies){result=await engine.call('dependencies',{...fields,dependencies:f.dependencies});fields.text=result.text;}
+          if(f.raw!==undefined){result=await engine.call('patch',{...fields,raw:f.raw});fields.text=result.text;}
+        }else if(['icon','modifier','modifier_batch','dependencies','move','values','raw','equipment'].includes(action)){
+          const op=['move','values','raw'].includes(action)?'patch':action,args={...fields};for(const k of ['icon','block','key','value','items','dependencies','x','y','values','raw','ids'])if(m[k]!==undefined)args[k]=m[k];if(action==='modifier')args.action=m.modAction;result=await engine.call(op,args);
+        }else throw new Error('Unsupported staged operation');
+        if(result)next.text=result.text;next.token=t.id;
+      }
+      if(!unchanged())throw new Error('Source changed; staged operation rejected');
+      if(next.text===next.original&&!Object.keys(next.locations).length){if(draft)await clearDraft();return;}
+      await persistDraft(next);selectedId=next.token;
+    }
+    async function batchApply(m,text,version,unchanged){
+      await draftCheckBase();if(m.form)await batchStage({action:'form',trait:m.trait,form:m.form},text,unchanged);
+      if(!draft?.batch)return;
+      const current=await engine.call('inspect',{text,organization:org}),next=await engine.call('inspect',{text:draft.text,organization:org});
+      const added=next.errors.filter(e=>!current.errors.includes(e));if(added.length)throw new Error(added.join('; '));
+      for(const token of Object.keys(draft.created)){await checkNewToken(token);const t=next.traits.find(a=>a.id===token);if(!t||t.loc_sources.length||t.desc_sources.length)throw new Error('New trait localization key now exists: '+token);}
+      const changes=[{d:doc,version,old:text,next:draft.text}];
+      for(const [rel,plan] of Object.entries(draft.locations)){const d=await locDocument(rel),old=d.getText();if(digest(old)!==plan.base)throw new Error('Localization changed: '+rel+' — draft preserved');changes.push({d,version:d.version,old,next:plan.next});}
+      const ok=m.review?await previewApply(changes,'Apply all draft changes?',unchanged):await applyPlans(changes,unchanged);
+      if(ok){const token=draft.token,remember=draft.rememberLoc;await clearDraft();selectedId=token;followRequest={org,id:token};if(remember){locPrefs={...locPrefs,[org]:remember};await context.workspaceState.update(locPrefKey,locPrefs);}await openCode(doc);}
     }
     async function clearDraft(){await persistDraft(null);draftInfo=null;send({type:'draftClosed'});}
     async function draftCheckBase(){if(!draft||draft.org!==org||draft.base!==digest(doc.getText()))throw new Error('Source changed since draft creation. Discard and recreate the draft.');}
@@ -180,14 +252,14 @@ function activate(context){
       const d=await vscode.workspace.openTextDocument(vscode.Uri.file(p));if(!relativeLoc(d))throw new Error('Invalid localization destination');return d;
     }
     function replaceDoc(edit,d,old,next){let a=0,b=0;while(a<old.length&&a<next.length&&old[a]===next[a])a++;while(b<old.length-a&&b<next.length-a&&old[old.length-1-b]===next[next.length-1-b])b++;if(old!==next)edit.replace(d.uri,new vscode.Range(d.positionAt(a),d.positionAt(old.length-b)),next.slice(a,next.length-b));}
-    async function locPlans(entries,existing={},preferred='',anchors=[]){
+    async function locPlans(entries,existing={},preferred='',anchors=[],staged={}){
       const options=(await engine.call('loc_files')).filter(rel=>/^(localisation|localization)\//i.test(rel)&&fs.existsSync(path.resolve(session.root,rel)));if(!options.length)throw new Error('No editable English localization file found. Open the full MD workspace and Rescan.');
       const plans=new Map();let fallback=preferred;
       for(const [key,value] of Object.entries(entries)){
         const paths=existing[key]||[];if(paths.length>1)throw new Error('Duplicate localization key: '+key+'; resolve it in source first');
         let rel=paths[0];if(!rel){if(!fallback){const choice=await vscode.window.showQuickPick(options.map(x=>({label:x})),{placeHolder:'Choose existing English localization file'});if(!choice)return null;fallback=choice.label;}rel=fallback;}
         if(!options.includes(rel))throw new Error('Localization source not editable or missing; rescan the workspace: '+rel);
-        if(!plans.has(rel)){const d=await locDocument(rel);plans.set(rel,{d,version:d.version,old:d.getText(),entries:{},expected:new Set()});}const plan=plans.get(rel);plan.entries[key]=value;if(paths.length)plan.expected.add(key);
+        if(!plans.has(rel)){const d=await locDocument(rel);const saved=staged[rel];if(saved&&digest(d.getText())!==saved.base)throw new Error('Localization changed: '+rel+' — draft preserved');plans.set(rel,{d,version:d.version,old:saved?.next??d.getText(),entries:{},expected:new Set()});}const plan=plans.get(rel);plan.entries[key]=value;if(paths.length)plan.expected.add(key);
       }
       for(const plan of plans.values()){
         const lines=indexLines(plan.old);let explicit;
@@ -205,7 +277,7 @@ function activate(context){
       const active=changes.filter(c=>c.old!==c.next);if(!active.length)return false;
       if(dead||!guard()||active.some(c=>c.d.version!==c.version||c.d.getText()!==c.old))throw new Error('File changed during edit; retry');
       const edit=new vscode.WorkspaceEdit();for(const c of active)addPlan(edit,c);if(!await vscode.workspace.applyEdit(edit))throw new Error('VS Code rejected edit');
-      for(const c of active)if(relativeLoc(c.d))await syncLoc(c.d);return true;
+      for(const c of active)if(relativeLoc(c.d))try{await syncLoc(c.d);}catch(e){send({type:'status',message:'Edit applied; localization index requires Rescan: '+e.message});}return true;
     }
     async function previewApply(changes,title,guard=()=>true){
       const active=changes.filter(c=>c.old!==c.next);if(!active.length)return false;
@@ -281,9 +353,13 @@ function activate(context){
       if(m.type==='org'){if(draft){send({type:'draftBlocked',message:'Apply or discard the current draft before switching MIO.'});return;}if(!outline.some(o=>o.id===m.org))return;org=String(m.org);localIds.clear();selectedId=null;followRequest=null;for(const e of vscode.window.visibleTextEditors.filter(sameDoc))e.setDecorations(highlight,[]);await refresh();return;}
       if(m.type==='draftDiscard'){editing=true;ownsEdit=true;await clearDraft();return;}
       if(m.version!==doc.version||m.org!==org||(m.locRevision!==undefined&&m.locRevision!==locRevision)||pendingLocSync.size)throw new Error('Document changed; retry after refresh');
-      if(m.type==='select'){reveal(String(m.trait));return;}
+      if(m.type==='select'){if(draft?.batch){selectedId=String(m.trait);return;}reveal(String(m.trait));return;}
       const text=doc.getText(),version=doc.version,organization=org,localizationRevision=locRevision;
       const unchanged=()=>doc.version===version&&org===organization&&locRevision===localizationRevision;
+      if(m.type==='batchStage'||m.type==='batchApply'){
+        editing=true;ownsEdit=true;
+        if(m.type==='batchStage')await batchStage(m,text,unchanged);else if(draft?.batch)await batchApply(m,text,version,unchanged);return;
+      }
       if(m.type==='draftApply'){
         editing=true;ownsEdit=true;await draftCheckBase();const pending=await stagePending(m.pendingFields);if(!unchanged())throw new Error('Source changed; retry');await persistDraft(pending);await checkNewToken(draft.token);
         const info=await engine.call('inspect',{text,organization});const next=await engine.call('inspect',{text:draft.text,organization});
@@ -316,7 +392,7 @@ function activate(context){
         if(result){next.text=result.text;next.warnings=result.warnings||[];}
         await persistDraft(next);return;
       }
-      if(draft&&!['library','select'].includes(m.type))throw new Error('Apply or discard the current draft first.');
+      if(draft&&!['library','select','createOptions','balance','openLoc','review'].includes(m.type))throw new Error('Apply or discard the current draft first.');
       if(['localization','create','delete','icon','equipment','modifier','pickEquipment','pickModifier','modifier_batch','move','raw','values','dependencies','header'].includes(m.type)){editing=true;ownsEdit=true;}
       if(m.type==='review'){
         if(!['pending','approved','rejected'].includes(m.status)||typeof m.notes!=='string'||typeof m.trait!=='string')throw new Error('Invalid review');
@@ -326,7 +402,7 @@ function activate(context){
       }
       if(m.type==='library'){const fields={text:draft?.text||text,organization,trait:String(m.trait)};const data=await engine.call('library',{...fields,kind:m.kind,query:String(m.query||'').slice(0,200),all:!!m.all,available:!!m.available,category:m.category,offset:Number(m.offset)||0,block:m.block});if(doc.version===version&&org===organization)send({type:'library',data,request:m.request});return;}
       if(['createOptions','library','modifier_batch','localization','openLoc','create','delete','icon','equipment','modifier','pickEquipment','pickModifier'].includes(m.type)){
-        const fields={text,organization,trait:String(m.trait)},info=await engine.call('inspect',fields),t=info.traits.find(t=>t.id===m.trait);
+        const fields={text:draft?.batch?draft.text:text,organization,trait:String(m.trait)},info=await engine.call('inspect',fields),t=info.traits.find(t=>t.id===m.trait);
         if(m.type==='createOptions'){
           const options=(await engine.call('loc_files')).filter(rel=>/^(localisation|localization)\//i.test(rel)&&fs.existsSync(path.resolve(session.root,rel)));
           const parent=t?.loc_sources?.length===1?t.loc_sources[0]:'';
@@ -373,7 +449,7 @@ function activate(context){
         if(dead||!unchanged())throw new Error('Document changed; edit rejected');
         await applyPlans([{d:doc,version,old:text,next:r.text}],unchanged);
       }else if(m.type==='balance'){
-        const r=await engine.call(m.type,{text,organization,trait:m.trait,selected:Array.isArray(m.selected)?m.selected:[]});if(doc.version===version&&org===organization)send({type:'details',data:r,request:m.request});
+        const r=await engine.call(m.type,{text:draft?.batch?draft.text:text,organization,trait:m.trait,selected:Array.isArray(m.selected)?m.selected:[]});if(doc.version===version&&org===organization)send({type:'details',data:r,request:m.request});
       }
     }catch(e){send({type:'error',message:e.message});if(!ownsEdit)await refresh();}finally{if(ownsEdit){editing=false;clearTimeout(timer);await refresh();}}});
     panel.onDidDispose(()=>{dead=true;if(pendingReview){pendingReview.resolve('Cancel');pendingReview=null;}clearTimeout(timer);listeners.delete(dirtyListener);change.dispose();messages.dispose();cursor.dispose();visibleEditors.dispose();panelState.dispose();for(const e of vscode.window.visibleTextEditors.filter(sameDoc))e.setDecorations(highlight,[]);});

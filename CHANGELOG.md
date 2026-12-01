@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.7 — Unified Draft & Stability
+
+- Stage creation, movement, modifier, icon, equipment, dependency, and localization changes across traits before one final WorkspaceEdit.
+- Autosave valid form changes to the draft; show a dirty status, collapse warnings, distinguish draft nodes and preserve camera on draft refresh.
+- Reject source and localization conflicts without discarding staged changes.
+- Index equipment duplicate archetypes from MD source and invalidate old catalogue caches.
+
 ## 0.7.6 — Draft Trait Workflow
 
 - Stage new traits in the tree and edit their data before changing MD source.
