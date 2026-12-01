@@ -94,7 +94,7 @@ function activate(context){
     const reviewKey='mdMioStudio.review:'+doc.uri.toString();let reviews=context.workspaceState.get(reviewKey,{})||{};
     const draftKey='mdMioStudio.draft:'+doc.uri.toString();let draft=context.workspaceState.get(draftKey,null)||null;
     const digest=s=>crypto.createHash('sha256').update(s).digest('hex');
-    let draftInfo=null,committingDraft=false;
+    let draftInfo=null;
     const formKey=draftKey+':input';let pendingInput=context.workspaceState.get(formKey,null)||null,inputWrites=Promise.resolve();
     function rememberInput(next){pendingInput=next;inputWrites=inputWrites.catch(()=>{}).then(()=>context.workspaceState.update(formKey,next));return inputWrites;}
     async function clearInput(id){if(id===undefined||pendingInput?.id===id)await rememberInput(null);}
@@ -158,7 +158,7 @@ function activate(context){
           const ids=new Set(t.scope);const options=all.map(r=>({label:r.id,description:r.source,picked:ids.has(r.id)}));for(const id of ids)if(!all.some(r=>r.id===id))options.push({label:id,description:'Unverified existing scope',picked:true});const chosen=await vscode.window.showQuickPick(options,{canPickMany:true,placeHolder:'Draft equipment scope'});if(!chosen)return;result=await engine.call('equipment',{...fields,ids:chosen.map(c=>c.label)});
         }else if(action==='form'){
           const f=m.form;if(!f||typeof f.name!=='string'||!f.name.trim()||typeof f.description!=='string'||!Array.isArray(f.values)||f.values.length>200)throw new Error('Invalid draft form');
-          if(f.name!== (next.names[t.id]?.name??t.display_name)||f.description!==(next.names[t.id]?.description??t.description))await batchLoc(next,t,f.name,f.description);
+          if(f.localizationChanged!==false&&(f.name!==(next.names[t.id]?.name??t.display_name)||f.description!==(next.names[t.id]?.description??t.description)))await batchLoc(next,t,f.name,f.description);
           if(f.values.length){result=await engine.call('patch',{...fields,values:f.values});fields.text=result.text;}
           if(!f.position||!Number.isSafeInteger(f.position.x)||!Number.isSafeInteger(f.position.y))throw new Error('Invalid draft coordinates');
           if(f.position&&(f.position.x!==t.ax||f.position.y!==t.ay)){result=await engine.call('patch',{...fields,x:f.position.x,y:f.position.y});fields.text=result.text;}
@@ -176,13 +176,15 @@ function activate(context){
     async function batchApply(m,text,version,unchanged){
       if(draft)await draftCheckBase();if(m.form){await batchStage({action:'form',trait:m.trait,form:m.form},text,unchanged);await clearInput(m.inputId);}if(pendingInput)throw new Error('Pending input has not been validated; correct it before Apply');
       if(!draft?.batch)return;
+      if(session.dirty){await catalogue(session,true);for(const d of vscode.workspace.textDocuments||[])if(relativeLoc(d))await syncLoc(d);}
+      if(!unchanged())throw new Error('Source changed during validation; draft preserved');
       const current=await engine.call('inspect',{text,organization:org}),next=await engine.call('inspect',{text:draft.text,organization:org});
       const added=next.errors.filter(e=>!current.errors.includes(e));if(added.length)throw new Error(added.join('; '));
       for(const token of Object.keys(draft.created)){await checkNewToken(token);const t=next.traits.find(a=>a.id===token);if(!t||t.loc_sources.length||t.desc_sources.length)throw new Error('New trait localization key now exists: '+token);}
       const changes=[{d:doc,version,old:text,next:draft.text}];
       for(const [rel,plan] of Object.entries(draft.locations)){const d=await locDocument(rel),old=d.getText();if(digest(old)!==plan.base)throw new Error('Localization changed: '+rel+' — draft preserved');changes.push({d,version:d.version,old,next:plan.next});}
       const ok=m.review?await previewApply(changes,'Apply all draft changes?',unchanged):await applyPlans(changes,unchanged);
-      if(ok){const token=draft.token,remember=draft.rememberLoc,loc=draft.names[token]?.paths;await clearDraft();selectedId=token;followRequest={org,id:token};if(remember){locPrefs={...locPrefs,[org]:remember};await context.workspaceState.update(locPrefKey,locPrefs);}if(loc&&draftInfo===null){const rel=Object.values(loc)[0];if(rel){try{const d=await locDocument(rel),key=next.traits.find(t=>t.id===token)?.name,row=resolveKey(indexLines(d.getText()),key);if(row){const pos=d.positionAt(row.valueStart);await openCode(d,new vscode.Range(pos,pos));}}catch(e){send({type:'navStatus',message:'Applied; localization navigation unavailable: '+e.message});}}}await openCode(doc);}
+      if(ok){const token=draft.token,remember=draft.rememberLoc,loc=draft.names[token]?.paths;await clearDraft();selectedId=token;followRequest={org,id:token};if(remember){locPrefs={...locPrefs,[org]:remember};await context.workspaceState.update(locPrefKey,locPrefs);}if(loc){const rel=Object.values(loc)[0];if(rel){try{const d=await locDocument(rel),key=Object.keys(loc).find(k=>loc[k]===rel),row=resolveKey(indexLines(d.getText()),key);if(row){const pos=d.positionAt(row.valueStart);await openCode(d,new vscode.Range(pos,pos));}}catch(e){send({type:'navStatus',message:'Applied; localization navigation unavailable: '+e.message});}}}await openCode(doc);}
     }
     async function clearDraft(){await persistDraft(null);draftInfo=null;send({type:'draftClosed'});}
     async function draftCheckBase(){if(!draft||draft.org!==org||draft.base!==digest(doc.getText()))throw new Error('Source changed since draft creation. Discard and recreate the draft.');}
@@ -349,7 +351,7 @@ function activate(context){
       }
       if(m.type==='rememberInput'){
         if(typeof m.id!=='string'||m.org!==org||m.version!==doc.version||!m.form||typeof m.trait!=='string')return;
-        await rememberInput({id:m.id,org,trait:m.trait,base:digest(doc.getText()),form:m.form});return;
+        await rememberInput({id:m.id,org,trait:m.trait,base:pendingInput?.base??digest(doc.getText()),form:m.form});return;
       }
       if(editing)return;
       if(m.type==='ready'){if(ready)await refresh();else await scan(false);return;}
