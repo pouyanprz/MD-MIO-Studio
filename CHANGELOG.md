@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.1 — User Experience & Workflow
+
+- Retain and upgrade the inline raw editor; share its text, caret and bounded local history with the expanded editor.
+- Add Undo/Redo, explicit Reset input, theme-aware search and stale-source protection.
+- Simplify clipboard feedback and add Alt+drag and Ctrl+D duplication with atomic draft staging.
+- Float group controls over the canvas, add prerequisite/descendant/connected-branch selection and alignment collision previews.
+- Make Escape cancel the current interaction rather than discard pending changes.
+
 ## 0.8.0 — Advanced Editing
 
 - Add an expanded raw trait code editor with syntax coloring, line numbers, indentation, literal find/replace, indexed completions and live structural validation.

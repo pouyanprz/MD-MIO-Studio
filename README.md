@@ -1,6 +1,10 @@
-# MD MIO Studio 0.8.0 — Advanced Editing
+# MD MIO Studio 0.8.1 — User Experience & Workflow
 
 Private development tool for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the versioned VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
+
+## Changes in 0.8.1
+
+The Advanced inspector and expanded dialog share the same raw editor instance, unstaged text and bounded undo/redo history. Expand/collapse does not discard edits; Reset input explicitly discards unstaged text. Update Draft stages code and Apply All commits it. Unstaged raw input is held in the current webview session, and conflicting navigation or edits are blocked until it is staged or reset. Ctrl+C/Ctrl+V uses a temporary clipboard message and grid-snapped ghost. Alt+drag duplicates the selected traits on release; Ctrl+D searches nearby free grid cells. A floating group toolbar preserves canvas size, alignment previews show collisions, and the context menu can select prerequisites, descendants or connected prerequisite branches. Esc cancels placement/selection instead of discarding a draft. Full MD and VS Code validation is still required.
 
 ## Changes in 0.8.0
 

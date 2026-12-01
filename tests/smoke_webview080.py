@@ -41,14 +41,14 @@ with sync_playwright() as pw:
  state(info,'B')
  page.locator('#tree').focus();page.keyboard.press('Control+c');req=last('copyGroup');assert set(req['ids'])=={'A','B'},req
  clip={'org':org,'items':[{'id':'A','name':'A','description':'','x':0,'y':0,'parents':[]},{'id':'B','name':'B','description':'','x':1,'y':0,'parents':['A']}]}
- dispatch({'type':'groupCopied','clip':clip});assert page.locator('.copiedNode').count()==2
+ dispatch({'type':'groupCopied','clip':clip,'request':req['request']});assert page.locator('.copiedNode').count()==2
  page.wait_for_timeout(120)
  page.keyboard.press('Control+v');page.mouse.move(*point(0,0));assert page.locator('#ghostPlacement').get_attribute('class')=='ghostInvalid'
  page.mouse.move(*point(1,1));assert page.locator('#ghostPlacement').get_attribute('class')=='ghostValid';assert page.locator('#ghostPlacement .ghostBody').count()==2;assert page.locator('#ghostPlacement .ghostEdge').count()==1
  page.keyboard.press('Escape');assert page.locator('#ghostPlacement').count()==0
  page.keyboard.press('Control+v');click_point(1,1);req=last('batchStage');assert req['action']=='groupPaste' and req['dx']==1 and req['dy']==1,req
  state(info,'A');page.locator('[data-tab=advanced]').click();page.locator('#openRawEditor').click();assert page.locator('#rawEditorOverlay').is_visible()
- req=last('rawValidate');dispatch({'type':'rawValidate','request':req['request'],'valid':True,'warnings':[]});assert page.locator('#rawUpdateDraft').is_enabled()
+ req=last('rawValidate');dispatch({'type':'rawValidate','request':req['request'],'valid':True,'warnings':[]});assert page.locator('#rawUpdateDraft').is_disabled()
  assert page.locator('#rawPaint .raw-key').count()>0;assert page.locator('#rawLineNumbers').inner_text().strip()=='1'
  ed=page.locator('#rawEditorText');ed.fill('trait = {\n token = A\n name = A\n position = { x = 0 y = 0 }\n}');ed.press('Home');ed.press('Tab');assert '\t' in ed.input_value()
  page.locator('#rawFormat').click();assert '\n\ttoken = A' in ed.input_value()
@@ -57,5 +57,5 @@ with sync_playwright() as pw:
  page.locator('#rawUpdateDraft').click();req=last('batchStage');assert req['action']=='raw' and 'x = 2' in req['raw'],req
  new=run({'op':'raw_edit','text':source,'organization':org,'trait':'A','raw':req['raw']},cat);draft_info=run({'op':'inspect','text':new['text'],'organization':org},cat)
  dispatch({'type':'draftState','batch':True,'info':draft_info,'token':'A','stale':False,'errors':[],'warnings':[],'files':['test.txt'],'summary':{'changed':1,'created':0,'deleted':0},'canUndo':True,'canRedo':False,'hasChanges':True})
- assert page.locator('#rawEditorOverlay').is_hidden();assert page.locator('#draftUndo').is_enabled();assert not errors,errors
+ assert page.locator('#rawEditorOverlay').is_visible();page.locator('#rawEditorClose').click();assert page.locator('#rawEditorOverlay').is_hidden();assert page.locator('#rawInlineHost #sharedRawEditor').count()==1;assert page.locator('#draftUndo').is_enabled();assert not errors,errors
  browser.close();print('PASS: real webview multi-selection, group movement, clipboard outlines, ghost collision and placement, raw editor keys/find/format/validation/draft update')
