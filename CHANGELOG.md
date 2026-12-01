@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.5 — In-Game Preview
+
+- Separate read-only game-tree preview of source or Draft; preserve Designer camera, selection and editing workflow.
+- Resolve original MIO background and trait frame sprites from MD/game paths and use explicit GUI layout values. Display missing-asset reports and labelled fallback graphics.
+- Independent scroll, zoom, Fit, localized trait details and initial bonuses outside the tree; runtime and engine-generated layout are not simulated.
+- Disable graphical N-of-M creation/editing until after 1.0.0; preserve display, source and Raw Code.
+- Update roadmap and add sprite/layout, host and webview regression tests.
+
+
 ## 0.8.4 — Design Productivity
 
 - Edit explicit N-of-M parent groups individually, with engine validation and atomic draft operations.

@@ -78,15 +78,27 @@ with sync_playwright() as pw:
  start_x=page.evaluate('W/2');assert page.locator('#tempConnection path').first.get_attribute('d').startswith('M'+str(int(start_x))+' 0 L')
  page.mouse.up();req=last('connectionValidate');assert req['trait']=='C';assert set(req['options'][0]['dependencies']['all_parents'])=={'A','B'}
  dispatch({'type':'connectionValidate','request':req['request'],'results':{o['kind']:{'valid':True} for o in req['options']}});page.keyboard.press('1');req=last('batchStage');assert req['action']=='dependencies' and req['trait']=='C' and set(req['dependencies']['all_parents'])=={'A','B'}
- # Explicit N-of-M groups use the same validated draft path as ordinary links.
- state(info,'C');page.locator('[data-tab=links]').click();page.get_by_role('button',name='+ N-of-M group',exact=True).click()
- page.locator('#connectionMenu .advancedParentList input[value="A"]').check();page.locator('#connectionMenu .advancedParentList input[value="B"]').check();page.get_by_role('spinbutton',name='Required parents').fill('2')
- page.wait_for_timeout(160);req=last('connectionValidate');assert req['options'][0]['advanced']=={'index':None,'tokens':['A','B'],'needed':2}
- dispatch({'type':'connectionValidate','request':req['request'],'results':{'advanced_parent':{'valid':True}}});page.locator('#connectionMenu').get_by_role('button',name='Update Draft').click();req=last('batchStage');assert req['action']=='advanced_parent' and req['trait']=='C'
- adv=run({'op':'advanced_parent','text':source,'organization':org,'trait':'C','advanced':req['advanced']},cat);adv_info=run({'op':'inspect','text':adv['text'],'organization':org},cat)
+ # N-of-M rendering remains available; graphical mutation is on hold.
+ state(info,'C');page.locator('[data-tab=links]').click();assert page.get_by_role('button',name='+ N-of-M group (On Hold)',exact=True).is_disabled()
+ adv=run({'op':'advanced_parent','text':source,'organization':org,'trait':'C','advanced':{'index':None,'tokens':['A','B'],'needed':2}},cat);adv_info=run({'op':'inspect','text':adv['text'],'organization':org},cat)
  state(adv_info,'C');assert page.locator('.edge.advancedParent').count()==2;assert page.locator('.advancedCount').text_content()=='2/2'
- page.locator('[data-tab=links]').click();page.locator('.advancedGroupRow').get_by_role('button',name='Edit').click();assert page.get_by_role('spinbutton',name='Required parents').input_value()=='2';page.locator('#connectionMenu').get_by_role('button',name='Cancel').click()
+ page.locator('[data-tab=links]').click();assert page.locator('.advancedGroupRow').get_by_role('button',name='On Hold').is_disabled()
  state(info,'A');page.locator('[data-tab=general]').click()
+ # Independent, read-only game preview with original sprite fixture.
+ camera_before=page.locator('#tree').get_attribute('viewBox');selected_before=page.locator('#tree .node.active').get_attribute('data-id');messages_before=page.evaluate("sent.filter(m=>m.type==='batchStage').length")
+ page.locator('#gamePreview').click();assert page.locator('#gamePreviewDialog').is_visible();req=last('gamePreviewAssets');assert req['request']>0
+ assert page.locator('#gamePreviewTree .gpTrait').count()==3
+ from game_preview085 import REFERENCE
+ import base64,io
+ from PIL import Image
+ def sample(w,h,color):
+  buf=io.BytesIO();Image.new('RGBA',(w,h),color).save(buf,format='PNG');return {'width':w,'height':h,'data':'data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()}
+ art={'layout':REFERENCE,'layoutSource':'test fixture','layoutPath':'fixture.gui','warnings':[],'assets':{'frame':{'status':'resolved','path':'fixture.dds','frames':{'3':sample(58,80,'red')}},'background':{'status':'resolved','path':'fixture.dds','frames':{'1':sample(100,100,'black')}}}}
+ dispatch({'type':'gamePreviewAssets','request':req['request'],'data':art});assert page.locator('#gamePreviewTree .gpTraitFrame').count()==3;assert page.locator('#gamePreviewBackground').is_visible()
+ page.locator('#gamePreviewTree [data-id="B"]').click();assert page.locator('#gamePreviewTraitDetails').inner_text().find('B')>=0;assert page.locator('#gamePreviewTree [data-id="B"].gpSelected').count()==1
+ page.locator('#gamePreviewPlus').click();assert page.locator('#gamePreviewZoom').inner_text()=='120%';page.locator('#gamePreviewFit').click();assert page.locator('#gamePreviewZoom').inner_text()!='120%'
+ page.keyboard.press('Delete');assert page.evaluate("sent.filter(m=>m.type==='batchStage').length")==messages_before
+ page.keyboard.press('Escape');assert page.locator('#gamePreviewDialog').is_hidden();assert page.locator('#tree').get_attribute('viewBox')==camera_before;assert page.locator('#tree .node.active').get_attribute('data-id')==selected_before
  any_source=source.replace('all_parents = { A }','any_parent = { A }');any_info=run({'op':'inspect','text':any_source,'organization':org},cat);state(any_info,'A');assert page.locator('.edge.any[data-from="A"][data-to="B"]').count()==1;assert page.locator('.edge.any').evaluate('(n)=>getComputedStyle(n).strokeDasharray')!='none';assert 'alternativeArrow' in page.locator('.edge.any').get_attribute('marker-end')
  state(info,'A')
  # Live edge route follows a single trait drag and returns to source state on cancel.

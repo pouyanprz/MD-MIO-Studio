@@ -1,8 +1,12 @@
-# MD MIO Studio 0.8.4 — Design Productivity
+# MD MIO Studio 0.8.5 — In-Game Preview
 
 Private development tool for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the versioned VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
 
-## Changes in 0.8.4
+## Changes in 0.8.5
+
+Use **Game Preview** in the tree toolbar to inspect the effective source or staged Draft without changing the Designer camera or selection. The preview loads the actual tree GUI definition and original sprite files from the configured MD workspace (including interface.zip for definitions) and HOI4 installation. No game artwork is redistributed. If a texture or definition is missing, the preview reports its exact relative path and shows a clearly labelled fallback. Initial bonuses are displayed separately from tree nodes, as described by the MD organization documentation. Frame 3 and layout dimensions come from the GUI; sprite strips are decoded locally using Pillow. Grid pitch is inferred from the trait entry dimensions. Game-generated connection routing, fonts, bonus-icon placement, runtime conditions, frame state and full engine behavior are not reproduced. The preview is read-only, with independent scroll, zoom, Fit and trait details. Configure `mdMioStudio.gameRoot` to resolve vanilla game assets; keep the MD mod source and gfx files accessible. N-of-M graphical editing is On Hold until after 1.0.0; existing rules still render and Raw Code remains available.
+
+## Changes in 0.8.4 (historical; graphical N-of-M now on hold)
 
 Edit individual explicit N-of-M parent groups from Dependencies or a purple connection; create a group from the multi-connection menu. Existing unsupported group syntax remains editable in Raw Code. Search live by trait name/token, navigate with arrows and Enter, and toggle prerequisite/descendant highlighting without changing group selection. Draft overview shows net added, modified, deleted, moved and dependency-changed traits (categories overlap). Matching small corner grips resize Review Notes and Raw Code. Template Library and full visual trigger/effect/AI editors remain deferred.
 

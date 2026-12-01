@@ -1,6 +1,7 @@
 """Read-only process bridge. All file writes are handled by the VS Code host."""
 import json, sys, pathlib, re, math
 from functools import lru_cache
+from game_preview085 import game_preview_assets
 from group080 import group_move, group_delete, group_paste, raw_checked, raw_options
 from edit060 import edit_trait, catalogue_rows, localized_entries, patch_loc, unescape_loc, multiline_block, source_eol, field_indent, insert_fields, modifier_value, validate_typed_changes
 from core import Catalogue, parse, children, inspect, patch_trait, balance, get, val, words, BONUS
@@ -160,6 +161,7 @@ def run(req, cat):
     op=req['op']
     if op=='scan': return cat.scan(req['root'],req.get('game_root'),req.get('cache_path'),req.get('full',False))
     if op=='catalog': return cat.summary()
+    if op=='game_preview_assets': return game_preview_assets(cat)
     if op=='loc_files': return sorted(cat.loc_files)
     if op=='loc_key_sources': return {key:cat.loc_sources.get(key,[]) for key in req.get('keys',[])}
     if op=='loc_patch': return patch_loc(req['text'],req['entries'],req.get('anchor'))
