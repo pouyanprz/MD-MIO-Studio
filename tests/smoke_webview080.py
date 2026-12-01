@@ -63,7 +63,28 @@ with sync_playwright() as pw:
  assert page.locator('#ghostPlacement').get_attribute('class')=='ghostValid'
  page.mouse.up();page.keyboard.up('Alt');req=last('copyGroup');assert set(req['ids'])=={'A','B'},req
  dispatch({'type':'groupCopied','clip':clip,'request':req['request']});req=last('batchStage');assert req['action']=='groupPaste' and req['dx']==1 and req['dy']==1,req
- state(info,'A');page.locator('[data-tab=advanced]').click();assert page.locator('#rawInlineHost #rawEditorText').is_visible();page.locator('#openRawEditor').click();assert page.locator('#rawEditorOverlay').is_visible()
+ state(info,'A')
+ # Direct connect uses a visible handle, not the card body. A+B connect to C as one action.
+ node('A').click();node('B').click(modifiers=['Control']);assert page.locator('.groupSelected').count()==2
+ handle=page.locator('[data-id="A"] .connectionHandle');r=handle.bounding_box();page.mouse.move(r['x']+r['width']/2,r['y']+r['height']/2);page.mouse.down();page.mouse.move(*point(4,3),steps=8)
+ assert page.locator('#tempConnection').get_attribute('class')=='connectionValid';assert page.locator('#tempConnection path').count()==2
+ page.mouse.up();req=last('connectionValidate');assert req['trait']=='C';assert set(req['options'][0]['dependencies']['all_parents'])=={'A','B'}
+ dispatch({'type':'connectionValidate','request':req['request'],'results':{o['kind']:{'valid':True} for o in req['options']}});page.keyboard.press('1');req=last('batchStage');assert req['action']=='dependencies' and req['trait']=='C' and set(req['dependencies']['all_parents'])=={'A','B'}
+ state(info,'A')
+ # Live edge route follows a single trait drag and returns to source state on cancel.
+ page.locator('#tree').focus();page.keyboard.press('Escape');assert page.locator('.groupSelected').count()==0
+ edge=page.locator('.edge[data-from="A"][data-to="B"]');before=edge.get_attribute('d');a=point(0,0);b=point(0,1);page.mouse.move(*a);page.mouse.down();page.mouse.move(*b,steps=6);assert edge.get_attribute('d')!=before
+ page.keyboard.press('Escape');page.mouse.up();assert edge.get_attribute('d')==before
+ # Click the A→B line; Delete removes the link, never the trait.
+ hit=page.locator('.edgeHit[data-from="A"][data-to="B"]');box=hit.bounding_box();page.mouse.click(box['x']+box['width']/2,box['y']+box['height']/2);req=last('connectionValidate');assert req['trait']=='B';dispatch({'type':'connectionValidate','request':req['request'],'results':{o['kind']:{'valid':True} for o in req['options']}});assert page.locator('.edge.edgeSelected').count()==1
+ page.keyboard.press('Delete');req=last('batchStage');assert req['action']=='dependencies' and req['trait']=='B' and req['dependencies']['all_parents']==[]
+ state(info,'A')
+ # Copy/paste must work when a non-text inspector control has focus, but not inside text.
+ page.locator('#tree').focus();page.keyboard.press('Escape');node('A').click();page.locator('#fit').focus();page.keyboard.press('Control+c');req=last('copyGroup');assert req['ids']==['A'],req
+ page.keyboard.press('Control+v');single={'org':org,'items':[clip['items'][0]]};dispatch({'type':'groupCopied','clip':single,'request':req['request']});assert page.locator('#ghostPlacement').count()==1;page.keyboard.press('Escape')
+ old_count=page.evaluate("sent.filter(m=>m.type==='copyGroup').length");page.locator('#locName').focus();page.keyboard.press('Control+c');assert page.evaluate("sent.filter(m=>m.type==='copyGroup').length")==old_count
+ assert page.locator('#locDesc').is_disabled()
+ state(info,'A');page.locator('[data-tab=advanced]').click();assert page.locator('#rawInlineHost #rawEditorText').is_visible();page.locator('#showReviewColors').uncheck();assert page.locator('#tree.hideReviewColors').count()==1;page.locator('#showReviewColors').check();assert page.locator('#tree.hideReviewColors').count()==0;resize=page.locator('.inlineResizeHandle');resize.scroll_into_view_if_needed();r=resize.bounding_box();page.mouse.move(r['x']+r['width']/2,r['y']+r['height']/2);page.mouse.down();page.mouse.move(r['x']+r['width']/2,r['y']+r['height']/2-50,steps=5);page.mouse.up();assert last('uiPrefs')['rawHeight']<=160;page.locator('#rawCollapse').click();assert page.locator('#rawInlineHost').is_hidden();page.locator('#rawCollapse').click();assert page.locator('#rawInlineHost #rawEditorText').is_visible();page.locator('#openRawEditor').click();assert page.locator('#rawEditorOverlay').is_visible()
  req=last('rawValidate');dispatch({'type':'rawValidate','request':req['request'],'valid':True,'warnings':[]});assert page.locator('#rawUpdateDraft').is_disabled()
  assert page.locator('#rawPaint .raw-key').count()>0;assert page.locator('#rawLineNumbers').inner_text().strip()=='1'
  ed=page.locator('#rawEditorText');ed.fill('trait = {\n token = A\n name = A\n position = { x = 0 y = 0 }\n}');ed.press('Home');ed.press('Tab');assert '\t' in ed.input_value()

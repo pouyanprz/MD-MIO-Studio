@@ -1,6 +1,10 @@
-# MD MIO Studio 0.8.1 — User Experience & Workflow
+# MD MIO Studio 0.8.2 — Connection & Review Workflow
 
 Private development tool for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the versioned VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
+
+## Changes in 0.8.2
+
+Drag a visible connection handle without entering Connect Mode; select multiple local traits first to connect all of them to one target in one draft action. Connect Mode remains available. A green hover preview means at least one type passes local checks; the engine validates each offered choice before enabling it. Click a line to change or remove it (1/2/3, Delete); Escape cancels the interaction. Advanced N-of-M rules remain read-only in this view. Connection paths follow single/group drags, while obstacle routing is deferred. Ctrl+C/V works anywhere in the webview outside text fields and dialogs; rapid paste waits for the clipboard response. Review borders are independent of selection/draft rings and can be toggled locally. Resize the inline editor from its bottom edge; height and review visibility are stored per source file in workspaceState. Description is on hold, including for new traits and copies; existing keys and previously staged legacy descriptions are preserved. No new game identifiers are introduced.
 
 ## Changes in 0.8.1
 

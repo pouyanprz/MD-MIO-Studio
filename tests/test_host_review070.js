@@ -19,10 +19,10 @@ async function send(type,extra){const start=out.length;const work=msgs.fire({typ
  await send('guides',{x:4,y:5,showX:false,showY:false});await msgs.fire({type:'ready'});assert.deepEqual(latest().guides,{x:4,y:5,showX:false,showY:false});
  await send('guides',{x:4,y:5,showX:'false',showY:true});assert.deepEqual(saved.get(guideKey).ORG,{x:4,y:5,showX:false,showY:false});
  assert.equal(d.getText(),beforeGuide);assert.equal(applied,0);
- const originalCode=d.getText();approve=false;await send('localization',{name:'  Iran-140  ',description:''});assert.equal(applied,1);assert.equal(l.getText(),originalLoc.replace('IrAn-140','Iran-140'));assert.equal(d.getText(),originalCode);
- assert.equal(diffs.length,0);approve=true;await send('localization',{name:'Iran-140',description:'A test description'});assert.equal(applied,2);assert.equal(l.getText(),originalLoc.replace('IrAn-140','Iran-140').replace(' B:0',' A_desc:0 "A test description"\r\n B:0'));assert.equal(latest().info.traits[0].display_name,'Iran-140');assert.equal(d.getText(),originalCode);
+ const originalCode=d.getText();approve=false;await send('localization',{name:'  Iran-140 temp  ',description:''});assert.equal(applied,1);assert.equal(l.getText(),originalLoc.replace('IrAn-140','Iran-140 temp'));assert.equal(d.getText(),originalCode);
+ assert.equal(diffs.length,0);approve=true;await send('localization',{name:'Iran-140',description:'A test description'});assert.equal(applied,2);assert.equal(l.getText(),originalLoc.replace('IrAn-140','Iran-140'));assert.equal(latest().info.traits[0].display_name,'Iran-140');assert.equal(d.getText(),originalCode);
  const beforeCreate=l.getText();approve=false;await send('create',{mode:'child',name:'New child',description:'New description',token:'ORG_new_child',x:1,y:1});assert.equal(applied,2);assert.equal(l.getText(),beforeCreate);assert.equal(d.getText(),originalCode);approve=true;
- await send('createOptions',{request:9});assert.equal(out.at(-1).preferred,'localisation/english/a_l_english.yml');await send('create',{mode:'child',name:'New child',description:'New description',token:'ORG_new_child',x:1,y:1});assert.equal(applied,3);assert.ok(diffs.some(x=>x.title.includes('a_l_english.yml')&&x.after.includes('ORG_new_child:0')));assert.match(d.getText(),/token = ORG_new_child/);assert.equal(l.getText(),beforeCreate.replace(' # unrelated below',' ORG_new_child:0 "New child"\r\n ORG_new_child_desc:0 "New description"\r\n # unrelated below'));assert.equal(latest().selected,'ORG_new_child');assert.equal(latest().info.traits.at(-1).parents[0],'A');assert.equal(latest().info.traits.at(-1).display_name,'New child');
+ await send('createOptions',{request:9});assert.equal(out.at(-1).preferred,'localisation/english/a_l_english.yml');await send('create',{mode:'child',name:'New child',description:'New description',token:'ORG_new_child',x:1,y:1});assert.equal(applied,3);assert.ok(diffs.some(x=>x.title.includes('a_l_english.yml')&&x.after.includes('ORG_new_child:0')));assert.match(d.getText(),/token = ORG_new_child/);assert.equal(l.getText(),beforeCreate.replace(' # unrelated below',' ORG_new_child:0 "New child"\r\n # unrelated below'));assert.equal(latest().selected,'ORG_new_child');assert.equal(latest().info.traits.at(-1).parents[0],'A');assert.equal(latest().info.traits.at(-1).display_name,'New child');
  const createdCode=d.getText(),createdLoc=l.getText();
  const count=applied;
  // Simulate native multi-document Undo/Redo events, not a second history stack.
@@ -76,7 +76,7 @@ async function send(type,extra){const start=out.length;const work=msgs.fire({typ
  await msgs.fire({type:'batchStage',action:'create',version:d.version,org:'ORG',trait:'A',mode:'child',name:'Batch child',description:'Example',token:'ORG_batch_child',x:12,y:3,locFile:'localisation/english/a_l_english.yml'});
  assert.equal(d.getText(),cCode);assert.equal(l.getText(),cLoc);assert.ok(out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id==='ORG_batch_child'&&t.newDraft));
  await msgs.fire({type:'batchStage',action:'move',version:d.version,org:'ORG',trait:'A',x:13,y:4});
- await msgs.fire({type:'batchApply',version:d.version,org:'ORG',trait:'A'});assert.equal(applied,cCount+1);assert.match(d.getText(),/token = ORG_batch_child/);assert.match(l.getText(),/ORG_batch_child:0 "Batch child"/);
+ await msgs.fire({type:'batchApply',version:d.version,org:'ORG',trait:'A'});assert.equal(applied,cCount+1);assert.match(d.getText(),/token = ORG_batch_child/);assert.match(l.getText(),/ORG_batch_child:0 "Batch child"/);assert.ok(!l.getText().includes('ORG_batch_child_desc:'));assert.match(l.getText(),/B_desc:0 "Last description"/);
  // Exercise each staged edit through the real bridge, then undo and redo exact snapshots.
  const matrixCode=d.getText(),matrixLoc=l.getText(),matrixCount=applied,dKey='mdMioStudio.draft:'+d.uri.toString();
  const stage=async (action,extra={})=>{const before=saved.get(dKey),start=out.length;await msgs.fire({type:'batchStage',action,version:d.version,org:'ORG',trait:'A',...extra});assert.ok(!out.slice(start).some(m=>m.type==='error'),JSON.stringify(out.slice(start).filter(m=>m.type==='error')));const after=saved.get(dKey);assert.ok(after?.batch);const content=v=>JSON.stringify(v?[v.text,v.locations,v.names,v.created]:[matrixCode,{},{},{}]);assert.notEqual(content(after),content(before),'No staged change: '+action);await msgs.fire({type:'draftHistory',direction:'undo',version:d.version,org:'ORG'});assert.equal(content(saved.get(dKey)),content(before),'Undo: '+action);await msgs.fire({type:'draftHistory',direction:'redo',version:d.version,org:'ORG'});assert.equal(content(saved.get(dKey)),content(after),'Redo: '+action);assert.equal(d.getText(),matrixCode);assert.equal(l.getText(),matrixLoc);assert.equal(applied,matrixCount);};
@@ -118,7 +118,7 @@ async function send(type,extra){const start=out.length;const work=msgs.fire({typ
  await msg('copyTrait');const clip=out.filter(m=>m.type==='traitCopied').at(-1).clip;assert.equal(clip.name,'History name');
  await msg('batchStage',{action:'values',values:[{block:'organization_modifier',key:'military_industrial_organization_task_capacity',value:'3'}]});
  await msg('batchStage',{action:'create',mode:'paste',token:'ORG_paste_test',name:'Pasted snapshot',description:clip.description,x:21,y:9,locFile:opt.preferred});
- const pasted=out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id==='ORG_paste_test');assert.equal(pasted.bonuses.organization_modifier.military_industrial_organization_task_capacity,'2');assert.equal(pasted.bonuses.organization_modifier.custom_modifier_tooltip,'T');assert.equal(pasted.description,'History description');
+ const pasted=out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id==='ORG_paste_test');assert.equal(pasted.bonuses.organization_modifier.military_industrial_organization_task_capacity,'2');assert.equal(pasted.bonuses.organization_modifier.custom_modifier_tooltip,'T');assert.equal(pasted.description,'');
  await msg('draftHistory',{direction:'undo'});assert.ok(!out.filter(m=>m.type==='draftState').at(-1).info.traits.some(t=>t.id==='ORG_paste_test'));await msg('draftHistory',{direction:'redo'});assert.ok(out.filter(m=>m.type==='draftState').at(-1).info.traits.some(t=>t.id==='ORG_paste_test'));
  assert.equal(d.getText(),featureCode);assert.equal(l.getText(),featureLoc);assert.equal(applied,featureCount);
  await msg('batchApply');assert.equal(applied,featureCount+1);assert.match(l.getText(),/ORG_b1_header:0 "Renamed heading"/);assert.match(d.getText(),/token = ORG_paste_test/);assert.match(l.getText(),/ORG_paste_test:0 "Pasted snapshot"/);
@@ -131,6 +131,19 @@ async function send(type,extra){const start=out.length;const work=msgs.fire({typ
  assert.equal(latest().info.headers[headingIndex].text,'ORG_b1_header');
  const groupCode=d.getText(),groupLoc=l.getText(),groupCount=applied;
  const a=latest().info.traits.find(t=>t.id==='A'),bb=latest().info.traits.find(t=>t.id==='B');
+ await msg('connectionValidate',{trait:'A',request:71,options:[{kind:'all_parents',dependencies:{all_parents:['B'],any_parent:[],mutually_exclusive:[]}}]});assert.equal(out.filter(m=>m.type==='connectionValidate').at(-1).results.all_parents.valid,true);
+ await msg('connectionValidate',{trait:'B',request:72,options:[{kind:'all_parents',dependencies:{all_parents:['A'],any_parent:[],mutually_exclusive:[]}}]});assert.equal(out.filter(m=>m.type==='connectionValidate').at(-1).results.all_parents.valid,false);assert.equal(d.getText(),groupCode);
+ const multiTarget=latest().info.traits.find(t=>t.id==='ORG_history_new');
+ assert.ok(multiTarget);
+ const multiDeps={all_parents:['A','B'],any_parent:[],mutually_exclusive:[]};
+ await msg('connectionValidate',{trait:multiTarget.id,request:73,options:[{kind:'all_parents',dependencies:multiDeps}]});
+ assert.equal(out.filter(m=>m.type==='connectionValidate').at(-1).results.all_parents.valid,true);
+ await msg('batchStage',{action:'dependencies',trait:multiTarget.id,dependencies:multiDeps,expectedRaw:multiTarget.raw});
+ assert.deepEqual(out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id===multiTarget.id).parents.sort(),['A','B']);
+ await msg('draftHistory',{direction:'undo'});assert.equal(out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id===multiTarget.id).parents.length,0);
+ await msg('draftHistory',{direction:'redo'});assert.deepEqual(out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id===multiTarget.id).parents.sort(),['A','B']);
+ await msg('draftDiscard');assert.equal(d.getText(),groupCode);
+ await msg('uiPrefs',{rawHeight:145,reviewColors:false});assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).rawHeight,145);assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).reviewColors,false);
  await msg('rawValidate',{raw:'trait = { token = A',request:1});assert.equal(out.filter(m=>m.type==='rawValidate').at(-1).valid,false);
  await msg('rawValidate',{raw:a.raw,request:2});assert.equal(out.filter(m=>m.type==='rawValidate').at(-1).valid,true);
  await msg('rawOptions',{query:'military_industrial',request:3});assert.ok(out.filter(m=>m.type==='rawOptions').at(-1).options.includes('military_industrial_organization_task_capacity'));
@@ -140,7 +153,7 @@ async function send(type,extra){const start=out.length;const work=msgs.fire({typ
  assert.equal(d.getText(),groupCode);assert.equal(l.getText(),groupLoc);
  await msg('draftHistory',{direction:'undo'});assert.ok(!out.filter(m=>m.type==='draftState').at(-1).info.traits.some(t=>t.id==='A_copy'));await msg('draftHistory',{direction:'redo'});
  await msg('batchStage',{action:'groupDelete',ids:['A_copy','B_copy']});assert.ok(!out.filter(m=>m.type==='draftState').at(-1).info.traits.some(t=>t.id==='A_copy'));assert.ok(!Object.values(saved.get(dKey).locations).some(p=>p.next.includes('A_copy:')));
- await msg('draftHistory',{direction:'undo'});await msg('batchApply');assert.equal(applied,groupCount+1);assert.match(l.getText(),/A_copy:0 "History name Copy"/);assert.match(d.getText(),/token = A_copy/);
+ await msg('draftHistory',{direction:'undo'});await msg('batchApply');assert.equal(applied,groupCount+1);assert.match(l.getText(),/A_copy:0 "History name Copy"/);assert.ok(!l.getText().includes('A_copy_desc:'));assert.match(d.getText(),/token = A_copy/);
  console.log('PASS: heading navigation, raw validation, group movement, internal dependency remap, group delete and history');
  const conflictCode=d.getText(),conflictLoc=l.getText(),conflictCount=applied;
  await msgs.fire({type:'batchStage',action:'localization',version:d.version,org:'ORG',trait:'A',name:'Conflicting name',description:'A test description'});
