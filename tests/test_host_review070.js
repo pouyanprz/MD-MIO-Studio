@@ -143,6 +143,15 @@ async function send(type,extra){const start=out.length;const work=msgs.fire({typ
  await msg('draftHistory',{direction:'undo'});assert.equal(out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id===multiTarget.id).parents.length,0);
  await msg('draftHistory',{direction:'redo'});assert.deepEqual(out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id===multiTarget.id).parents.sort(),['A','B']);
  await msg('draftDiscard');assert.equal(d.getText(),groupCode);
+ const advanced={index:null,tokens:['A','B'],needed:1};
+ await msg('connectionValidate',{trait:multiTarget.id,request:74,options:[{kind:'advanced_parent',advanced}]});
+ assert.equal(out.filter(m=>m.type==='connectionValidate').at(-1).results.advanced_parent.valid,true);
+ await msg('batchStage',{action:'advanced_parent',trait:multiTarget.id,advanced,expectedRaw:multiTarget.raw});
+ let advState=out.filter(m=>m.type==='draftState').at(-1);let advTrait=advState.info.traits.find(t=>t.id===multiTarget.id);assert.deepEqual(advTrait.rules.find(r=>r.kind==='parent'),{tokens:['A','B'],needed:1,kind:'parent'});assert.deepEqual(advState.overview.dependencies,[multiTarget.id]);
+ await msg('batchStage',{action:'advanced_parent',trait:multiTarget.id,advanced:{...advanced,index:0,needed:2},expectedRaw:advTrait.raw});advState=out.filter(m=>m.type==='draftState').at(-1);advTrait=advState.info.traits.find(t=>t.id===multiTarget.id);assert.equal(advTrait.rules.find(r=>r.kind==='parent').needed,2);
+ await msg('batchStage',{action:'advanced_parent',trait:multiTarget.id,advanced:{index:0,tokens:[],needed:0},expectedRaw:advTrait.raw});assert.ok(!out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id===multiTarget.id).rules.some(r=>r.kind==='parent'));
+ await msg('draftHistory',{direction:'undo'});assert.equal(out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id===multiTarget.id).rules.find(r=>r.kind==='parent').needed,2);
+ await msg('draftHistory',{direction:'redo'});assert.ok(!out.filter(m=>m.type==='draftState').at(-1).info.traits.find(t=>t.id===multiTarget.id).rules.some(r=>r.kind==='parent'));await msg('draftDiscard');assert.equal(d.getText(),groupCode);
  await msg('uiPrefs',{rawHeight:145,reviewColors:false});assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).rawHeight,145);assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).reviewColors,false);await msg('uiPrefs',{rawHeight:1200});assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).rawHeight,420);await msg('uiPrefs',{rawHeight:100});assert.equal(saved.get('mdMioStudio.ui:'+d.uri.toString()).rawHeight,140);
  await msg('rawValidate',{raw:'trait = { token = A',request:1});assert.equal(out.filter(m=>m.type==='rawValidate').at(-1).valid,false);
  await msg('rawValidate',{raw:a.raw,request:2});assert.equal(out.filter(m=>m.type==='rawValidate').at(-1).valid,true);

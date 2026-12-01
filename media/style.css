@@ -144,3 +144,7 @@ body.inspectorHidden main{grid-template-columns:minmax(0,1fr)}body.inspectorHidd
 #rawInlineHost .inlineResizeHandle{background-color:var(--vscode-editor-background)}
 .cornerGrip:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
 #rawExpandedHost .inlineResizeHandle{display:none}
+
+.advancedCount{font-size:12px;font-weight:600;fill:#b39ddb;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.advancedCount.dependencyDim{opacity:.16}
+#rawInlineHost .inlineResizeHandle:hover,#rawInlineHost .inlineResizeHandle:active,.notesGrip:hover,.notesGrip:active{background:linear-gradient(135deg,transparent 0 43%,var(--accent) 44% 49%,transparent 50% 62%,var(--accent) 63% 68%,transparent 69% 81%,var(--accent) 82% 87%,transparent 88%);background-color:var(--vscode-editorWidget-background)}

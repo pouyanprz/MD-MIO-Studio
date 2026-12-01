@@ -57,7 +57,7 @@ def patch_dependencies(fragment,info,req):
         if reaches(p,target['id'],set()):raise ValueError('Connection would create a prerequisite cycle')
     for p in set(deps['mutually_exclusive'])-set(target['exclusive']):
         other=by[p]
-        if any(target['id'] in rule['tokens'] and rule['needed']==len(rule['tokens']) for rule in other['rules']):raise ValueError('Other trait requires this trait; cannot exclude it')
+        if any(target['id'] in rule['tokens'] and len(set(rule['tokens'])-(set(other['exclusive'])|{target['id']}))<rule['needed'] for rule in other['rules']):raise ValueError('Other trait requires this trait; cannot exclude it')
         if any(p in rule['tokens'] and len(set(rule['tokens'])-set(deps['mutually_exclusive']))<rule['needed'] for rule in target['rules'] if rule['kind']=='parent'):raise ValueError('Advanced parent rule would become impossible; cannot exclude this trait')
     edits=[(target['start'],target['end'],edit_lists(target['raw'],deps))]
     for other in by.values():
@@ -98,15 +98,24 @@ def patch_advanced_parent(fragment,info,req):
             return False
         if any(reaches(p) for p in set(ids)-set(t['parents'])):raise ValueError('Connection would create a prerequisite cycle')
         excluded=set(t['exclusive'])|{p for p in ids if t['id'] in by[p]['exclusive']}
-        if len(set(ids)-excluded)<needed:raise ValueError('Too few eligible parents after mutual exclusions')
+        eligible=set(ids)-excluded
+        if len(eligible)<needed:raise ValueError('Too few eligible parents after mutual exclusions')
+        # A disjoint exclusive pair reduces the upper bound by one; reject only proven impossible selections.
+        remaining=set(eligible); upper=len(remaining)
+        for p in sorted(eligible):
+            if p not in remaining:continue
+            pair=next((q for q in sorted(remaining-{p}) if q in by[p]['exclusive'] or p in by[q]['exclusive']),None)
+            if pair is not None:remaining.remove(p);remaining.remove(pair);upper-=1
+        if upper<needed:raise ValueError('Selected parents exclude each other; required count cannot be reached')
         # Existing groups may overlap; never silently convert other parent rules.
         if index is None and any(set(r['tokens'])==set(ids) and r['needed']==needed for r in t['rules']):raise ValueError('Equivalent parent rule already exists')
     if old is None:
         raw=insert_fields(raw,['parent = { traits = { '+' '.join(ids)+' } num_parents_needed = '+str(needed)+' }'])
     elif not ids:
         # Keep comments when removing a group. Unsupported structures are rejected above.
-        comments=re.findall(r'#[^\r\n]*',raw[old.start:old.end])
-        raw=raw[:old.start]+(source_eol(raw)+field_indent(raw,old)).join(comments)+raw[old.end:]
+        comments=[m.group() for m in re.finditer(r'"(?:\\.|[^"\\])*"|#[^\r\n]*',raw[old.start:old.end]) if m.group().startswith('#')]
+        kept=(source_eol(raw)+field_indent(raw,old)).join(comments)+(source_eol(raw)+field_indent(raw,old) if comments else '')
+        raw=raw[:old.start]+kept+raw[old.end:]
     else:
         edits=[]
         if words(children(old),'traits')!=ids:

@@ -52,4 +52,6 @@ class Formatting074(unittest.TestCase):
         with self.assertRaises(ValueError):edit(src,None,['D'],1,'A')
         with self.assertRaises(ValueError):edit(src,0,['A','B'],3)
         with self.assertRaises(ValueError):edit(src,None,['A','B'],1)
+        exclusive=src.replace('token = A name = A','token = A mutually_exclusive = { B } name = A').replace('token = B name = B','token = B mutually_exclusive = { A } name = B')
+        with self.assertRaises(ValueError):edit(exclusive,None,['A','B'],2)
 if __name__=='__main__': unittest.main()
