@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.8 — Camera Recovery & Unified Draft
+
+- Guard initial Fit against hidden, zero-sized and transiently collapsed viewports.
+- Refit when a usable viewport becomes available; preserve the camera center and zoom percentage on subsequent resize.
+- Assign a distinct package version to the corrected test build. Includes the unreleased 0.7.7 changes listed below.
+
 ## 0.7.7 — Unified Draft & Stability
 
 - Add persistent staged Undo/Redo (up to 20 steps per direction, bounded memory), with native text-field undo and a separate native file history after Apply All.

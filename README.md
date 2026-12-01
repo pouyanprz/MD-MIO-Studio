@@ -1,6 +1,10 @@
-# MD MIO Studio 0.7.7 — Unified Draft & Stability
+# MD MIO Studio 0.7.8 — Camera Recovery & Unified Draft
 
 Private development tool for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the versioned VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
+
+## Changes in 0.7.8
+
+Defer initial Fit until the tree has a usable viewport, and preserve the camera center and zoom on real layout changes. This package has a distinct internal extension version from all 0.7.7 test builds. It includes the unreleased unified draft changes below. Live VS Code verification is pending.
 
 ## Changes in 0.7.7
 

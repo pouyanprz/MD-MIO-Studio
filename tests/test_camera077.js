@@ -17,4 +17,12 @@ for(const initial of [[-300,-100,1000,700],[450,-200,280,150],[1200,1800,430,700
  const compact=remap(hover.view,hover.baseWidth,206,136,206,136);
  hover.view.forEach((v,i)=>close(v,compact.view[i]));close(compact.baseWidth,hover.baseWidth);
 }
-console.log('PASS: card-mode camera center, zoom ratio, aspect ratio and round trip preserved');
+const fitStart=source.indexOf('function fitCamera('),fitEnd=source.indexOf('\nlet fitPending=',fitStart);
+assert.ok(fitStart>=0&&fitEnd>fitStart);
+const fit=vm.runInNewContext('('+source.slice(fitStart,fitEnd).trim()+')');
+const bounds=[-100,-100,2400,1600];
+for(const [w,h] of [[0,0],[900,0],[900,1],[0,700],[1,700],[900,32],[Infinity,100]])assert.equal(fit(bounds,w,h),null);
+for(const [w,h] of [[600,550],[1200,600],[400,800]]){
+ const v=fit(bounds,w,h);assert.ok(v.every(Number.isFinite));close(v[2]/v[3],w/h);assert.ok(v[2]>=bounds[2]&&v[3]>=bounds[3]);close(v[0]+v[2]/2,bounds[0]+bounds[2]/2);close(v[1]+v[3]/2,bounds[1]+bounds[3]/2);
+}
+console.log('PASS: card-mode camera center, zoom ratio, aspect ratio, round trip and hidden viewport guard');
