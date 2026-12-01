@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.2 — Connection & Review Workflow
+
+- Retain the Description fields in a disabled On Hold state; stop creating description localization while preserving existing keys.
+- Shorter inline code editor with a bottom-edge resize handle, saved height, and collapse control.
+- Independent review colors, selection outlines and draft outlines, with a saved visibility toggle.
+
 ## 0.8.1 — User Experience & Workflow
 
 - Retain and upgrade the inline raw editor; share its text, caret and bounded local history with the expanded editor.

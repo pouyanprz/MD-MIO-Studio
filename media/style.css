@@ -39,3 +39,23 @@ body.inspectorHidden main{grid-template-columns:minmax(0,1fr)}body.inspectorHidd
 .rawSectionHead{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:8px}.rawSectionHead h3{margin:0}.inlineRawSection #openRawEditor{padding:4px 8px;white-space:nowrap}#sharedRawEditor{display:flex;flex-direction:column;gap:7px;min-width:0;min-height:0}#rawInlineHost .rawEditWrap{height:320px;min-height:180px;flex:none;resize:vertical;max-height:70vh}#rawExpandedHost{display:flex;flex:1;min-height:0;flex-direction:column}#rawExpandedHost #sharedRawEditor{flex:1;min-height:0}#rawExpandedHost .rawEditWrap{flex:1;min-height:160px}#sharedRawEditor .actionrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap}#sharedRawEditor button{font-size:11px;padding:4px 7px}#rawInlineHost #rawLineNumbers{width:34px;padding-left:4px;padding-right:6px}#rawInlineHost .rawCodeStack textarea,#rawInlineHost .rawCodeStack pre,#rawInlineHost #rawLineNumbers{font-size:12px;line-height:1.55}#rawFindBar input{min-width:0;flex:1 1 100px;padding:5px;border:1px solid var(--vscode-input-border,var(--border));border-radius:4px;background:var(--vscode-input-background,var(--surface));color:var(--vscode-input-foreground,var(--text))}#rawFindBar input::placeholder{color:var(--vscode-input-placeholderForeground,var(--muted))}#rawEditorStatus{width:100%;line-height:1.4}#rawInlineHost #rawEditorWarnings{letter-spacing:0;font-weight:normal}.raw-key{color:var(--mio-code-key,#9cdcfe)}.raw-number{color:var(--mio-code-number,#b5cea8)}.raw-string{color:var(--mio-code-string,#ce9178)}.raw-comment{color:var(--mio-code-comment,#6a9955)}.raw-brace{color:var(--mio-code-brace,#d7ba7d)}body.vscode-light{--mio-code-key:#0451a5;--mio-code-number:#098658;--mio-code-string:#a31515;--mio-code-comment:#008000;--mio-code-brace:#795e26}body.vscode-light .rawValid{color:#147a42}body.vscode-light .rawInvalid{color:#b00020}
 
 .node.collisionPreview .nodebody{stroke:#e25555!important;stroke-width:3}
+
+/* 0.8.2: local review status, selection and draft are independent layers. */
+.node .selectionRing,.node .draftRing{fill:none;stroke:none;pointer-events:none}
+.node.pending rect.nodebody,.node.active.pending rect.nodebody,.node.groupSelected.pending rect.nodebody,.node.draftNode.pending rect.nodebody{stroke:#d5b44c}
+.node.approved rect.nodebody,.node.active.approved rect.nodebody,.node.groupSelected.approved rect.nodebody,.node.draftNode.approved rect.nodebody{stroke:var(--green)}
+.node.rejected rect.nodebody,.node.active.rejected rect.nodebody,.node.groupSelected.rejected rect.nodebody,.node.draftNode.rejected rect.nodebody{stroke:var(--red)}
+.node.active rect.nodebody,.node.groupSelected rect.nodebody,.node.draftNode rect.nodebody,.node.draftNode.active rect.nodebody,.node.copiedNode rect.nodebody{stroke-width:1.6;stroke-dasharray:none}
+.node.inherited rect.nodebody{stroke-dasharray:4 3}
+.node.active .selectionRing,.node.groupSelected .selectionRing{stroke:var(--accent);stroke-width:2.6}
+.node.copiedNode .selectionRing{stroke:var(--accent);stroke-width:2;stroke-dasharray:6 4}
+.node.draftNode .draftRing{stroke:var(--gold);stroke-width:2;stroke-dasharray:6 3}
+#tree.hideReviewColors .node rect.nodebody{stroke:#71808a}
+.node.collisionPreview .selectionRing{stroke:#e25555!important}
+.reviewToggle{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:12px}
+.onHold{opacity:.55}.onHold textarea{cursor:default;resize:none;pointer-events:none}.holdLabel{font-size:10px;color:var(--muted);float:right}
+.rawHeadActions{display:flex;gap:4px;align-items:center}#rawCollapse{padding:4px 7px}
+#rawInlineHost .rawEditWrap{position:relative;height:200px;min-height:100px;max-height:none;resize:none;padding-bottom:7px}
+#rawInlineHost .inlineResizeHandle{display:block;position:absolute;bottom:0;left:0;right:0;height:7px;cursor:ns-resize;touch-action:none;z-index:4;border-top:1px solid var(--border)}
+#rawInlineHost .inlineResizeHandle:hover,#rawInlineHost .inlineResizeHandle:active{background:var(--accent)}
+#rawExpandedHost .inlineResizeHandle{display:none}

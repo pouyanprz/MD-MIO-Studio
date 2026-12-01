@@ -1,4 +1,4 @@
-# MD MIO Studio 0.8.1 — User Experience & Workflow
+# MD MIO Studio 0.8.2 — Connection & Review Workflow
 
 Private development tool for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the versioned VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
 
