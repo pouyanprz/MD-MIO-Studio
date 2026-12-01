@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.9 — Draft History & Display Fixes
+
+- Stage heading creation, editing and removal with shared Apply All and draft Undo/Redo.
+- Wrap detailed modifier labels without cutting off numeric values and preserve inspector numeric controls in narrow layouts.
+- Exercise staged history across heading, icon, equipment, modifier, dependency, localization, creation and movement operations, including redo branching.
+- Retain initial Fit when switching organizations.
+
 ## 0.7.8 — Camera Recovery & Unified Draft
 
 - Guard initial Fit against hidden, zero-sized and transiently collapsed viewports.

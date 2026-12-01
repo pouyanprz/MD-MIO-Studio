@@ -17,6 +17,8 @@ for(const initial of [[-300,-100,1000,700],[450,-200,280,150],[1200,1800,430,700
  const compact=remap(hover.view,hover.baseWidth,206,136,206,136);
  hover.view.forEach((v,i)=>close(v,compact.view[i]));close(compact.baseWidth,hover.baseWidth);
 }
+const layoutStart=source.indexOf('function layoutModifierRows('),layoutEnd=source.indexOf('\nlet modifierMeasure=',layoutStart);
+assert.ok(layoutStart>=0&&layoutEnd>layoutStart);const layout=vm.runInNewContext('('+source.slice(layoutStart,layoutEnd).trim()+')');const long='P · production capacity factor: 0.0123456789';const rows=layout([long],31,s=>s.length,5);assert.equal(rows.hidden,0);assert.equal(rows.rows.join(' '),long);assert.ok(layout([long,long,long,long,long,long],31,s=>s.length,5).hidden>0);
 const fitStart=source.indexOf('function fitCamera('),fitEnd=source.indexOf('\nlet fitPending=',fitStart);
 assert.ok(fitStart>=0&&fitEnd>fitStart);
 const fit=vm.runInNewContext('('+source.slice(fitStart,fitEnd).trim()+')');

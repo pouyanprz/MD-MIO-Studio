@@ -1,6 +1,10 @@
-# MD MIO Studio 0.7.8 — Camera Recovery & Unified Draft
+# MD MIO Studio 0.7.9 — Draft History & Display Fixes
 
 Private development tool for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the versioned VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
+
+## Changes in 0.7.9
+
+Heading add/edit/remove now uses the same draft history and Apply All as trait edits. Detailed modifier rows wrap without truncating numeric values; the card still shows a limited number of rows and the tooltip contains the full list. Narrow inspector rows keep their numeric controls visible. Trait deletion retains its earlier protected direct workflow and native file undo. Switching MIOs intentionally fits the newly selected tree. The 0.7.9 package has a distinct internal version; the preceding test builds remain unpublished.
 
 ## Changes in 0.7.8
 
@@ -10,7 +14,7 @@ Defer initial Fit until the tree has a usable viewport, and preserve the camera 
 
 Draft Undo/Redo is available via the draft toolbar and Ctrl+Z/Ctrl+Y (Ctrl+Shift+Z also redoes) when focus is outside text fields. Validated edits are recorded as steps, not individual keystrokes; new edits invalidate the redo branch. History is stored with the draft, limited to 20 snapshots per direction and approximately 16 MiB per direction (retaining at least one step). Apply All or Discard All clears the draft history. Existing source and localization highlights use real source ranges; new uncommitted traits have no source range to highlight.
 
-New and existing trait edits share a staged document, with one final Apply All or Review Diff. Valid form changes are staged automatically; pending inspector form input is stored separately so invalid or interrupted input can be restored. Inputs in the initial create dialog and unapplied modifier-library queue are not persisted; use Create draft and Add to draft first. Draft localization uses snapshots to reject conflicting edits. Delete traits and heading editing retain their earlier workflow; finish or discard a draft before using those operations. Raw code must be staged separately from structured field changes. The final Apply writes editor buffers; use VS Code Save All for disk writes. Duplicate archetypes are indexed from verified MD equipment files. The existing 0.7.6 draft format remains supported for finishing a previously saved draft. Live testing is required.
+New and existing trait edits share a staged document, with one final Apply All or Review Diff. Valid form changes are staged automatically; pending inspector form input is stored separately so invalid or interrupted input can be restored. Inputs in the initial create dialog and unapplied modifier-library queue are not persisted; use Create draft and Add to draft first. Draft localization uses snapshots to reject conflicting edits. Trait deletion retains its earlier workflow; finish or discard a draft before deleting traits. Raw code must be staged separately from structured field changes. The final Apply writes editor buffers; use VS Code Save All for disk writes. Duplicate archetypes are indexed from verified MD equipment files. The existing 0.7.6 draft format remains supported for finishing a previously saved draft. Live testing is required.
 
 ## Changes in 0.7.6
 
