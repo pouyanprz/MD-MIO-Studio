@@ -483,6 +483,9 @@ function activate(context){
       if(m.type==='uiPrefs'){
         const next={...uiPrefs};if(typeof m.reviewColors==='boolean')next.reviewColors=m.reviewColors;if(Number.isInteger(m.rawHeight))next.rawHeight=Math.max(140,Math.min(420,m.rawHeight));uiPrefs=next;await context.workspaceState.update(uiKey,uiPrefs);return;
       }
+      if(m.type==='gamePreviewAssets'){
+        try{const data=await engine.call('game_preview_assets',{});if(!dead)send({type:'gamePreviewAssets',request:m.request,data});}catch(e){if(!dead)send({type:'gamePreviewAssets',request:m.request,error:'Game UI assets unavailable: '+e.message});}return;
+      }
       if(m.type==='guides'){
         if(m.org!==org||![m.x,m.y].every(v=>Number.isSafeInteger(v)&&Math.abs(v)<=100000)||typeof m.showX!=='boolean'||typeof m.showY!=='boolean')return;
         guidePrefs={...guidePrefs,[org]:{x:m.x,y:m.y,showX:m.showX,showY:m.showY}};await context.workspaceState.update(guideKey,guidePrefs);return;
@@ -493,9 +496,6 @@ function activate(context){
       if(m.type==='select'){headingNavigation=null;if(draft?.batch){draft.token=String(m.trait);reveal(draft.token);return;}reveal(String(m.trait));return;}
       const text=doc.getText(),version=doc.version,organization=org,localizationRevision=locRevision;
       const unchanged=()=>doc.version===version&&org===organization&&locRevision===localizationRevision;
-      if(m.type==='gamePreviewAssets'){
-        try{const data=await engine.call('game_preview_assets',{});if(!dead)send({type:'gamePreviewAssets',request:m.request,data});}catch(e){if(!dead)send({type:'gamePreviewAssets',request:m.request,error:'Game UI assets unavailable: '+e.message});}return;
-      }
       if(m.type==='connectionValidate'){
         const source=draft?.batch?draft.text:text;
         const options=Array.isArray(m.options)?m.options.slice(0,4):[];

@@ -24,6 +24,10 @@ SPRITES='''spriteTypes={
  spriteType={name="GFX_industrial_org_trait_button" texturefile="gfx/interface/military_industrial_organization/mio_department_trait.dds" noOfFrames=3}
  spriteType={name="GFX_MIO_details_background" texturefile="gfx/interface/military_industrial_organization/mio_details_background.dds"}
 }'''
+EXCLUSIVE='''spriteTypes={
+ corneredTileSpriteType={name="GFX_focus_exclusive_line1" textureFile="gfx/interface/focusview/focus_exlusive_link_line1.dds" noOfFrames=4}
+ spriteType={name="GFX_focus_link_exclusive" textureFile="gfx/interface/focusview/focus_link_exclusive.dds" noOfFrames=3}
+}'''
 class GamePreview085(unittest.TestCase):
  def test_layout_and_fallback(self):
   self.assertEqual(layout_from_gui(LAYOUT),REFERENCE)
@@ -35,7 +39,7 @@ class GamePreview085(unittest.TestCase):
   import base64,io
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d)/'md';game=pathlib.Path(d)/'game';root.mkdir();game.mkdir()
-   with zipfile.ZipFile(root/'interface.zip','w') as z:z.writestr(GUI,LAYOUT);z.writestr(GFX,SPRITES)
+   with zipfile.ZipFile(root/'interface.zip','w') as z:z.writestr(GUI,LAYOUT);z.writestr(GFX,SPRITES);z.writestr(FOCUS,EXCLUSIVE)
    p=pathlib.Path('gfx/interface/military_industrial_organization')
    (root/p).mkdir(parents=True);(game/p).mkdir(parents=True)
    strip=Image.new('RGBA',(174,80))
@@ -43,14 +47,20 @@ class GamePreview085(unittest.TestCase):
    strip.save(game/p/'mio_department_trait.dds')
    Image.new('RGBA',(945,665),'red').save(game/p/'mio_details_background.dds')
    Image.new('RGBA',(945,665),'green').save(root/p/'mio_details_background.dds')
+   focus=game/'gfx/interface/focusview';focus.mkdir(parents=True)
+   Image.new('RGBA',(40,12),'yellow').save(focus/'focus_exlusive_link_line1.dds')
+   Image.new('RGBA',(48,16),'white').save(focus/'focus_link_exclusive.dds')
    cat=Catalogue();cat.scan(root,game)
    data=game_preview_assets(cat);self.assertEqual(data['layoutSource'],'MD archive')
    frame=data['assets']['frame'];self.assertEqual(frame['status'],'resolved');self.assertEqual(frame['origin'],'HOI4 installation')
    pic=frame['frames']['3'];self.assertEqual((pic['width'],pic['height']),(58,80))
    with Image.open(io.BytesIO(base64.b64decode(pic['data'].split(',')[1]))) as im:self.assertEqual(im.getpixel((0,0)),(0,0,255,255))
    self.assertEqual(data['assets']['background']['origin'],'MD workspace')
-   self.assertEqual(data['assets']['exclusiveLine']['status'],'unavailable')
+   self.assertEqual(data['assets']['exclusiveLine']['status'],'resolved')
+   self.assertEqual(data['assets']['exclusiveLine']['frames']['1']['width'],10)
+   self.assertEqual(set(data['assets']['exclusiveArrow']['frames']),{'1','2','3'})
  def test_traversal_and_unsupported_layout(self):
   with self.assertRaises(ValueError):sprite_definition(SPRITES.replace('gfx/interface/','gfx/../'),'GFX_industrial_org_trait_button')
   with self.assertRaises(ValueError):layout_from_gui(LAYOUT.replace('width=87','width=0'))
+  self.assertEqual(sprite_definition(EXCLUSIVE,'GFX_focus_exclusive_line1'),('gfx/interface/focusview/focus_exlusive_link_line1.dds',4))
 if __name__=='__main__':unittest.main()

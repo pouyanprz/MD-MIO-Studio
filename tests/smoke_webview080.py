@@ -95,7 +95,7 @@ with sync_playwright() as pw:
   buf=io.BytesIO();Image.new('RGBA',(w,h),color).save(buf,format='PNG');return {'width':w,'height':h,'data':'data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()}
  art={'layout':REFERENCE,'layoutSource':'test fixture','layoutPath':'fixture.gui','warnings':[],'assets':{'frame':{'status':'resolved','path':'fixture.dds','frames':{'3':sample(58,80,'red')}},'background':{'status':'resolved','path':'fixture.dds','frames':{'1':sample(100,100,'black')}}}}
  dispatch({'type':'gamePreviewAssets','request':req['request'],'data':art});assert page.locator('#gamePreviewTree .gpTraitFrame').count()==3;assert page.locator('#gamePreviewBackground').is_visible()
- page.locator('#gamePreviewTree [data-id="B"]').click();assert page.locator('#gamePreviewTraitDetails').inner_text().find('B')>=0;assert page.locator('#gamePreviewTree [data-id="B"].gpSelected').count()==1
+ page.locator('#gamePreviewTree .gpTrait[data-id="B"] .gpHit').click();assert page.locator('#gamePreviewTraitDetails').inner_text().find('B')>=0;assert page.locator('#gamePreviewTree .gpTrait[data-id="B"].gpSelected').count()==1
  page.locator('#gamePreviewPlus').click();assert page.locator('#gamePreviewZoom').inner_text()=='120%';page.locator('#gamePreviewFit').click();assert page.locator('#gamePreviewZoom').inner_text()!='120%'
  page.keyboard.press('Delete');assert page.evaluate("sent.filter(m=>m.type==='batchStage').length")==messages_before
  page.keyboard.press('Escape');assert page.locator('#gamePreviewDialog').is_hidden();assert page.locator('#tree').get_attribute('viewBox')==camera_before;assert page.locator('#tree .node.active').get_attribute('data-id')==selected_before

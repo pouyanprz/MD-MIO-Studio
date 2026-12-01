@@ -91,7 +91,7 @@ def layout_from_gui(text):
                 headerY=hy,headerH=hh,frameX=fx,frameY=fy,iconX=ix,iconY=iy,frame=integer(children(frame),'frame',1,16))
 
 def sprite_definition(text,key):
-    matches=[n for n in walk(parse(text)) if n.key.lower()=='spritetype' and val(children(n),'name')==key]
+    matches=[n for n in walk(parse(text)) if n.key.lower() in ('spritetype','corneredtilespritetype') and val(children(n),'name')==key]
     if len(matches)!=1:raise ValueError('Missing or ambiguous sprite: '+key)
     fields={n.key.lower():n.value for n in children(matches[0]) if isinstance(n.value,str)}
     path=fields.get('texturefile','').strip('"').replace('\\','/')
@@ -142,7 +142,7 @@ def resolve_sprite(cat,definition,key,expected_path,frames,cache):
             result['frames']={str(f):png_frame(im.crop(((f-1)*width,0,f*width,im.height))) for f in frames}
         result.update(status='resolved',origin=origin)
     except ImportError:result['reason']='Pillow required to decode game textures'
-    except (OSError,ValueError,TypeError,KeyError,RuntimeError,zipfile.BadZipFile,UnicodeError) as e:
+    except (OSError,ValueError,TypeError,KeyError,RuntimeError,zipfile.BadZipFile,UnicodeError,OverflowError) as e:
         # Do not leak absolute workstation paths from IO errors.
         result['reason']=str(e) if isinstance(e,ValueError) else 'Texture or definition could not be decoded'
     return result

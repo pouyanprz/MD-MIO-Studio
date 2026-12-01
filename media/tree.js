@@ -646,9 +646,10 @@ function gpRender(){
  const cx=t=>l.scrollX+l.traitsX+(t.ax-minX+.5)*l.entryW,cy=t=>l.scrollY+l.traitsY+(t.ay-minY+.5)*l.entryH;
  const width=Math.max(l.treeW,l.scrollX+l.traitsX+(maxX-minX+1)*l.entryW+45),height=Math.max(l.treeH,l.scrollY+l.traitsY+(maxY-minY+1)*l.entryH+30);
  // Avoid pathological malformed coordinates allocating huge DOM scroll surfaces.
- if(width>200000||height>200000){gpTree.replaceChildren(el('text',{x:20,y:30,class:'gpHeading'},'Coordinates exceed preview bounds'));gpBounds=[l.treeW,l.treeH];gpTree.setAttribute('viewBox','0 0 '+gpBounds.join(' '));gpSetScale(1);return;}
+ if(!Number.isFinite(width)||!Number.isFinite(height)||width>200000||height>200000){gpTree.replaceChildren(el('text',{x:20,y:30,class:'gpHeading'},'Coordinates exceed preview bounds'));gpBounds=[l.treeW,l.treeH];gpTree.setAttribute('viewBox','0 0 '+gpBounds.join(' '));gpSetScale(1);return;}
  const oldX=gpScroll.scrollLeft,oldY=gpScroll.scrollTop;gpBounds=[width,height];gpTree.setAttribute('viewBox','0 0 '+width+' '+height);gpTree.replaceChildren();
  const frame=gpFrame('frame',l.frame),fw=frame?.width||58,fh=frame?.height||80;
+ const exclusiveLine=gpFrame('exclusiveLine');if(exclusiveLine){const defs=el('defs'),pattern=el('pattern',{id:'gpExclusivePattern',patternUnits:'userSpaceOnUse',width:exclusiveLine.width,height:exclusiveLine.height});pattern.append(gpImage(exclusiveLine,0,0));defs.append(pattern);gpTree.append(defs);}
  const by=new Map(ts.map(t=>[t.id,t]));
  function edge(p,t,kind,rule){
   const px=cx(p),py=cy(p),tx=cx(t),ty=cy(t),dx=tx-px,dy=ty-py;
@@ -658,7 +659,7 @@ function gpRender(){
    const line=gpFrame('exclusiveLine'),left=gpFrame('exclusiveArrow',2),right=gpFrame('exclusiveArrow',3),middle=gpFrame('exclusiveArrow',1);
    const from=Math.min(px,tx)+l.frameX+fw,to=Math.max(px,tx)+l.frameX,gap=to-from,y=py+l.frameY+fh/2;
    if(line&&left&&right&&middle&&gap>left.width+right.width){
-    gpTree.append(gpImage(line,from,y-line.height/2,gap,line.height,'gpExclusiveArt'),gpImage(left,from,y-left.height/2),gpImage(right,to-right.width,y-right.height/2),gpImage(middle,(from+to-middle.width)/2,y-middle.height/2));return;
+    gpTree.append(el('rect',{x:from,y:y-line.height/2,width:gap,height:line.height,fill:'url(#gpExclusivePattern)',class:'gpExclusiveArt','pointer-events':'none'}),gpImage(left,from,y-left.height/2),gpImage(right,to-right.width,y-right.height/2),gpImage(middle,(from+to-middle.width)/2,y-middle.height/2));return;
    }
   }
   const pth=el('path',{d,class:'gpEdge '+kind,'data-from':p.id,'data-to':t.id});
@@ -676,7 +677,7 @@ function gpRender(){
   else g.append(el('rect',{x:l.frameX,y:l.frameY,width:fw,height:fh,rx:2,class:'gpFallbackFrame'}));
   if(t.preview?.data?.startsWith('data:image/png;base64,'))g.append(el('image',{x:l.iconX,y:l.iconY,width:42,height:42,href:t.preview.data,preserveAspectRatio:'xMidYMid meet','pointer-events':'none',class:'gpTraitIcon'}));
   else g.append(el('text',{x:l.iconX+21,y:l.iconY+27,'text-anchor':'middle',class:'gpMissingIcon'},'?'));
-  g.append(el('rect',{x:l.frameX,y:l.frameY,width:fw,height:fh,rx:2,class:'gpSelection','pointer-events':'none'}));
+  g.append(el('rect',{x:l.frameX,y:l.frameY,width:fw,height:fh,rx:2,fill:'transparent',class:'gpHit','pointer-events':'all'}),el('rect',{x:l.frameX,y:l.frameY,width:fw,height:fh,rx:2,class:'gpSelection','pointer-events':'none'}));
   const tooltip=[gpLabel(t),t.id,...(t.description?[t.description]:[]),...(t.conditional?['Runtime conditions not evaluated']:[]),...Object.entries(t.bonuses||{}).flatMap(([block,vals])=>[block.replace(/_/g,' '),...Object.entries(vals).map(([k,v])=>k+': '+v)])].join('\n');
   g.append(el('title',{},tooltip));
   const choose=()=>{gpSelection=t.id;gpSelectVisual();gpDetails();};g.addEventListener('click',choose);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();}});
@@ -695,7 +696,7 @@ $('gamePreviewClose').onclick=()=>gpDialog.close();
 $('gamePreviewReload').onclick=gpLoad;$('gamePreviewFit').onclick=gpFit;$('gamePreviewActual').onclick=()=>{gpFitMode=false;gpSetScale(1);};
 $('gamePreviewMinus').onclick=()=>gpZoom(1/1.2);$('gamePreviewPlus').onclick=()=>gpZoom(1.2);
 gpDialog.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();gpDialog.close();}});
-gpDialog.addEventListener('close',()=>{gpRequest++;gpData=null;gpTree.replaceChildren();$('gamePreviewBackground').removeAttribute('src');$('gamePreviewBackground').hidden=true;$('gamePreview').focus({preventScroll:true});});
+gpDialog.addEventListener('close',()=>{if(gpDialog.open)return;gpRequest++;gpData=null;gpTree.replaceChildren();$('gamePreviewBackground').removeAttribute('src');$('gamePreviewBackground').hidden=true;$('gamePreview').focus({preventScroll:true});});
 gpScroll.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();gpZoom(e.deltaY<0?1.12:1/1.12);}},{passive:false});
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(gpDialog.open&&gpFitMode)gpFit();}).observe(gpScroll);
 window.addEventListener('message',e=>{

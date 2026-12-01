@@ -93,7 +93,7 @@ jobs:
           with zipfile.ZipFile(files[0]) as z:
               assert z.testzip() is None
               names = set(z.namelist())
-              required = {"extension.vsixmanifest", "extension/package.json", "extension/extension.js", "extension/localization.js", "extension/engine/bridge.py", "extension/engine/core.py", "extension/engine/edit060.py", "extension/engine/group080.py", "extension/media/tree.js", "extension/media/style.css"}
+              required = {"extension.vsixmanifest", "extension/package.json", "extension/extension.js", "extension/localization.js", "extension/engine/bridge.py", "extension/engine/core.py", "extension/engine/edit060.py", "extension/engine/group080.py", "extension/engine/game_preview085.py", "extension/media/tree.js", "extension/media/style.css"}
               assert required <= names, required - names
               manifest = json.loads(z.read("extension/package.json"))
               assert manifest["publisher"] == "local-development"
