@@ -94,7 +94,7 @@ function activate(context){
     const reviewKey='mdMioStudio.review:'+doc.uri.toString();let reviews=context.workspaceState.get(reviewKey,{})||{};
     const draftKey='mdMioStudio.draft:'+doc.uri.toString();let draft=context.workspaceState.get(draftKey,null)||null;
     const digest=s=>crypto.createHash('sha256').update(s).digest('hex');
-    let draftInfo=null,draftError='',navigationInfo=null,traitClip=null;
+    let draftInfo=null,draftError='',navigationInfo=null,traitClip=null,groupClip=null,headingNavigation=null;
     const locHighlight=vscode.window.createTextEditorDecorationType({isWholeLine:true,backgroundColor:new vscode.ThemeColor('editor.findMatchHighlightBackground'),borderWidth:'0 0 0 3px',borderStyle:'solid',borderColor:new vscode.ThemeColor('focusBorder'),overviewRulerColor:new vscode.ThemeColor('editorOverviewRuler.findMatchForeground'),overviewRulerLane:vscode.OverviewRulerLane.Center});
     const decoratedLocEditors=new Set();
     const formKey=draftKey+':input';let pendingInput=context.workspaceState.get(formKey,null)||null,inputWrites=Promise.resolve();
@@ -113,7 +113,7 @@ function activate(context){
       if(!draft?.batch||pendingInput)throw new Error('Finish or correct pending inspector input before using draft history');
       const history=draft.history||{undo:[],redo:[]},from=history[direction]||[],other=direction==='undo'?'redo':'undo';if(!from.length)return;
       const next=snapshot(from[from.length-1]);next.history={[direction]:from.slice(0,-1),[other]:boundedHistory([...(history[other]||[]),snapshot(draft)])};
-      await persistDraft(next);selectedId=next.token;draftError='';
+      await persistDraft(next);selectedId=next.token;draftError='';headingNavigation=null;
     }
     async function draftRender(baseInfo){
       if(!draft||draft.org!==org)return;
@@ -178,8 +178,18 @@ function activate(context){
       if(draft)await draftCheckBase();
       if(pendingInput&&pendingInput.base!==digest(text))throw new Error('Source changed since input was entered; discard the pending input to continue');
       const previous=draft;const next=draft?snapshot(draft):newBatch(text,m.trait);
-      const action=m.action,fields={text:next.text,organization:org,trait:String(m.trait)},info=await engine.call('inspect',fields),t=info.traits.find(t=>t.id===m.trait);let result;
-      if(action==='create'){
+      const action=m.action,fields={text:next.text,organization:org,trait:String(m.trait)},info=await engine.call('inspect',fields),t=info.traits.find(t=>t.id===m.trait);let result;delete next.lastHeading;
+      if(action==='groupMove'||action==='groupDelete'||action==='groupPaste'){
+        if(action==='groupPaste'){
+          if(!groupClip||groupClip.org!==org)throw new Error('Copy traits from this organization first');
+          result=await engine.call('group_paste',{...fields,clips:groupClip.items,dx:m.dx,dy:m.dy});next.text=result.text;
+          for(const row of result.entries){await checkNewToken(row.id);const c=groupClip.items.find(c=>c.id===row.source);next.created[row.id]=true;await batchLoc(next,{id:row.id,name:row.id,loc_sources:[],desc_sources:[]},c.name+' Copy',c.description,c.locFile||locPrefs[org]||'',true);}
+          next.token=result.entries[0].id;
+        }else{
+          result=await engine.call(action==='groupMove'?'group_move':'group_delete',{...fields,moves:m.moves,ids:m.ids});next.text=result.text;if(action==='groupDelete')for(const id of m.ids){delete next.created[id];delete next.names[id];}
+          next.token=action==='groupMove'?m.moves[0].id:null;
+        }
+      }else if(action==='create'){
         await checkNewToken(m.token);if(!m.locFile)throw new Error('Choose a localization file');
         if(m.mode==='paste'&&(!traitClip||traitClip.org!==org))throw new Error('Copy a trait from this organization first');
         result=await engine.call('create',{...fields,token:m.token,x:m.x,y:m.y,mode:m.mode,source_raw:m.mode==='paste'?traitClip.raw:undefined,inherit_icon:!!m.inheritIcon,inherit_equipment:!!m.inheritEquipment,inherit_on_complete:!!m.inheritOnComplete,inherit_ai:!!m.inheritAI,inherit_modifiers:!!m.inheritModifiers});
@@ -188,6 +198,7 @@ function activate(context){
         if(m.rememberLoc)next.rememberLoc=m.locFile;
       }else if(action==='header'){
         result=await stageHeading(next,info,fields,m);next.text=result.text;
+        if(m.modAction!=='delete')next.lastHeading={key:m.key||info.headers[m.index]?.text,org,preferLoc:typeof m.name==='string'};
         if(t)next.token=t.id;
       }else{
         if(!t?.editable||t.initial)throw new Error('Select local non-initial trait');
@@ -203,14 +214,14 @@ function activate(context){
           if(!f.position||!Number.isSafeInteger(f.position.x)||!Number.isSafeInteger(f.position.y))throw new Error('Invalid draft coordinates');
           if(f.position&&(f.position.x!==t.ax||f.position.y!==t.ay)){result=await engine.call('patch',{...fields,x:f.position.x,y:f.position.y});fields.text=result.text;}
           if(f.dependencies){result=await engine.call('dependencies',{...fields,dependencies:f.dependencies});fields.text=result.text;}
-          if(f.raw!==undefined){if(f.values.length||f.dependencies||f.position.x!==t.ax||f.position.y!==t.ay)throw new Error('Stage raw code separately from structured edits');result=await engine.call('patch',{...fields,raw:f.raw});fields.text=result.text;}
+          if(f.raw!==undefined){if(f.values.length||f.dependencies||f.position.x!==t.ax||f.position.y!==t.ay)throw new Error('Stage raw code separately from structured edits');result=await engine.call('raw_edit',{...fields,raw:f.raw});fields.text=result.text;}
         }else if(['icon','modifier','modifier_batch','dependencies','move','values','raw','equipment'].includes(action)){
-          const op=['move','values','raw'].includes(action)?'patch':action,args={...fields};for(const k of ['icon','block','key','value','items','dependencies','x','y','values','raw','ids'])if(m[k]!==undefined)args[k]=m[k];if(action==='modifier')args.action=m.modAction;result=await engine.call(op,args);
+          const op=action==='raw'?'raw_edit':['move','values'].includes(action)?'patch':action,args={...fields};for(const k of ['icon','block','key','value','items','dependencies','x','y','values','raw','ids'])if(m[k]!==undefined)args[k]=m[k];if(action==='modifier')args.action=m.modAction;result=await engine.call(op,args);
         }else throw new Error('Unsupported staged operation');
         if(result)next.text=result.text;next.token=t.id;
       }
       if(!unchanged())throw new Error('Source changed; staged operation rejected');
-      if(!await recordDraft(next,previous,m.trait)){if(!draft)send({type:'draftClosed'});return;}selectedId=next.token;
+      if(!await recordDraft(next,previous,m.trait)){if(!draft)send({type:'draftClosed'});return;}selectedId=next.token;headingNavigation=null;if(next.lastHeading)await navigateHeading(next.lastHeading);
     }
     async function batchApply(m,text,version,unchanged){
       if(draft)await draftCheckBase();if(m.form){await batchStage({action:'form',trait:m.trait,form:m.form},text,unchanged);await clearInput(m.inputId);}if(pendingInput)throw new Error('Pending input has not been validated; correct it before Apply');
@@ -224,9 +235,9 @@ function activate(context){
       const changes=[{d:doc,version,old:text,next:draft.text}];
       for(const [rel,plan] of Object.entries(draft.locations)){const d=await locDocument(rel),old=d.getText();if(digest(old)!==plan.base)throw new Error('Localization changed: '+rel+' — draft preserved');changes.push({d,version:d.version,old,next:plan.next});}
       const ok=m.review?await previewApply(changes,'Apply all draft changes?',unchanged):await applyPlans(changes,unchanged);
-      if(ok){const token=draft.token,remember=draft.rememberLoc,loc=draft.names[token]?.paths;await clearDraft();selectedId=token;followRequest={org,id:token};if(remember){locPrefs={...locPrefs,[org]:remember};await context.workspaceState.update(locPrefKey,locPrefs);}if(loc){const rel=Object.values(loc)[0];if(rel){try{const d=await locDocument(rel),key=Object.keys(loc).find(k=>loc[k]===rel),row=resolveKey(indexLines(d.getText()),key);if(row){const pos=d.positionAt(row.valueStart);await openCode(d,new vscode.Range(pos,pos));}}catch(e){send({type:'navStatus',message:'Applied; localization navigation unavailable: '+e.message});}}}await openCode(doc);}
+      if(ok){const token=draft.token,remember=draft.rememberLoc,loc=draft.names[token]?.paths,heading=draft.lastHeading;await clearDraft();selectedId=token;followRequest=heading?null:{org,id:token};if(remember){locPrefs={...locPrefs,[org]:remember};await context.workspaceState.update(locPrefKey,locPrefs);}if(heading){await navigateHeading(heading);return;}if(loc){const rel=Object.values(loc)[0];if(rel){try{const d=await locDocument(rel),key=Object.keys(loc).find(k=>loc[k]===rel),row=resolveKey(indexLines(d.getText()),key);if(row){const pos=d.positionAt(row.valueStart);await openCode(d,new vscode.Range(pos,pos));}}catch(e){send({type:'navStatus',message:'Applied; localization navigation unavailable: '+e.message});}}}await openCode(doc);}
     }
-    async function clearDraft(){draftError='';await persistDraft(null);draftInfo=null;send({type:'draftClosed'});}
+    async function clearDraft(){headingNavigation=null;draftError='';await persistDraft(null);draftInfo=null;send({type:'draftClosed'});}
     async function draftCheckBase(){if(!draft||draft.org!==org||draft.base!==digest(doc.getText()))throw new Error('Source changed since draft creation. Discard and recreate the draft.');}
     async function stagePending(fields){
       if(fields===undefined)return draft;
@@ -247,6 +258,37 @@ function activate(context){
       for(const uri of files){const raw=docs.get(uri.toString())?.getText()??await fs.promises.readFile(uri.fsPath,'utf8');if(pattern.test(raw))throw new Error('Token already used in '+path.basename(uri.fsPath));}
     }
     function send(data){if(!dead)web.postMessage(data);}
+    function headingSourceRange(nav){
+      if(nav.org!==org||outlineVersion!==doc.version)return null;
+      const matches=(outline.find(o=>o.id===org)?.headers||[]).filter(h=>h.key===nav.key);
+      return matches.length===1?new vscode.Range(doc.positionAt(matches[0].start),doc.positionAt(matches[0].end)):null;
+    }
+    function headingLocRange(d,nav){
+      if(!nav.path||relativeLoc(d)!==nav.path)return null;
+      try{const row=resolveKey(indexLines(d.getText()),nav.key);return row?new vscode.Range(d.positionAt(row.start),d.positionAt(row.end)):null;}catch{return null;}
+    }
+    function revealHeadingVisible(nav,scroll=false){
+      if(!nav||nav.org!==org)return;
+      const visible=vscode.window.visibleTextEditors;
+      for(const editor of decoratedLocEditors){if(!visible.includes(editor))editor.setDecorations?.(locHighlight,[]);}decoratedLocEditors.clear();
+      for(const editor of visible){const source=sameDoc(editor),rel=relativeLoc(editor.document);if(!source&&!rel)continue;const range=source?headingSourceRange(nav):headingLocRange(editor.document,nav);editor.setDecorations?.(source?highlight:locHighlight,range?[range]:[]);if(range){if(!source)decoratedLocEditors.add(editor);if(scroll)editor.revealRange?.(range,vscode.TextEditorRevealType.InCenterIfOutsideViewport);}}
+    }
+    async function navigateHeading(target){
+      try{
+        const version=doc.version;const currentOutline=await engine.call('outline',{text:doc.getText()});
+        if(dead||version!==doc.version||target.org!==org)return;
+        outline=currentOutline;outlineVersion=version;
+        const paths=(await engine.call('loc_key_sources',{keys:[target.key]}))[target.key]||[];
+        if(dead||version!==doc.version||target.org!==org)return;
+        const nav={...target,path:paths.length===1?paths[0]:null};headingNavigation=nav;
+        let destination=doc,range=headingSourceRange(nav);
+        if(nav.preferLoc&&nav.path){const d=await locDocument(nav.path),locRange=headingLocRange(d,nav);if(locRange){destination=d;range=locRange;}}
+        if(!range&&nav.path){const d=await locDocument(nav.path),locRange=headingLocRange(d,nav);if(locRange){destination=d;range=locRange;}}
+        if(!range){revealHeadingVisible(nav);send({type:'navStatus',message:'Heading has no unique committed source range yet'});return;}
+        const editor=await openCode(destination,range);revealHeadingVisible(nav,true);
+        if(editor){const source=sameDoc(editor);editor.setDecorations?.(source?highlight:locHighlight,[range]);if(!source)decoratedLocEditors.add(editor);editor.revealRange?.(range,vscode.TextEditorRevealType.InCenterIfOutsideViewport);}
+      }catch(e){send({type:'navStatus',message:'Heading source navigation unavailable: '+e.message});}
+    }
     function sourceRange(id){const group=outline.find(o=>o.id===org);const matches=group?.traits.filter(t=>t.id===id)||[];if(outlineVersion!==doc.version||matches.length!==1||!localIds.has(id))return null;return new vscode.Range(doc.positionAt(matches[0].start),doc.positionAt(matches[0].end));}
     function localizationRanges(d,t){
       if(!t)return [];const rel=relativeLoc(d);if(!rel)return [];const ranges=[];
@@ -258,6 +300,7 @@ function activate(context){
       for(const editor of visible){if(!relativeLoc(editor.document))continue;const ranges=localizationRanges(editor.document,t);editor.setDecorations?.(locHighlight,ranges);if(ranges.length){decoratedLocEditors.add(editor);if(scroll&&cfg.get('revealCode',true))editor.revealRange?.(ranges[0],vscode.TextEditorRevealType.InCenterIfOutsideViewport);}}
     }
     function reveal(id){
+      if(headingNavigation){revealHeadingVisible(headingNavigation,true);return;}
       selectedId=id;const range=sourceRange(id);
       for(const editor of vscode.window.visibleTextEditors.filter(sameDoc)){
         editor.setDecorations(highlight,range?[range]:[]);
@@ -268,7 +311,7 @@ function activate(context){
     function follow(editor){
       if(draft||editing||!ready||!panel.visible||!sameDoc(editor)||!cfg.get('followCursor',true)||outlineVersion!==doc.version)return;
       const pos=doc.offsetAt(editor.selection.active), group=outline.find(o=>pos>=o.start&&pos<o.end);if(!group)return;
-      const t=group.traits.find(t=>pos>=t.start&&pos<t.end);if(!t)return;
+      const t=group.traits.find(t=>pos>=t.start&&pos<t.end);if(!t)return;headingNavigation=null;
       if(group.id!==org){org=group.id;localIds.clear();followRequest={org,id:t.id};send({type:'invalid',message:'Synchronizing code…'});refresh();}
       else if(followRequest){followRequest={org,id:t.id};}else if(selectedId!==t.id){selectedId=t.id;send({type:'selectTrait',trait:t.id});const r=sourceRange(t.id);if(r)editor.setDecorations(highlight,[r]);revealLocalization(t.id,true);}
     }
@@ -287,7 +330,7 @@ function activate(context){
         if(pending)selectedId=pending;
         if(selectedId&&!info?.traits.some(t=>t.id===selectedId))selectedId=null;
         send({type:'state',ids,org,info,version,reviews:reviews[org]||{},selected:selectedId,locRevision,guides:guidePrefs[org]||null});
-        const range=selectedId?sourceRange(selectedId):null;for(const editor of vscode.window.visibleTextEditors.filter(sameDoc))editor.setDecorations(highlight,range?[range]:[]);if(pending&&selectedId)reveal(selectedId);else revealLocalization(selectedId,false);if(draft?.org===org)await draftRender(info);if(pendingInput?.org===org)send({type:'restoreInput',input:pendingInput,stale:pendingInput.base!==digest(text)});
+        if(headingNavigation?.org===org){revealHeadingVisible(headingNavigation,false);}else{headingNavigation=null;const range=selectedId?sourceRange(selectedId):null;for(const editor of vscode.window.visibleTextEditors.filter(sameDoc))editor.setDecorations(highlight,range?[range]:[]);if(pending&&selectedId)reveal(selectedId);else revealLocalization(selectedId,false);}if(draft?.org===org)await draftRender(info);if(pendingInput?.org===org)send({type:'restoreInput',input:pendingInput,stale:pendingInput.base!==digest(text)});
       }catch(e){if(ticket===generation){send({type:'invalid',message:e.message});if(draft||pendingInput)send({type:'draftOrphan',message:'Source cannot be parsed. Draft preserved; fix the source or discard the draft.'});}}
     }
     async function scan(force=false){
@@ -411,12 +454,21 @@ function activate(context){
         if(m.org!==org||![m.x,m.y].every(v=>Number.isSafeInteger(v)&&Math.abs(v)<=100000)||typeof m.showX!=='boolean'||typeof m.showY!=='boolean')return;
         guidePrefs={...guidePrefs,[org]:{x:m.x,y:m.y,showX:m.showX,showY:m.showY}};await context.workspaceState.update(guideKey,guidePrefs);return;
       }
-      if(m.type==='org'){if(draft||pendingInput){send({type:'draftBlocked',message:'Apply or discard the current draft before switching MIO.'});return;}if(!outline.some(o=>o.id===m.org))return;org=String(m.org);localIds.clear();selectedId=null;followRequest=null;for(const e of vscode.window.visibleTextEditors.filter(sameDoc))e.setDecorations(highlight,[]);await refresh();return;}
+      if(m.type==='org'){if(draft||pendingInput){send({type:'draftBlocked',message:'Apply or discard the current draft before switching MIO.'});return;}if(!outline.some(o=>o.id===m.org))return;org=String(m.org);headingNavigation=null;localIds.clear();selectedId=null;followRequest=null;for(const e of vscode.window.visibleTextEditors.filter(sameDoc))e.setDecorations(highlight,[]);await refresh();return;}
       if(m.type==='draftDiscard'){editing=true;ownsEdit=true;if(m.confirm&&await vscode.window.showWarningMessage('Discard all unsaved draft changes?',{modal:true,detail:'No MD source files will be changed.'},'Discard')!=='Discard')return;await clearInput();await clearDraft();return;}
       if(m.version!==doc.version||m.org!==org||(m.locRevision!==undefined&&m.locRevision!==locRevision)||pendingLocSync.size)throw new Error('Document changed; retry after refresh');
-      if(m.type==='select'){if(draft?.batch){draft.token=String(m.trait);reveal(draft.token);return;}reveal(String(m.trait));return;}
+      if(m.type==='select'){headingNavigation=null;if(draft?.batch){draft.token=String(m.trait);reveal(draft.token);return;}reveal(String(m.trait));return;}
       const text=doc.getText(),version=doc.version,organization=org,localizationRevision=locRevision;
       const unchanged=()=>doc.version===version&&org===organization&&locRevision===localizationRevision;
+      if(m.type==='rawValidate'||m.type==='rawOptions'){
+        const source=draft?.batch?draft.text:text;try{const data=await engine.call(m.type==='rawValidate'?'raw_validate':'raw_options',{text:source,organization:org,trait:m.trait,raw:m.raw,query:m.query});if(unchanged())send({type:m.type,request:m.request,valid:true,warnings:data.warnings,options:m.type==='rawOptions'?data:undefined});}catch(e){if(unchanged())send({type:m.type,request:m.request,valid:false,error:e.message});}return;
+      }
+      if(m.type==='openHeading'){await navigateHeading({org,key:String(m.key),preferLoc:m.preferLoc!==false});return;}
+      if(m.type==='copyGroup'){
+        const info=await engine.call('inspect',{text:draft?.batch?draft.text:text,organization:org}),ids=m.ids;if(!Array.isArray(ids)||!ids.length||ids.length>100||new Set(ids).size!==ids.length)throw new Error('Select 1–100 local traits');
+        const items=ids.map(id=>{const t=info.traits.find(t=>t.id===id);if(!t?.editable||t.initial)throw new Error('Select local non-initial traits');const loc=draft?.names?.[id];return {id,raw:t.raw,name:loc?.name??t.display_name,description:loc?.description??t.description,x:t.ax,y:t.ay,locFile:loc?.paths?.[t.name]||(t.loc_sources.length===1?t.loc_sources[0]:'')};});
+        if(!unchanged())return;groupClip={org,items};send({type:'groupCopied',clip:{org,items:items.map(({raw,locFile,...v})=>v)}});return;
+      }
       if(m.type==='copyTrait'){
         const info=await engine.call('inspect',{text:draft?.batch?draft.text:text,organization:org}),t=info.traits.find(t=>t.id===m.trait);if(!t?.editable||t.initial)throw new Error('Select a local non-initial trait to copy');if(!unchanged())return;
         const loc=draft?.names?.[t.id];traitClip={org,id:t.id,raw:t.raw,name:loc?.name??t.display_name,description:loc?.description??t.description,x:t.ax,y:t.ay};send({type:'traitCopied',clip:{org,id:t.id,name:traitClip.name,description:traitClip.description,x:t.ax,y:t.ay}});return;
@@ -482,7 +534,7 @@ function activate(context){
           const preferred=[parent,locPrefs[organization],inferred].find(x=>options.includes(x))||'';
           if(doc.version===version&&org===organization)send({type:'createOptions',options,preferred,request:m.request});return;
         }
-        if(m.type==='openLoc'){if(!t||t.loc_sources.length!==1)throw new Error('No unique localization source');const d=await locDocument(t.loc_sources[0]);const row=resolveKey(indexLines(d.getText()),t.name);if(!row)throw new Error('Localization key missing; rescan first');const range=new vscode.Range(d.positionAt(row.start),d.positionAt(row.end));const editor=await openCode(d,range);if(editor){editor.setDecorations?.(locHighlight,localizationRanges(d,t));decoratedLocEditors.add(editor);editor.revealRange?.(range,vscode.TextEditorRevealType.InCenterIfOutsideViewport);}return;}
+        if(m.type==='openLoc'){headingNavigation=null;if(!t||t.loc_sources.length!==1)throw new Error('No unique localization source');const d=await locDocument(t.loc_sources[0]);const row=resolveKey(indexLines(d.getText()),t.name);if(!row)throw new Error('Localization key missing; rescan first');const range=new vscode.Range(d.positionAt(row.start),d.positionAt(row.end));const editor=await openCode(d,range);if(editor){editor.setDecorations?.(locHighlight,localizationRanges(d,t));decoratedLocEditors.add(editor);editor.revealRange?.(range,vscode.TextEditorRevealType.InCenterIfOutsideViewport);}return;}
         if(m.type==='localization'){
           if(!t?.editable||t.initial)throw new Error('Select local non-initial trait');const entries={},existing={};if(typeof m.name!=='string'||!m.name.trim()||typeof m.description!=='string')throw new Error('Enter a name and description');if(m.name!==t.display_name||!t.localized)entries[t.name]=m.name;if(m.description!==t.description)entries[t.name+'_desc']=m.description;existing[t.name]=t.loc_sources;existing[t.name+'_desc']=t.desc_sources;
           if(!Object.keys(entries).length)return;
