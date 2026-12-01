@@ -3,7 +3,7 @@
 ## 0.7.6 — Draft Trait Workflow
 
 - Stage new traits in the tree and edit their data before changing MD source.
-- Show a draft summary and validation warnings; apply directly, review Diff, or discard.
+- Show a draft summary and validation warnings; preview name and numeric values while typing; apply directly, review Diff, or discard.
 - Persist drafts in workspace state and prevent switching MIO while a draft is open.
 - Use existing code editor groups and preserve user tabs; avoid creating another group for review.
 - Commit source and localization together using the existing native WorkspaceEdit path.

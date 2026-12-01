@@ -4,7 +4,7 @@ Private development tool for Millennium Dawn. Existing extension identifier: `lo
 
 ## Changes in 0.7.6
 
-Create a draft from the existing trait form, then edit its name, icon, modifiers, scope, position and dependencies in the tree. Apply commits a single WorkspaceEdit; Review Diff is optional; Discard writes nothing. Drafts are stored in workspace state, not MD source. A source change invalidates the draft. Code and review tabs use an existing non-tree editor group when available. Live VS Code verification is pending.
+Create a draft from the existing trait form, then edit its name, icon, modifiers, scope, position and dependencies in the tree. Apply commits a single WorkspaceEdit; Review Diff is optional; Discard writes nothing. Staged drafts are stored in workspace state, not MD source. Name and numeric modifier edits preview while typing and are included in final Apply; other sections have explicit Update draft controls. A draft can be restored after closing its editor, but unsubmitted form input is not guaranteed to survive closing. A source change invalidates the draft. Code and review tabs use an existing non-tree editor group when available. Live VS Code verification is pending.
 
 ## Changes in 0.7.5
 

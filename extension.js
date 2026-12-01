@@ -108,6 +108,16 @@ function activate(context){
     }
     async function clearDraft(){await persistDraft(null);draftInfo=null;send({type:'draftClosed'});}
     async function draftCheckBase(){if(!draft||draft.org!==org||draft.base!==digest(doc.getText()))throw new Error('Source changed since draft creation. Discard and recreate the draft.');}
+    async function stagePending(fields){
+      if(fields===undefined)return draft;
+      if(!fields||typeof fields.name!=='string'||!fields.name.trim()||typeof fields.description!=='string'||!Array.isArray(fields.values)||fields.values.length>200)throw new Error('Enter a valid draft name and modifier values');
+      let next={...draft,name:fields.name.trim(),description:fields.description.trim()};
+      if(fields.values.length){
+        const result=await engine.call('patch',{text:next.text,organization:org,trait:next.token,values:fields.values});
+        next={...next,text:result.text,warnings:result.warnings||[]};
+      }
+      return next;
+    }
     async function checkNewToken(token){
       if(typeof token!=='string'||!/^[A-Za-z0-9_][A-Za-z0-9_.:-]*$/.test(token))throw new Error('Invalid token');
           const escaped=token.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -275,7 +285,7 @@ function activate(context){
       const text=doc.getText(),version=doc.version,organization=org,localizationRevision=locRevision;
       const unchanged=()=>doc.version===version&&org===organization&&locRevision===localizationRevision;
       if(m.type==='draftApply'){
-        editing=true;ownsEdit=true;await draftCheckBase();await checkNewToken(draft.token);
+        editing=true;ownsEdit=true;await draftCheckBase();const pending=await stagePending(m.pendingFields);if(!unchanged())throw new Error('Source changed; retry');await persistDraft(pending);await checkNewToken(draft.token);
         const info=await engine.call('inspect',{text,organization});const next=await engine.call('inspect',{text:draft.text,organization});
         const added=next.errors.filter(e=>!info.errors.includes(e));if(added.length)throw new Error(added.join('; '));
         const entries={[draft.token]:draft.name};if(draft.description)entries[draft.token+'_desc']=draft.description;
@@ -289,7 +299,7 @@ function activate(context){
       }
       if(m.type==='draftEdit'){
         editing=true;ownsEdit=true;await draftCheckBase();const action=m.action;
-        let next={...draft};const fields={text:draft.text,organization,trait:draft.token};let result;
+        let next={...await stagePending(m.pendingFields)};const fields={text:next.text,organization,trait:next.token};let result;
         if(action==='localization'){if(typeof m.name!=='string'||!m.name.trim()||typeof m.description!=='string')throw new Error('Enter a name and description');next.name=m.name.trim();next.description=m.description.trim();}
         else if(action==='pickEquipment'){
           const info=await engine.call('inspect',fields),t=info.traits.find(t=>t.id===draft.token);
