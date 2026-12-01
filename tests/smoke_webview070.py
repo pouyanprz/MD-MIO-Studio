@@ -30,8 +30,15 @@ with sync_playwright() as pw:
  page.locator('#grid').click();assert page.locator('.gridline').count()==0 and page.locator('.guideLine').count()==0
  page.locator('#toggleGuideX').click();assert page.locator('.xLimitLine').count()==1 and page.locator('.yLimitLine').count()==0;assert page.locator('#guideX').input_value()=='3';assert page.locator('.gridline').count()==0
  page.locator('#toggleGuideY').click();assert page.locator('#guideY').input_value()=='2';page.locator('#grid').click()
+ page.locator('#plus').click();page.locator('#plus').click()
+ def cam():
+  x,y,w,h=map(float,page.locator('#tree').get_attribute('viewBox').split())
+  return ((x+w/2,y+h/2),w/h,page.locator('#zoomlevel').text_content())
+ before=cam()
  page.locator('#cardMode').select_option('detailed');assert page.locator('.cardModifier').count()==1
+ after=cam();assert after[2]==before[2];assert abs(after[0][0]/300-before[0][0]/206)<1e-8;assert abs(after[0][1]/250-before[0][1]/136)<1e-8;assert abs(after[1]-before[1])<1e-8
  page.locator('#cardMode').select_option('hover');assert mod.replace('_',' ') in page.locator('[data-id=A] title').text_content()
+ returned=cam();assert returned[2]==before[2];assert all(abs(a-b)<1e-8 for a,b in zip(returned[0],before[0]))
  page.locator('#cardMode').select_option('compact');page.locator('#connect').click()
  a=page.locator('[data-id=A] .nodebody').bounding_box(); b=page.locator('[data-id=B] .nodebody').bounding_box();page.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2);page.mouse.down();page.mouse.move(b['x']+b['width']/2,b['y']+b['height']/2,steps=8);page.mouse.up();assert page.locator('#connectionMenu').is_visible(),errors
  page.locator('#connectionMenu button').filter(has_text='All parents').click()

@@ -122,7 +122,19 @@ function renderIconLibrary(data){if($('iconOverlay').hidden)return;iconTotal=dat
 $('changeIcon').onclick=openIcons;$('preview').onclick=openIcons;$('closeIcons').onclick=()=>{$('iconOverlay').hidden=true;};$('iconQuery').oninput=()=>{clearTimeout(iconTimer);iconOffset=0;iconTimer=setTimeout(requestIcons,220);};$('allIcons').onchange=()=>{iconOffset=0;requestIcons();};$('iconPrev').onclick=()=>{iconOffset=Math.max(0,iconOffset-36);requestIcons();};$('iconNext').onclick=()=>{if(iconOffset+36<iconTotal){iconOffset+=36;requestIcons();}};
 $('traitSearch').onkeydown=e=>{if(e.key!=='Enter'||!state?.info)return;const q=e.target.value.trim().toLowerCase();if(!q)return;const t=state.info.traits.find(t=>title(t).toLowerCase().includes(q)||t.id.toLowerCase().includes(q));if(t){select(t,true);view[0]=t.ax*sx-view[2]/2;view[1]=t.ay*sy-view[3]/2;camera();}else $('status').textContent='No matching trait';};
 function modifierLines(t){return Object.entries(t.bonuses||{}).flatMap(([block,values])=>Object.entries(values).map(([k,v])=>`${block==='equipment_bonus'?'E':block==='production_bonus'?'P':'O'} · ${k.replace(/_/g,' ')}: ${typeof v==='string'?v:'[complex]'}`));}
-$('cardMode').onchange=()=>{cardMode=$('cardMode').value;[sx,sy,W,H]=cardMode==='detailed'?[300,250,268,220]:[206,136,176,100];draw();fit();};
+function remapCardCamera(view,baseWidth,oldX,oldY,newX,newY){
+ const [x,y,w,h]=view,ratio=newX/oldX;
+ const cx=(x+w/2)*ratio,cy=(y+h/2)*newY/oldY;
+ const width=w*ratio,height=h*ratio;
+ return {view:[cx-width/2,cy-height/2,width,height],baseWidth:baseWidth*ratio};
+}
+$('cardMode').onchange=()=>{
+ const next=$('cardMode').value;
+ if(next===cardMode)return;
+ const [newX,newY,newW,newH]=next==='detailed'?[300,250,268,220]:[206,136,176,100];
+ const mapped=remapCardCamera(view,baseWidth,sx,sy,newX,newY);
+ cardMode=next;[sx,sy,W,H]=[newX,newY,newW,newH];view=mapped.view;baseWidth=mapped.baseWidth;draw();
+};
 $('connect').onclick=()=>{connectMode=!connectMode;$('connect').setAttribute('aria-pressed',String(connectMode));draw();};
 function drawEdge(p,t,kind,style){const d=route(p,t);svg.append(el('path',{d,class:'edge'+style,...(kind==='mutually_exclusive'?{}:{'marker-end':`url(#${style.includes('any')?'alternativeArrow':'requiredArrow'})`})}));const hit=el('path',{d,class:'edgeHit'});hit.addEventListener('pointerdown',e=>e.stopPropagation());hit.addEventListener('click',e=>{e.stopPropagation();if(!busy&&(!draft||draft.batch))connectionMenu(e,p.id,t.id,kind);});hit.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();if(!busy&&(!draft||draft.batch))connectionMenu(e,p.id,t.id,kind);});svg.append(hit);}
 function connectionMenu(e,from,to,existing){const a=state.info.traits.find(t=>t.id===from),b=state.info.traits.find(t=>t.id===to);if(!a||!b||a.initial||b.initial||busy)return;const menu=$('connectionMenu');menu.replaceChildren(html('div',title(a)+' → '+title(b),'connectionTitle'));const opts=[['All parents','all_parents'],['Any parent','any_parent'],['Mutually exclusive','mutually_exclusive']];if(existing==='parent'){menu.append(html('div','Advanced N-of-M rule: edit in source','notice'));}else{for(const [label,k] of opts){const btn=html('button',label);btn.disabled=!b.editable||(k==='mutually_exclusive'&&!a.editable);btn.onclick=()=>applyConnection(from,to,existing,k);menu.append(btn);}if(existing){const btn=html('button','Remove connection');btn.disabled=!b.editable||(existing==='mutually_exclusive'&&!a.editable);btn.onclick=()=>applyConnection(from,to,existing,null);menu.append(btn);}}menu.hidden=false;menu.style.left=Math.max(0,Math.min(e.clientX,innerWidth-menu.offsetWidth-5))+'px';menu.style.top=Math.max(0,Math.min(e.clientY,innerHeight-menu.offsetHeight-5))+'px';}

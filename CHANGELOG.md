@@ -2,6 +2,8 @@
 
 ## 0.7.7 — Unified Draft & Stability
 
+- Preserve the camera's grid-relative center, zoom percentage and aspect ratio when switching Compact, Detailed or Hover modes; only Fit resets the view.
+
 - Stage creation, movement, modifier, icon, equipment, dependency, and localization changes across traits before one final WorkspaceEdit.
 - Autosave valid form changes to the draft; show a dirty status, collapse warnings, distinguish draft nodes and preserve camera on draft refresh.
 - Reject source and localization conflicts without discarding staged changes.

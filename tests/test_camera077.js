@@ -1,0 +1,20 @@
+// Execute the actual pure camera remapping helper from the webview script.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const source=fs.readFileSync(path.join(__dirname,'../media/tree.js'),'utf8');
+const start=source.indexOf('function remapCardCamera('),end=source.indexOf("\n$('cardMode').onchange",start);
+assert.ok(start>=0&&end>start,'Camera helper missing');
+const remap=vm.runInNewContext('('+source.slice(start,end).trim()+')');
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+for(const initial of [[-300,-100,1000,700],[450,-200,280,150],[1200,1800,430,700]]){
+ const baseWidth=initial[2]*3.6;
+ const detailed=remap(initial,baseWidth,206,136,300,250);
+ close(detailed.baseWidth/detailed.view[2],baseWidth/initial[2]);
+ close((detailed.view[0]+detailed.view[2]/2)/300,(initial[0]+initial[2]/2)/206);
+ close((detailed.view[1]+detailed.view[3]/2)/250,(initial[1]+initial[3]/2)/136);
+ close(detailed.view[2]/detailed.view[3],initial[2]/initial[3]);
+ const hover=remap(detailed.view,detailed.baseWidth,300,250,206,136);
+ initial.forEach((v,i)=>close(v,hover.view[i]));close(hover.baseWidth,baseWidth);
+ const compact=remap(hover.view,hover.baseWidth,206,136,206,136);
+ hover.view.forEach((v,i)=>close(v,compact.view[i]));close(compact.baseWidth,hover.baseWidth);
+}
+console.log('PASS: card-mode camera center, zoom ratio, aspect ratio and round trip preserved');
