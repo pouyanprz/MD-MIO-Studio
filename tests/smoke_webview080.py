@@ -118,7 +118,18 @@ with sync_playwright() as pw:
  audit_data=run({'op':'diagnostic_audit','source':'fixture.txt','text':invalid_source},cat)
  dispatch({'type':'diagnosticAudit','request':req['request'],'data':audit_data})
  page.locator('#diagOrganizations .diagOrg').filter(has_text='ORG').click();assert 'Dependency target missing' in page.locator('#diagIssues').inner_text()
+ # The selected organization button is replaced during render; focus may be body.
+ before_close=page.evaluate("sent.filter(m=>m.type==='batchStage').length")
+ before_selection=page.locator('.node.active').get_attribute('data-id')
  page.keyboard.press('Escape');assert page.locator('#diagnosticDialog').is_hidden()
+ assert page.locator('.node.active').get_attribute('data-id')==before_selection
+ assert page.evaluate("sent.filter(m=>m.type==='batchStage').length")==before_close
+ # Also close when an input has focus, and verify that Designer shortcuts do not fire.
+ page.locator('#openDiagnostics').click();page.locator('#diagSearch').fill('missing')
+ page.keyboard.press('Escape');assert page.locator('#diagnosticDialog').is_hidden()
+ assert page.locator('.node.active').get_attribute('data-id')==before_selection
+ page.locator('#openDiagnostics').click();page.locator('#diagSearch').fill('')
+ page.locator('#diagClose').click();assert page.locator('#diagnosticDialog').is_hidden()
  page.locator('#diagnosticMarkers').uncheck();assert page.locator('.diagnosticMarker').count()==0
  state(info,'A')
  # Smart routing: unrelated blocker changes an edge during a snapped drag.
