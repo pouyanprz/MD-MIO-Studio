@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.3 — UI Consistency & Editing Polish
+
+- Four-sided connection handles with side-specific drag previews; preserve automatic final routing and existing dependency semantics.
+- Fix single-token Any Parent line styling and retain alternative/exclusive colors when selected.
+- Separate transient copy outlines from the clipboard; clear visual feedback after three seconds, selection change, cancellation or paste while retaining repeat paste.
+- Per-trait paste collision indicators and a precise blocked-count/reason hint; preserve atomic validation.
+- Restore bottom-right inline editor resize grip, clamp height to 140–420 px with a 220 px default and persist the setting.
+- Align header controls, group toolbar actions, unify inspector spacing and active button styling, and improve tooltips.
+- Extend regression tests for connections, clipboard cleanup, partial collisions and raw editor limits.
+
 ## 0.8.2 — Connection & Review Workflow
 
 - Enable direct handle dragging and retained Connect Mode; preview valid targets, select a connection type with 1/2/3, and validate changes through the engine before staging.

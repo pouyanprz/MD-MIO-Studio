@@ -78,3 +78,43 @@ body.inspectorHidden main{grid-template-columns:minmax(0,1fr)}body.inspectorHidd
 .connectionSwatch.any_parent{border-top:2px dashed #d1b275}
 .connectionSwatch.mutually_exclusive{border-top:2px dotted var(--red)}
 .connectionSwatch.remove{border-color:var(--red)}
+
+/* 0.8.3 — UI consistency and corner resize */
+.top{align-items:flex-end;gap:8px}
+.top .brand{align-self:center}
+.top #status{align-self:center}
+.top .orgpick{min-width:120px}
+.top .orgpick select,.top>button{height:32px;min-height:32px;padding:5px 9px;box-sizing:border-box}
+.top>button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.top .orgpick label{line-height:12px}
+.toolbar{gap:7px;align-items:center}
+.toolbarGroup{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.toolbarGroup+.toolbarGroup{border-left:1px solid var(--border);padding-left:7px}
+.toolbarGroup>button,.toolbarGroup>select,.toolbarGroup>input,.guideControls input,.guideControls button{height:30px;min-height:30px;box-sizing:border-box;padding-top:4px;padding-bottom:4px}
+.toolbarGroup>#zoomlevel{min-width:43px}
+.top button[aria-pressed=true],.toolbar button[aria-pressed=true],.tabs button[aria-pressed=true],.rawHeadActions button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#fields .reviewToggle{display:flex!important;align-items:center;gap:6px}
+#fields .reviewToggle input{margin:0}
+.inspectorHead,.inspectorBody{padding-left:12px;padding-right:12px}
+#fields section{padding-top:12px;padding-bottom:12px}
+#fields h3{line-height:14px}
+#fields .positionEdit input,#fields .positionEdit button,#fields #locName,#fields #review{min-height:32px;height:32px;box-sizing:border-box}
+#fields #review,#fields #notes,#fields #locName,#fields #locDesc{width:100%;box-sizing:border-box}
+#fields .actionrow{gap:5px}
+#fields .actionrow button:not(.removeMod){min-height:28px}
+.rawSectionHead{flex-wrap:wrap;align-items:center}
+.rawHeadActions{margin-left:auto}
+#rawInlineHost .rawEditWrap{height:220px;min-height:140px;max-height:420px;padding-bottom:0;resize:none}
+#rawInlineHost .inlineResizeHandle{display:block;position:absolute;bottom:0;right:0;left:auto;width:17px;height:17px;border:0;border-radius:0 0 3px 0;cursor:ns-resize;background:linear-gradient(135deg,transparent 0 43%,var(--muted) 44% 49%,transparent 50% 62%,var(--muted) 63% 68%,transparent 69% 81%,var(--muted) 82% 87%,transparent 88%);background-color:var(--vscode-editor-background);touch-action:none;z-index:4}
+#rawInlineHost .inlineResizeHandle:hover,#rawInlineHost .inlineResizeHandle:active{background-color:var(--vscode-editorWidget-background)}
+#rawInlineHost .inlineResizeHandle:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#rawInlineHost .rawCodeStack{margin-right:0}
+#rawExpandedHost .inlineResizeHandle{display:none}
+#ghostPlacement .ghostFree .ghostBody{fill:#69b5df;stroke:#69b5df}
+#ghostPlacement .ghostBlocked .ghostBody{fill:#e25555;stroke:#e25555;stroke-width:3}
+#ghostPlacement .ghostCollisionMark{fill:#e25555;font-weight:bold;font-size:15px}
+#ghostPlacement .ghostEdge{stroke:#69b5df}
+#dragHint{max-width:calc(100% - 20px);overflow-wrap:anywhere;white-space:normal}
+.edge.any.edgeSelected{stroke:#d1b275;stroke-dasharray:6 5}
+.edge.exclusive.edgeSelected{stroke:var(--red);stroke-dasharray:3 4}
+@media(max-width:750px){.top{gap:6px}.toolbar{gap:5px}.toolbarGroup+.toolbarGroup{padding-left:5px}}
