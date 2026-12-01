@@ -118,3 +118,29 @@ body.inspectorHidden main{grid-template-columns:minmax(0,1fr)}body.inspectorHidd
 .edge.any.edgeSelected{stroke:#d1b275;stroke-dasharray:6 5}
 .edge.exclusive.edgeSelected{stroke:var(--red);stroke-dasharray:3 4}
 @media(max-width:750px){.top{gap:6px}.toolbar{gap:5px}.toolbarGroup+.toolbarGroup{padding-left:5px}}
+
+/* 0.8.4 — focused productivity, matching corner grips. */
+.edge.advancedParent,.edge.advancedParent.edgeSelected{stroke:#b39ddb;stroke-dasharray:8 3 2 3}
+.legend .advancedLine,.connectionSwatch.advancedParent{border-top:2px dashed #b39ddb}
+.node.dependencyDim:not(.active):not(.groupSelected):not(.copiedNode){opacity:.22}
+.edge.dependencyDim:not(.edgeSelected){opacity:.16}
+.advancedParentList{max-height:180px;overflow:auto;min-width:210px}
+#connectionMenu:has(.advancedParentList){max-width:min(360px,calc(100vw - 12px));max-height:calc(100vh - 12px);overflow:auto;padding:8px;display:grid;gap:6px}
+#connectionMenu[hidden]{display:none!important}
+#connectionMenu .advancedParentList input{width:auto}
+#connectionMenu input[type=number]{width:70px}
+.advancedGroupRow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0}
+.traitSearchWrap{position:relative}
+#traitSearchResults{position:absolute;top:calc(100% + 4px);right:0;width:min(290px,calc(100vw - 20px));max-height:280px;overflow:auto;z-index:20;background:var(--vscode-editorWidget-background,var(--surface));border:1px solid var(--border);border-radius:5px;padding:5px;box-shadow:0 3px 12px #0005}
+#traitSearchResults>small{display:block;padding:4px 6px}
+#traitSearchResults .searchResult{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;margin:2px 0;border:1px solid transparent;white-space:normal;overflow-wrap:anywhere;gap:2px}
+#traitSearchResults .searchActive{border-color:var(--accent)}
+#draftOverviewContent{max-height:180px;overflow:auto;padding:5px 0;font-size:12px}
+#draftOverviewContent details>div{padding-left:12px;overflow-wrap:anywhere}
+.reviewNoteWrap{position:relative;margin-bottom:8px}
+#fields #notes{display:block;height:84px;min-height:64px;max-height:300px;resize:none;margin:0;padding-right:15px;padding-bottom:15px}
+.cornerGrip,#rawInlineHost .inlineResizeHandle{display:block;position:absolute;bottom:1px;right:1px;left:auto;width:11px;height:11px;border:0;border-radius:0;background:linear-gradient(135deg,transparent 0 43%,var(--muted) 44% 49%,transparent 50% 62%,var(--muted) 63% 68%,transparent 69% 81%,var(--muted) 82% 87%,transparent 88%);cursor:ns-resize;touch-action:none;z-index:4}
+.notesGrip{background-color:var(--vscode-input-background)}
+#rawInlineHost .inlineResizeHandle{background-color:var(--vscode-editor-background)}
+.cornerGrip:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+#rawExpandedHost .inlineResizeHandle{display:none}

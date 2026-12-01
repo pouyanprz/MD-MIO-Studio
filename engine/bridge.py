@@ -58,7 +58,7 @@ def patch_dependencies(fragment,info,req):
     for p in set(deps['mutually_exclusive'])-set(target['exclusive']):
         other=by[p]
         if any(target['id'] in rule['tokens'] and rule['needed']==len(rule['tokens']) for rule in other['rules']):raise ValueError('Other trait requires this trait; cannot exclude it')
-        if any(rule['needed']==len(rule['tokens']) and p in rule['tokens'] for rule in target['rules'] if rule['kind']=='parent'):raise ValueError('Advanced parent rule requires this trait; cannot exclude it')
+        if any(p in rule['tokens'] and len(set(rule['tokens'])-set(deps['mutually_exclusive']))<rule['needed'] for rule in target['rules'] if rule['kind']=='parent'):raise ValueError('Advanced parent rule would become impossible; cannot exclude this trait')
     edits=[(target['start'],target['end'],edit_lists(target['raw'],deps))]
     for other in by.values():
         if other is target:continue
@@ -69,6 +69,58 @@ def patch_dependencies(fragment,info,req):
         edits.append((other['start'],other['end'],edit_lists(other['raw'],{'mutually_exclusive':ids})))
     for a,b,v in sorted(edits,reverse=True):fragment=fragment[:a]+v+fragment[b:]
     return fragment
+
+def patch_advanced_parent(fragment,info,req):
+    """Edit one explicit parent group; keep unrelated groups and fields intact."""
+    by={t['id']:t for t in info['traits']}
+    t=by.get(req['trait']); spec=req.get('advanced')
+    if not t or not t['editable'] or t['initial']:raise ValueError('Select a local non-initial trait')
+    if not isinstance(spec,dict) or set(spec)!={'index','tokens','needed'}:raise ValueError('Invalid advanced parent fields')
+    index,ids,needed=spec['index'],spec['tokens'],spec['needed']
+    raw=t['raw']; nodes=children(parse(raw)[0]); groups=[n for n in nodes if n.key=='parent']
+    if index is not None and (type(index) is not int or not 0<=index<len(groups)):raise ValueError('Advanced parent group changed')
+    if not isinstance(ids,list) or len(ids)>100 or any(not isinstance(i,str) or not re.fullmatch(r'[\w.:-]+',i) or i not in by or i==t['id'] or by[i]['initial'] for i in ids) or len(set(ids))!=len(ids):raise ValueError('Invalid advanced parent selection')
+    if type(needed) is not int or (ids and not 1<=needed<=len(ids)) or (not ids and (index is None or needed!=0)):raise ValueError('Required count must be between 1 and the number of parents')
+    old=groups[index] if index is not None else None
+    if old is not None:
+        ns=children(old)
+        if not isinstance(old.value,list) or len([a for a in ns if a.key=='traits'])!=1 or len([a for a in ns if a.key=='num_parents_needed'])>1 or any(a.key not in ('traits','num_parents_needed') for a in ns):raise ValueError('Unsupported parent group; edit in Raw Code')
+        list_node=get(ns,'traits'); count_node=get(ns,'num_parents_needed')
+        if not isinstance(list_node.value,list) or any(a.key or not isinstance(a.value,str) for a in children(list_node)) or (count_node and not isinstance(count_node.value,str)):raise ValueError('Unsupported parent group syntax')
+    if ids:
+        def reaches(start):
+            pending=[start]; seen=set()
+            while pending:
+                node=pending.pop()
+                if node==t['id']:return True
+                if node in seen:continue
+                seen.add(node);pending.extend(by.get(node,{}).get('parents',[]))
+            return False
+        if any(reaches(p) for p in set(ids)-set(t['parents'])):raise ValueError('Connection would create a prerequisite cycle')
+        excluded=set(t['exclusive'])|{p for p in ids if t['id'] in by[p]['exclusive']}
+        if len(set(ids)-excluded)<needed:raise ValueError('Too few eligible parents after mutual exclusions')
+        # Existing groups may overlap; never silently convert other parent rules.
+        if index is None and any(set(r['tokens'])==set(ids) and r['needed']==needed for r in t['rules']):raise ValueError('Equivalent parent rule already exists')
+    if old is None:
+        raw=insert_fields(raw,['parent = { traits = { '+' '.join(ids)+' } num_parents_needed = '+str(needed)+' }'])
+    elif not ids:
+        # Keep comments when removing a group. Unsupported structures are rejected above.
+        comments=re.findall(r'#[^\r\n]*',raw[old.start:old.end])
+        raw=raw[:old.start]+(source_eol(raw)+field_indent(raw,old)).join(comments)+raw[old.end:]
+    else:
+        edits=[]
+        if words(children(old),'traits')!=ids:
+            # Patch only list token spans, preserving inline comments.
+            items=children(list_node)
+            if items:
+                edits.append((items[0].start,items[0].end,' '.join(ids)))
+                edits.extend((a.start,a.end,'') for a in items[1:])
+            else:edits.append((list_node.ve-1,list_node.ve-1,' '+' '.join(ids)+' '))
+        if count_node:
+            if val(children(old),'num_parents_needed')!=str(needed):edits.append((count_node.vs,count_node.ve,str(needed)))
+        elif needed!=1:edits.append((old.ve-1,old.ve-1,' '+source_eol(raw)+field_indent(raw,old)+'\tnum_parents_needed = '+str(needed)+source_eol(raw)+field_indent(raw,old)))
+        for a,z,v in sorted(edits,reverse=True):raw=raw[:a]+v+raw[z:]
+    return fragment[:t['start']]+raw+fragment[t['end']:]
 
 def patch_header(fragment,info,req):
     action=req['action']; headers=info['headers']; index=req.get('index')
@@ -175,7 +227,7 @@ def run(req, cat):
         if added:raise ValueError('New validation errors: '+'; '.join(sorted(added)))
         return {'text':text[:n.start]+changed+text[n.end:], 'selected':selected,'warnings':after['warnings']}
     if op=='balance': return balance(info,cat,req.get('selected',[]))
-    if op in ('patch','dependencies','header'):
+    if op in ('patch','dependencies','advanced_parent','header'):
         raw=req.get('raw')
         if 'values' in req:
             t=next((x for x in info['traits'] if x['id']==req['trait'] and x['editable']),None)
@@ -192,6 +244,7 @@ def run(req, cat):
                 edits.append((matches[0].vs,matches[0].ve,value))
             for a,b,v in sorted(edits,reverse=True):raw=raw[:a]+v+raw[b:]
         if op=='dependencies':changed=patch_dependencies(fragment,info,req)
+        elif op=='advanced_parent':changed=patch_advanced_parent(fragment,info,req)
         elif op=='header':changed=patch_header(fragment,info,req)
         else:
             if raw is None:
