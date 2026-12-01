@@ -54,7 +54,10 @@ jobs:
           mkdir -p dist
           git archive HEAD package.json extension.js localization.js engine media README.md CHANGELOG.md | tar -x -C "$stage"
           version="$(node -p "require('./package.json').version")"
-          output="$PWD/dist/MD_MIO_Studio_v${version}.vsix"
+          build_label="$version"
+          if [ "$version" = "0.7.3" ]; then build_label="0.7.4-pre"; fi
+          output="$PWD/dist/MD_MIO_Studio_v${build_label}.vsix"
+          echo "BUILD_LABEL=$build_label" >> "$GITHUB_ENV"
           cd "$stage"
           npx --yes @vscode/vsce@3.6.0 package --no-dependencies --allow-missing-repository --skip-license --out "$output"
 
@@ -79,7 +82,7 @@ jobs:
       - name: Upload VSIX
         uses: actions/upload-artifact@v4
         with:
-          name: MD-MIO-Studio-VSIX
+          name: MD-MIO-Studio-v${{ env.BUILD_LABEL }}-VSIX
           path: dist/*.vsix
           if-no-files-found: error
           retention-days: 14
