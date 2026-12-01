@@ -1,6 +1,10 @@
-# MD MIO Studio 0.7.4 — Quality of Life & Stability
+# MD MIO Studio 0.7.5 — Synchronization & Stability
 
 Private development tool for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the versioned VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
+
+## Changes in 0.7.5
+
+Coalesce source and localization refreshes, reject stale editing requests, keep or clear selection according to the current source, and use one native WorkspaceEdit per operation. Regression tests simulate native Undo/Redo document-change events; real VS Code history and full MD integration remain to be verified.
 
 ## Changes in 0.7.4
 
