@@ -75,9 +75,10 @@ def raw_checked(fragment,info,cat,req):
     if len(parsed)!=1 or parsed[0].key!='trait' or not isinstance(parsed[0].value,list):raise ValueError('Expected exactly one trait block')
     ns=children(parsed[0])
     if any(not n.key for n in ns):raise ValueError('Expected field assignments in trait')
+    original=children(parse(t['raw'])[0])
     for key in ('token','name'):
-        matches=[n for n in ns if n.key==key]
-        if len(matches)!=1 or val(ns,key)!=t['id' if key=='token' else 'name']:raise ValueError('Keep token and localization key unchanged in Raw Code')
+        matches=[n for n in ns if n.key==key]; prior=[n for n in original if n.key==key]
+        if len(matches)!=len(prior) or len(matches)>1 or val(ns,key)!=val(original,key):raise ValueError('Keep token and localization key unchanged in Raw Code')
     result=replace_spans(fragment,[(t['start'],t['end'],raw.strip())]);after=checked(info,result,cat)
     return result,after
 

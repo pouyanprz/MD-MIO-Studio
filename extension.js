@@ -173,6 +173,18 @@ function activate(context){
       for(const plan of plans){const rel=relativeLoc(plan.d),saved=next.locations[rel];next.locations[rel]={base:saved?.base||digest(plan.d.getText()),next:plan.next};next.headingNames[key]={name,path:rel,fresh:old?.fresh??!paths.length};}
       return result;
     }
+    async function removeStagedNewLocalization(next,id){
+      const paths=next.names[id]?.paths||{};
+      for(const [key,rel] of Object.entries(paths)){
+        const plan=next.locations[rel];if(!plan)continue;
+        const d=await locDocument(rel),base=d.getText();
+        if(digest(base)!==plan.base)throw new Error('Localization changed: '+rel+' — draft preserved');
+        if(resolveKey(indexLines(base),key))throw new Error('New trait localization key now exists: '+key);
+        const row=resolveKey(indexLines(plan.next),key);
+        if(row)plan.next=plan.next.slice(0,row.start)+plan.next.slice(row.after);
+        if(plan.next===base)delete next.locations[rel];
+      }
+    }
     async function batchStage(m,text,unchanged){
       if(draft&&!draft.batch)throw new Error('Apply or discard the draft from 0.7.6 before starting unified editing');
       if(draft)await draftCheckBase();
@@ -186,7 +198,7 @@ function activate(context){
           for(const row of result.entries){await checkNewToken(row.id);const c=groupClip.items.find(c=>c.id===row.source);next.created[row.id]=true;await batchLoc(next,{id:row.id,name:row.id,loc_sources:[],desc_sources:[]},c.name+' Copy',c.description,c.locFile||locPrefs[org]||'',true);}
           next.token=result.entries[0].id;
         }else{
-          result=await engine.call(action==='groupMove'?'group_move':'group_delete',{...fields,moves:m.moves,ids:m.ids});next.text=result.text;if(action==='groupDelete')for(const id of m.ids){delete next.created[id];delete next.names[id];}
+          result=await engine.call(action==='groupMove'?'group_move':'group_delete',{...fields,moves:m.moves,ids:m.ids});next.text=result.text;if(action==='groupDelete')for(const id of m.ids){if(next.created[id])await removeStagedNewLocalization(next,id);delete next.created[id];delete next.names[id];}
           next.token=action==='groupMove'?m.moves[0].id:null;
         }
       }else if(action==='create'){
@@ -198,7 +210,7 @@ function activate(context){
         if(m.rememberLoc)next.rememberLoc=m.locFile;
       }else if(action==='header'){
         result=await stageHeading(next,info,fields,m);next.text=result.text;
-        if(m.modAction!=='delete')next.lastHeading={key:m.key||info.headers[m.index]?.text,org,preferLoc:typeof m.name==='string'};
+        if(m.modAction!=='delete'){const key=m.key||info.headers[m.index]?.text,priorLabel=previous?.headingNames?.[key]?.name??info.headers[m.index]?.label;next.lastHeading={key,org,preferLoc:typeof m.name==='string'&&(m.modAction==='add'||m.name.trim()!==priorLabel)};}
         if(t)next.token=t.id;
       }else{
         if(!t?.editable||t.initial)throw new Error('Select local non-initial trait');
