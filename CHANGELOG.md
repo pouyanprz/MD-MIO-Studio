@@ -2,6 +2,8 @@
 
 ## 0.7.5 — Synchronization & Stability
 
+- Independently toggle X and Y visual guides, including hiding both. Preserve coordinates and visibility per MIO independently of the grid.
+
 - Wait for in-flight localization synchronization before publishing tree state.
 - Reject edits prepared against stale localization or source revisions.
 - Keep valid trait selection, clear deleted trait selection and source decorations, and avoid unnecessary camera recentering.

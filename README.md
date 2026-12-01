@@ -4,6 +4,8 @@ Private development tool for Millennium Dawn. Existing extension identifier: `lo
 
 ## Changes in 0.7.5
 
+The X and Y guide buttons independently toggle their visual lines. Both may be hidden without hiding the main grid; coordinates and visibility are saved per MIO. Guide changes never modify source files.
+
 Coalesce source and localization refreshes, reject stale editing requests, keep or clear selection according to the current source, and use one native WorkspaceEdit per operation. Regression tests simulate native Undo/Redo document-change events; real VS Code history and full MD integration remain to be verified.
 
 ## Changes in 0.7.4
