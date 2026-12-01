@@ -148,3 +148,51 @@ body.inspectorHidden main{grid-template-columns:minmax(0,1fr)}body.inspectorHidd
 .advancedCount{font-size:12px;font-weight:600;fill:#b39ddb;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
 .advancedCount.dependencyDim{opacity:.16}
 #rawInlineHost .inlineResizeHandle:hover,#rawInlineHost .inlineResizeHandle:active,.notesGrip:hover,.notesGrip:active{background:linear-gradient(135deg,transparent 0 43%,var(--accent) 44% 49%,transparent 50% 62%,var(--accent) 63% 68%,transparent 69% 81%,var(--accent) 82% 87%,transparent 88%);background-color:var(--vscode-editorWidget-background)}
+
+/* 0.8.5 — game tree preview uses independent scrolling/zoom and local sprite images. */
+#gamePreviewDialog{width:min(1280px,calc(100vw - 24px));height:min(720px,calc(100vh - 24px));max-width:none;max-height:none;padding:0;border:1px solid #707876;background:#252b2b;color:#e0e0d5;overflow:hidden}
+#gamePreviewDialog[open]{display:flex;flex-direction:column}
+#gamePreviewDialog::backdrop{background:#0009}
+.gamePreviewHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 12px;border-bottom:1px solid #666d65;background:#303635}
+.gamePreviewHead h2{margin:0;font-size:18px}
+.gamePreviewHead small{color:#d0d0bd;letter-spacing:0}
+.gamePreviewTools{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.gamePreviewTools button{background:#434945;color:#e4e6d9;border:1px solid #70766b;padding:5px 8px}
+.gamePreviewTools button:hover{background:#555e53}
+#gamePreviewZoom{min-width:40px;text-align:center}
+.gamePreviewBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,290px);flex:1;min-height:0}
+.gamePreviewCanvas{position:relative;min-width:0;min-height:0;overflow:hidden;background:#252b2a}
+#gamePreviewBackground{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+#gamePreviewScroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain}
+#gamePreviewTree{display:block;position:relative;max-width:none;max-height:none;overflow:visible}
+.gpEdge{stroke:#a4a698;stroke-width:1.6;fill:none;pointer-events:none}
+.gpEdge.alternative{stroke-dasharray:5 4}
+.gpEdge.exclusive{stroke:#bc7876;stroke-dasharray:3 3}
+.gpHeading{fill:#e2e1cd;font-family:Arial,sans-serif;font-size:18px;font-weight:600;paint-order:stroke;stroke:#252b2a;stroke-width:3px;pointer-events:none}
+.gpTrait{cursor:pointer;outline:none}
+.gpFallbackFrame{fill:#363c3b;stroke:#969e93;stroke-width:1.2;stroke-dasharray:4 3}
+.gpMissingIcon{font-size:20px;fill:#d7c6a2}
+.gpSelection{fill:none;stroke:transparent;stroke-width:2}
+.gpTrait:hover .gpSelection,.gpTrait:focus-visible .gpSelection,.gpTrait.gpSelected .gpSelection{stroke:#dfd3a0}
+.gamePreviewDetails{min-width:0;min-height:0;overflow:auto;padding:12px;background:#282e2d;color:#e0e0d5;border-left:1px solid #676e65}
+.gamePreviewDetails h3{margin:12px 0 6px;color:#c5c6b3;font-size:11px;letter-spacing:.6px}
+.gamePreviewDetails h2{font-size:16px;margin:2px 0 10px}
+.gamePreviewDetails small{display:block;letter-spacing:0;color:#c2c3b5;overflow-wrap:anywhere}
+.gamePreviewDetails button{background:#3d4540;color:#e0e0d5}
+.gpToken,.gpHint,.gpDescription,.gpAsset,.gamePreviewDisclaimer{overflow-wrap:anywhere}
+.gpHint,.gamePreviewDisclaimer{font-size:11px;color:#c5c6b3;line-height:1.4}
+.gpModifier{display:flex;gap:8px;justify-content:space-between;align-items:baseline;font-size:12px;overflow-wrap:anywhere;padding:3px 0}
+.gpModifier span{min-width:0}
+.gpRule,.gpAsset{border-top:1px solid #61685e;padding:5px 0}
+.gpInitial{display:grid;gap:5px;margin:6px 0 10px}
+#gamePreviewAssetDetails{border-top:1px solid #61685e;margin-top:12px;padding-top:8px;font-size:12px}
+#gamePreviewAssetDetails summary{cursor:pointer}
+.gamePreviewDisclaimer{margin-top:12px;border-top:1px solid #61685e;padding-top:8px}
+@media(max-width:680px){.gamePreviewBody{grid-template-columns:1fr;grid-template-rows:minmax(160px,1fr) minmax(100px,32%)}.gamePreviewDetails{border-left:0;border-top:1px solid #676e65}}
+
+/* Game Preview is retained as a visible, inactive placeholder. */
+#gamePreview:disabled,#gamePreview:disabled:hover{opacity:.55;color:var(--muted);background:var(--vscode-button-secondaryBackground);cursor:default}
+
+/* Smart routing is visual-only; unresolved paths keep their semantic style. */
+#routingMode{max-width:146px}#routingNotice{color:var(--gold)}.edge.routingFallback{opacity:.55}
+#connectionMenu .connectionOption span:nth-child(2){white-space:normal;overflow-wrap:anywhere;max-width:340px}

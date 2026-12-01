@@ -19,7 +19,7 @@ markup=re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]+>','',markup)
 markup=re.sub(r'\$\{web.asWebviewUri\(vscode.Uri.joinPath\(media,\'([^\']+)\'\)\)\}',lambda m:(root/'media'/m[1]).as_uri(),markup)
 markup=markup.replace('<body>','<body><script>window.sent=[];window.acquireVsCodeApi=()=>({postMessage:m=>window.sent.push(m)});</script>')
 markup=re.sub(r'<link rel="stylesheet"[^>]+>',lambda _:'<style>'+ (root/'media/style.css').read_text()+''' :root{--vscode-editor-background:#1e1e1e;--vscode-sideBar-background:#252526;--vscode-editor-foreground:#ddd;--vscode-descriptionForeground:#aaa;--vscode-editorWidget-background:#292e34;--vscode-input-background:#333;--vscode-input-foreground:#eee;--vscode-button-secondaryBackground:#363d45;--vscode-font-family:Arial;--vscode-editor-font-family:monospace}</style>''',markup)
-markup=re.sub(r'<script(?:\s+nonce="[^"]*")?\s+src="[^"]+"></script>',lambda _:'<script>'+ (root/'media/tree.js').read_text()+'</script>',markup)
+markup=re.sub(r'<script(?:\s+nonce="[^"]*")?\s+src="[^"]*/([^/"]+\.js)"></script>',lambda m:'<script>'+ (root/'media'/m[1]).read_text()+'</script>',markup)
 with sync_playwright() as pw:
  kw={'args':['--no-sandbox','--disable-dev-shm-usage']}
  if os.environ.get('CHROMIUM_PATH'):kw['executable_path']=os.environ['CHROMIUM_PATH']
@@ -78,21 +78,68 @@ with sync_playwright() as pw:
  start_x=page.evaluate('W/2');assert page.locator('#tempConnection path').first.get_attribute('d').startswith('M'+str(int(start_x))+' 0 L')
  page.mouse.up();req=last('connectionValidate');assert req['trait']=='C';assert set(req['options'][0]['dependencies']['all_parents'])=={'A','B'}
  dispatch({'type':'connectionValidate','request':req['request'],'results':{o['kind']:{'valid':True} for o in req['options']}});page.keyboard.press('1');req=last('batchStage');assert req['action']=='dependencies' and req['trait']=='C' and set(req['dependencies']['all_parents'])=={'A','B'}
- # Explicit N-of-M groups use the same validated draft path as ordinary links.
- state(info,'C');page.locator('[data-tab=links]').click();page.get_by_role('button',name='+ N-of-M group',exact=True).click()
- page.locator('#connectionMenu .advancedParentList input[value="A"]').check();page.locator('#connectionMenu .advancedParentList input[value="B"]').check();page.get_by_role('spinbutton',name='Required parents').fill('2')
- page.wait_for_timeout(160);req=last('connectionValidate');assert req['options'][0]['advanced']=={'index':None,'tokens':['A','B'],'needed':2}
- dispatch({'type':'connectionValidate','request':req['request'],'results':{'advanced_parent':{'valid':True}}});page.locator('#connectionMenu').get_by_role('button',name='Update Draft').click();req=last('batchStage');assert req['action']=='advanced_parent' and req['trait']=='C'
- adv=run({'op':'advanced_parent','text':source,'organization':org,'trait':'C','advanced':req['advanced']},cat);adv_info=run({'op':'inspect','text':adv['text'],'organization':org},cat)
+ # N-of-M rendering remains available; graphical mutation is on hold.
+ state(info,'C');page.locator('[data-tab=links]').click();assert page.get_by_role('button',name='+ N-of-M group (On Hold)',exact=True).is_disabled()
+ adv=run({'op':'advanced_parent','text':source,'organization':org,'trait':'C','advanced':{'index':None,'tokens':['A','B'],'needed':2}},cat);adv_info=run({'op':'inspect','text':adv['text'],'organization':org},cat)
  state(adv_info,'C');assert page.locator('.edge.advancedParent').count()==2;assert page.locator('.advancedCount').text_content()=='2/2'
- page.locator('[data-tab=links]').click();page.locator('.advancedGroupRow').get_by_role('button',name='Edit').click();assert page.get_by_role('spinbutton',name='Required parents').input_value()=='2';page.locator('#connectionMenu').get_by_role('button',name='Cancel').click()
+ page.locator('[data-tab=links]').click();assert page.locator('.advancedGroupRow').get_by_role('button',name='On Hold').is_disabled()
  state(info,'A');page.locator('[data-tab=general]').click()
+ # Game Preview remains visible but inactive; no asset request, dialog or edit.
+ camera_before=page.locator('#tree').get_attribute('viewBox');selected_before=page.locator('#tree .node.active').get_attribute('data-id');messages_before=page.evaluate("sent.length")
+ preview=page.locator('#gamePreview');assert preview.is_visible() and preview.is_disabled()
+ assert preview.inner_text()=='Game Preview (On Hold)'
+ box=preview.bounding_box();page.mouse.click(box['x']+box['width']/2,box['y']+box['height']/2)
+ assert page.locator('#gamePreviewDialog').is_hidden()
+ # Even direct calls to the old handlers cannot activate the deferred feature.
+ page.evaluate("document.getElementById('gamePreview').onclick(); document.getElementById('gamePreviewReload').onclick()")
+ dispatch({'type':'gamePreviewAssets','request':1,'data':{}})
+ assert page.locator('#gamePreviewDialog').is_hidden()
+ assert page.evaluate("sent.length")==messages_before
+ assert page.locator('#tree').get_attribute('viewBox')==camera_before
+ assert page.locator('#tree .node.active').get_attribute('data-id')==selected_before
  any_source=source.replace('all_parents = { A }','any_parent = { A }');any_info=run({'op':'inspect','text':any_source,'organization':org},cat);state(any_info,'A');assert page.locator('.edge.any[data-from="A"][data-to="B"]').count()==1;assert page.locator('.edge.any').evaluate('(n)=>getComputedStyle(n).strokeDasharray')!='none';assert 'alternativeArrow' in page.locator('.edge.any').get_attribute('marker-end')
  state(info,'A')
  # Live edge route follows a single trait drag and returns to source state on cancel.
  page.locator('#tree').focus();page.keyboard.press('Escape');assert page.locator('.groupSelected').count()==0
  edge=page.locator('.edge[data-from="A"][data-to="B"]');before=edge.get_attribute('d');a=point(0,0);b=point(0,1);page.mouse.move(*a);page.mouse.down();page.mouse.move(*b,steps=6);assert edge.get_attribute('d')!=before
  page.keyboard.press('Escape');page.mouse.up();assert edge.get_attribute('d')==before
+ # Smart routing: unrelated blocker changes an edge during a snapped drag.
+ routing_source='''ORG = {
+ allowed = { always = yes }
+ trait = { token = A name = A position = { x=0 y=0 } }
+ trait = { token = B name = B position = { x=0 y=3 } all_parents={ A } }
+ trait = { token = C name = C position = { x=0 y=1 } }
+ }'''
+ routing_info=run({'op':'inspect','text':routing_source,'organization':org},cat)
+ state(routing_info,'C');page.locator('#fit').click()
+ edge=page.locator('.edge[data-from="A"][data-to="B"]');classic=edge.get_attribute('d');camera_before=page.locator('#tree').get_attribute('viewBox')
+ page.locator('#routingMode').select_option('smart');assert last('uiPrefs')['routingMode']=='smart';smart=edge.get_attribute('d');assert smart!=classic;assert page.locator('#tree').get_attribute('viewBox')==camera_before
+ assert smart==page.locator('.edgeHit[data-from="A"][data-to="B"]').get_attribute('d')
+ assert page.locator('.edge.routingFallback').count()==0
+ # Verify against the actual routed SVG path and blocker body, not a screenshot.
+ assert page.evaluate("""() => {const e=document.querySelector('.edge[data-from="A"][data-to="B"]');for(let i=0;i<e.getTotalLength();i+=2){const p=e.getPointAtLength(i);if(Math.abs(p.x)<88&&Math.abs(p.y-136)<50)return false;}return true;}""")
+ a=point(0,1);b=point(2,1);page.mouse.move(*a);page.mouse.down();page.mouse.move(*b,steps=6);assert edge.get_attribute('d')!=smart;page.keyboard.press('Escape');page.mouse.up();assert edge.get_attribute('d')==smart
+ page.locator('#routingMode').select_option('classic');assert edge.get_attribute('d')==classic;assert last('uiPrefs')['routingMode']=='classic'
+ # Shared trunk is selectable without accidentally removing either parent.
+ shared_source='''ORG = {
+ allowed = { always = yes }
+ trait = { token = A name = A position = { x=-1 y=0 } }
+ trait = { token = C name = C position = { x=1 y=0 } }
+ trait = { token = B name = B position = { x=0 y=2 } all_parents={ A C } }
+ }'''
+ shared_info=run({'op':'inspect','text':shared_source,'organization':org},cat)
+ state(shared_info,'B');page.locator('#fit').click();page.locator('#routingMode').select_option('smart')
+ # Both links have a common vertical final trunk at x=0, y=136..222.
+ loc=page.evaluate("""() => {let p=new DOMPoint(0,180).matrixTransform(document.getElementById('tree').getScreenCTM());return [p.x,p.y]}""")
+ previous=page.evaluate("sent.filter(m=>m.type==='batchStage').length")
+ page.mouse.click(*loc);assert page.locator('#connectionMenu .connectionTitle').inner_text()=='Choose connection'
+ assert page.locator('#connectionMenu .connectionOption').count()==2
+ page.keyboard.press('Delete');assert page.evaluate("sent.filter(m=>m.type==='batchStage').length")==previous
+ page.locator('#connectionMenu .connectionOption').filter(has_text='A → B').click()
+ req=last('connectionValidate');assert req['trait']=='B';dispatch({'type':'connectionValidate','request':req['request'],'results':{o['kind']:{'valid':True} for o in req['options']}})
+ assert page.locator('.edge.edgeSelected[data-from="A"][data-to="B"]').count()==1
+ page.keyboard.press('Delete');req=last('batchStage');assert req['action']=='dependencies' and req['trait']=='B' and req['dependencies']['all_parents']==['C']
+ state(info,'A');page.locator('#routingMode').select_option('classic');page.locator('#fit').click()
  # Click the A→B line; Delete removes the link, never the trait.
  hit=page.locator('.edgeHit[data-from="A"][data-to="B"]');box=hit.bounding_box();page.mouse.click(box['x']+box['width']/2,box['y']+box['height']/2);req=last('connectionValidate');assert req['trait']=='B';dispatch({'type':'connectionValidate','request':req['request'],'results':{o['kind']:{'valid':True} for o in req['options']}});assert page.locator('.edge.edgeSelected').count()==1
  page.keyboard.press('Delete');req=last('batchStage');assert req['action']=='dependencies' and req['trait']=='B' and req['dependencies']['all_parents']==[]
