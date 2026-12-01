@@ -1,0 +1,85 @@
+name: Build and test MD MIO Studio
+
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: python -m pip install Pillow
+
+      - name: Check JavaScript and Python syntax
+        run: |
+          node --check extension.js
+          node --check localization.js
+          node --check media/tree.js
+          python -m compileall -q engine
+
+      - name: Run standalone regression tests
+        run: |
+          node tests/test_localization072.js
+          node tests/test_host_complete.js
+          node tests/test_host_review070.js
+          PYTHONPATH=tests python -m unittest -v test_performance071.PerformanceTest.test_incremental_across_process_instances test_performance071.PerformanceTest.test_localization_sync_preserves_duplicate_order
+
+      - name: Report test scope
+        run: |
+          echo 'Full MD integration tests and Chromium smoke tests require MD_TEST_SOURCE and are not run in this workflow.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build private VSIX
+        run: |
+          stage="$(mktemp -d)"
+          mkdir -p dist
+          git archive HEAD package.json extension.js localization.js engine media README.md CHANGELOG.md | tar -x -C "$stage"
+          version="$(node -p "require('./package.json').version")"
+          output="$PWD/dist/MD_MIO_Studio_v${version}.vsix"
+          cd "$stage"
+          npx --yes @vscode/vsce@3.6.0 package --no-dependencies --allow-missing-repository --skip-license --out "$output"
+
+      - name: Verify packaged extension
+        run: |
+          python - <<'PY'
+          import json, pathlib, zipfile
+          files = list(pathlib.Path("dist").glob("*.vsix"))
+          assert len(files) == 1, files
+          with zipfile.ZipFile(files[0]) as z:
+              assert z.testzip() is None
+              names = set(z.namelist())
+              required = {"extension.vsixmanifest", "extension/package.json", "extension/extension.js", "extension/localization.js", "extension/engine/bridge.py", "extension/engine/core.py", "extension/engine/edit060.py", "extension/media/tree.js", "extension/media/style.css"}
+              assert required <= names, required - names
+              manifest = json.loads(z.read("extension/package.json"))
+              assert manifest["publisher"] == "local-development"
+              assert manifest["name"] == "md-mio-studio"
+              assert manifest["version"] == json.loads(pathlib.Path("package.json").read_text())["version"]
+              assert not any(n.startswith(("extension/tests/", "extension/.github/")) or "__pycache__" in n for n in names)
+          PY
+
+      - name: Upload VSIX
+        uses: actions/upload-artifact@v4
+        with:
+          name: MD-MIO-Studio-VSIX
+          path: dist/*.vsix
+          if-no-files-found: error
+          retention-days: 14
