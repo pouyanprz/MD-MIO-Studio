@@ -19,6 +19,7 @@
 
 Add a separate MIO Settings entry point, clearly distinguished from Trait Inspector. Reuse existing icon, scope, modifier, localization and Draft components rather than creating duplicate editors.
 
+- Create New MIO: explicit unique token, display localization, Allowed condition, indexed equipment/research and optional icon/capacity. Stage in the active existing organization TXT file and select the new MIO after Apply All; no auto-generated gameplay effects or country tag. Check duplicate tokens in indexed and live workspace sources; creating an entirely new file is deferred.
 - General: view immutable MIO identifier, edit display localization and organization icon, edit optional task capacity with integer validation, and distinguish absent/default values from explicit values. Preserve localization keys unless an explicit safe rename is requested.
 - Research: source-indexed searchable research_categories selector, independent of equipment_type; reuse existing MIO equipment scope editor.
 - Conditions: separate raw block editors for MIO allowed, available and visible, with syntax validation, correct scope context and explicit missing/inherited states. Preserve existing conditions and unknown fields.

@@ -58,7 +58,7 @@ jobs:
           node tests/test_host_review070.js
           node tests/test_camera077.js
           node tests/test_routing087.js
-          PYTHONPATH=tests python -m unittest -v test_format074 test_game_preview085 test_diagnostics090 test_scope091 test_performance071.PerformanceTest.test_incremental_across_process_instances test_performance071.PerformanceTest.test_localization_sync_preserves_duplicate_order test_performance071.PerformanceTest.test_duplicate_archetype_index
+          PYTHONPATH=tests python -m unittest -v test_format074 test_game_preview085 test_diagnostics090 test_scope091 test_settings094 test_performance071.PerformanceTest.test_incremental_across_process_instances test_performance071.PerformanceTest.test_localization_sync_preserves_duplicate_order test_performance071.PerformanceTest.test_duplicate_archetype_index
 
       - name: Run synthetic Chromium webview smoke
         run: |
@@ -95,7 +95,7 @@ jobs:
           with zipfile.ZipFile(files[0]) as z:
               assert z.testzip() is None
               names = set(z.namelist())
-              required = {"extension.vsixmanifest", "extension/package.json", "extension/extension.js", "extension/localization.js", "extension/engine/bridge.py", "extension/engine/core.py", "extension/engine/edit060.py", "extension/engine/group080.py", "extension/engine/game_preview085.py", "extension/engine/diagnostics090.py", "extension/engine/scope091.py", "extension/media/tree.js", "extension/media/routing087.js", "extension/media/style.css"}
+              required = {"extension.vsixmanifest", "extension/package.json", "extension/extension.js", "extension/localization.js", "extension/engine/bridge.py", "extension/engine/core.py", "extension/engine/edit060.py", "extension/engine/group080.py", "extension/engine/game_preview085.py", "extension/engine/diagnostics090.py", "extension/engine/scope091.py", "extension/engine/settings094.py", "extension/media/tree.js", "extension/media/routing087.js", "extension/media/style.css"}
               assert required <= names, required - names
               manifest = json.loads(z.read("extension/package.json"))
               assert manifest["publisher"] == "local-development"

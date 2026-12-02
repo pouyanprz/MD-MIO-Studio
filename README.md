@@ -1,4 +1,6 @@
-# MD MIO Studio 0.9.3 — Compact Scope & Clear Edit Targets
+# MD MIO Studio 0.9.4 — MIO Settings & Core Logic
+
+Open MIO Settings to inspect and stage local organization fields, source-indexed research choices, initial bonus blocks and conditions. Trait Logic exposes individual local condition/effect/AI blocks and special background value. New MIO appends an explicitly configured organization and English localization to the currently open existing organization file through Draft; Apply All selects the new organization. Existing field identifiers and untouched source are preserved. Inherited fields are explicitly labelled and can be overridden locally when the include is simple; complex includes require source editing. Source-indexed sprites, research and equipment identifiers are checked; conditions and effects are syntax-checked, not semantically evaluated. Initial bonus editing is focused code editing rather than a fully graphical modifier editor. Creating an entirely new source file is not included.
 
 ## Changes in 0.9.3
 

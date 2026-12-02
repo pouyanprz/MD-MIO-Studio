@@ -299,3 +299,12 @@ body.inspectorHidden main{grid-template-columns:minmax(0,1fr)}body.inspectorHidd
 .scopeCatalogueLabel{font-size:12px;font-weight:600;margin:8px 0;color:var(--muted)}
 #scopeStage:not(:disabled){background:var(--vscode-button-background,#314958);color:var(--vscode-button-foreground,var(--text))}
 #scopeStage:not(:disabled):hover{background:var(--vscode-button-hoverBackground,#405b70)}
+
+#settingsDialog{width:min(760px,94vw);max-height:90vh;background:var(--vscode-editor-background);color:var(--vscode-editor-foreground);border:1px solid var(--vscode-editorWidget-border,#555);border-radius:6px;padding:14px;box-sizing:border-box}
+#settingsDialog::backdrop{background:#0008}#settingsFields{max-height:62vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:3px 4px}
+.settingRow{display:flex;flex-direction:column;gap:5px;border:1px solid var(--border);border-radius:4px;padding:8px;background:var(--surface)}
+.settingLabel{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.settingLabel small{margin-left:auto;color:var(--muted);font-size:10px}.settingLabel label{font-size:11px}
+.settingRow input:not([type=checkbox]),.settingRow textarea,.settingsPicker input{width:100%;box-sizing:border-box;background:var(--vscode-input-background,#333);color:var(--vscode-input-foreground,#ddd);border:1px solid var(--vscode-input-border,#555);padding:6px;border-radius:3px}
+.settingRow textarea{resize:vertical;font-family:var(--vscode-editor-font-family,monospace);white-space:pre;tab-size:4}
+.settingsPicker summary{cursor:pointer;color:var(--muted);font-size:11px;margin:4px 0}.settingsOptions{max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:2px}.settingsOptions button{text-align:left;overflow-wrap:anywhere;white-space:normal}
+#settingsStatus{padding:9px 0;font-size:12px;white-space:pre-wrap}.settingsNote{color:var(--muted);margin:0}#mioSettings{font-size:11px;padding:3px 6px;margin:4px 0}
