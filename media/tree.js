@@ -1061,8 +1061,69 @@ function openSettings(mode){
 function settingsListPicker(parent,options,input,label){
  const d=html('details',undefined,'settingsPicker');d.append(html('summary',label));const query=html('input');query.type='search';query.placeholder='Search name or ID…';query.setAttribute('aria-label',label+' search');const selected=html('small'),rows=html('div',undefined,'settingsOptions');d.append(query,selected,rows);parent.append(d);
  function current(){const v=input.value.trim();if(!v)return [];if(!/^\{\s*(?:[A-Za-z0-9_][A-Za-z0-9_.:-]*\s*)*\}$/.test(v))return null;return v.slice(1,-1).trim().split(/\s+/).filter(Boolean);}
- function render(){rows.replaceChildren();const ids=current(),q=query.value.toLowerCase();selected.textContent=ids===null?'Complex list: edit source text to preserve comments.':ids.length+' selected';const found=options.filter(a=>a.id.toLowerCase().includes(q)||a.label.toLowerCase().includes(q));for(const a of found.slice(0,80)){const line=html('label',undefined,'settingsChoice'),check=html('input');check.type='checkbox';check.checked=!!ids?.includes(a.id);check.disabled=input.disabled||ids===null;check.setAttribute('aria-label',a.id);line.append(check,html('span',a.label===a.id?a.id:a.label+' · '+a.id));check.onchange=()=>{const old=current();if(!old)return;const next=check.checked?[...new Set([...old,a.id])]:old.filter(k=>k!==a.id);input.value=next.length?'{\n\t'+next.join('\n\t')+'\n}':'{ }';render();};rows.append(line);}if(found.length>80)rows.append(html('small','Refine search · '+found.length+' matches'));if(!found.length)rows.append(html('small','No matches'));}
+ function render(){rows.replaceChildren();const ids=current(),q=query.value.toLowerCase();selected.textContent=ids===null?'Complex list: edit source text to preserve comments.':ids.length+' selected';const found=options.filter(a=>a.id.toLowerCase().includes(q)||a.label.toLowerCase().includes(q));for(const a of found){const line=html('label',undefined,'settingsChoice'),check=html('input');check.type='checkbox';check.checked=!!ids?.includes(a.id);check.disabled=input.disabled||ids===null;check.setAttribute('aria-label',a.id);line.append(check,html('span',a.label===a.id?a.id:a.label+' · '+a.id));check.onchange=()=>{const old=current();if(!old)return;const next=check.checked?[...new Set([...old,a.id])]:old.filter(k=>k!==a.id);input.value=next.length?'{\n\t'+next.join('\n\t')+'\n}':'{ }';render();};rows.append(line);}if(!found.length)rows.append(html('small','No matches'));}
  query.oninput=render;input.addEventListener('input',render);d.addEventListener('toggle',()=>{if(d.open)render();});render();
+}
+// Retain the existing backing input and stage contract. Visual controls never
+// rewrite unsupported blocks, comments or unchanged inherited values.
+function settingRaw(a,label='Raw code'){
+ const d=html('details',undefined,'settingsRaw');d.append(html('summary',label));a.wrap.append(d);d.append(a.input);return d;
+}
+function numericSetting(a,key){
+ const percent=key==='research_bonus',original=a.input.value.trim();
+ if(percent){
+  const n=html('input');n.type='number';n.step='any';n.placeholder='Game default';n.value=original&&Number.isFinite(Number(original))?String(Number(original)*100):'';n.disabled=a.input.disabled;n.setAttribute('aria-label','Research bonus (%)');
+  const row=html('div',undefined,'settingNumeric');row.append(n,html('span','%'));a.wrap.append(row);settingRaw(a,'Exact source value');
+  n.oninput=()=>{if(!a.input.disabled)a.input.value=n.value===''?'':String(Number(n.value)/100);};
+  a.input.addEventListener('input',()=>{n.value=a.input.value.trim()&&Number.isFinite(Number(a.input.value))?String(Number(a.input.value)*100):'';});
+  if(a.override)a.override.addEventListener('change',()=>{n.disabled=a.input.disabled;n.value=a.input.value.trim()?String(Number(a.input.value)*100):'';});
+ }else{a.input.setAttribute('inputmode','numeric');a.input.placeholder='Game default';}
+}
+function conditionControl(c,a,key){
+ const refs=c.data.references||{},rootCountry=key==='allowed',raw=settingRaw(a,'Advanced / raw condition');
+ const visual=html('div',undefined,'conditionVisual');a.wrap.insertBefore(visual,raw);
+ const catalogue=[['always','Always', [{id:'yes',label:'Yes',defined:true},{id:'no',label:'No',defined:true}]],['original_tag','Original country',refs.countries||[]],['owns_state','Owns state',refs.states||[]],['has_tech','Has technology',refs.technologies||[]]].filter(r=>r[2].length&&(refs.typed||[]).includes(r[0]));
+ function draw(){
+  visual.replaceChildren();const v=a.input.value.trim();
+  const summary=html('div',undefined,'conditionSummary');
+  // Show familiar simple blocks as readable rows. Anything else is retained
+  // verbatim rather than interpreted as a different boolean expression.
+  const body=v.startsWith('{')&&v.endsWith('}')?v.slice(1,-1).trim():null;
+  const scoped=!rootCountry&&body!==null?body.match(/^FROM\s*=\s*\{\s*([\s\S]*?)\s*\}$/):null;
+  const inner=rootCountry?body:scoped?.[1];
+  const simple=inner!==null&&inner!==undefined&&/^(?:\s*(?:always|original_tag|owns_state|has_tech)\s*=\s*[\w.:-]+\s*)*$/.test(inner);
+  if(!v||body==='')summary.append(html('small',key==='allowed'?'Required country condition':'Game default · no local restriction'));
+  else if(simple){
+   for(const m of inner.matchAll(/(always|original_tag|owns_state|has_tech)\s*=\s*([\w.:-]+)/g)){
+    const row=html('div',undefined,'conditionItem'),def=catalogue.find(r=>r[0]===m[1]),ref=def?.[2].find(x=>x.id===m[2]);
+    row.append(html('span', (def?.[1]||m[1])+': '+(ref?.label||m[2])),html('small',m[2]));
+    const del=html('button','×');del.title='Remove condition';del.disabled=a.input.disabled;
+    del.onclick=()=>{const next=inner.slice(0,m.index)+inner.slice(m.index+m[0].length);a.input.value=next.trim()?(rootCountry?'{ '+next.trim()+' }':'{ FROM = { '+next.trim()+' } }'):(key==='allowed'?'{ }':'');draw();};row.append(del);summary.append(row);
+   }
+  }else summary.append(html('small','Existing advanced conditions retained. Open Raw condition to inspect or edit.'));
+  visual.append(summary);
+  if(!catalogue.length){visual.append(html('small','No verified typed condition patterns indexed. Raw editor remains available.'));return;}
+  const add=html('details',undefined,'settingsPicker');add.append(html('summary','+ Add condition'));
+  const kind=html('select'),query=html('input'),choice=html('select'),apply=html('button','Add condition'),info=html('small');
+  kind.setAttribute('aria-label','Condition type');query.type='search';query.placeholder='Search name or ID…';query.setAttribute('aria-label','Condition value search');choice.setAttribute('aria-label','Condition value');
+  for(const [id,label] of catalogue)kind.append(new Option(label,id));
+  function refresh(){choice.replaceChildren(new Option('Select…',''));const q=query.value.toLowerCase(),items=catalogue.find(r=>r[0]===kind.value)?.[2]||[];const hits=items.filter(x=>x.id.toLowerCase().includes(q)||x.label.toLowerCase().includes(q));for(const x of hits.slice(0,100))choice.append(new Option(x.label+' · '+x.id+(x.defined?'':' (observed reference)'),x.id));info.textContent=hits.length+' matches'+(hits.length>100?' · refine search':'');apply.disabled=a.input.disabled||!choice.value; }
+  query.oninput=kind.onchange=refresh;choice.onchange=()=>apply.disabled=a.input.disabled||!choice.value;refresh();
+  apply.onclick=()=>{
+   if(a.input.disabled||!choice.value)return;
+   const hit=catalogue.find(r=>r[0]===kind.value)?.[2].find(x=>x.id===choice.value);if(!hit)return;
+   const clause=kind.value+' = '+hit.id;
+   const addition=rootCountry?clause:'FROM = { '+clause+' }';
+   const old=a.input.value.trim();
+   // Only append a complete clause to an existing outer block. No replacement
+   // of the current content, no flattening of OR/NOT or removal of comments.
+   if(old&&(!old.startsWith('{')||!old.endsWith('}'))){$('settingsStatus').textContent='Repair the existing raw block first.';return;}
+   a.input.value=old?old.slice(0,-1)+'\n\t'+addition+'\n}':'{\n\t'+addition+'\n}';draw();
+  };
+  add.append(kind,query,choice,info,apply);visual.append(add);
+  if((refs.coverage?.states||0)===0)visual.append(html('small','State names require history/states and localization. Observed IDs are labelled.'));
+ }
+ a.input.addEventListener('input',draw);if(a.override)a.override.addEventListener('change',draw);draw();
 }
 function showSettingIcon(a,preview){
  if(!a)return;let p=a.wrap.querySelector('.settingsIconPreview');if(!p){p=html('div',undefined,'settingsIconPreview');a.wrap.insertBefore(p,a.input);}
@@ -1117,9 +1178,12 @@ function renderSettings(data){
   $('settingsStatus').textContent=data.readOnly?'Complex include — source editing required.':'Blank optional local value removes the field. Conditions/effects are syntax-checked, not executed.';
  }
  const icon=c.rows.get('icon');if(icon){showSettingIcon(icon,data.iconPreview);if(!icon.input.disabled){sourcePicker(icon.wrap,data.icons.map(id=>({id,label:id})),id=>{icon.input.value=id;requestSettingIcon(icon);},'Browse indexed MIO sprites');icon.input.onchange=()=>requestSettingIcon(icon);}}
- const research=c.rows.get('research_categories');if(research)settingsListPicker(research.wrap,data.research.map(id=>({id,label:data.researchLabels[id]||id})),research.input,'Search research categories');
+ const research=c.rows.get('research_categories');if(research){settingsListPicker(research.wrap,data.research.map(id=>({id,label:data.researchLabels[id]||id})),research.input,'Search research categories');research.wrap.querySelector('.settingsPicker').open=true;settingRaw(research,'Advanced / raw research list');}
+ for(const key of ['task_capacity','research_bonus']){const a=c.rows.get(key);if(a)numericSetting(a,key);}
+ if(c.mode!=='new')for(const key of ['allowed','available','visible']){const a=c.rows.get(key);if(a)conditionControl(c,a,key);}
  const equip=c.rows.get('equipment_type');if(equip)settingsListPicker(equip.wrap,[...scopeRows.values()].filter(r=>r.verified).map(r=>({id:r.id,label:scopeName(r)})),equip.input,'Search equipment catalogue');
- const initial=c.rows.get('initial_trait');if(initial){renderInitialControls(c,initial,[]);requestInitial(c,initial,'read');}
+ const initial=c.rows.get('initial_trait');if(initial){settingRaw(initial,'Advanced / raw initial trait');renderInitialControls(c,initial,[]);requestInitial(c,initial,'read');}
+ for(const [key,a] of c.rows)if(key==='ai_will_do'||key.startsWith('on_')){const d=settingRaw(a,a.input.value.trim()?'Edit existing code':'Add optional block');}
  if(c.mode==='organization'){
   const tabs=html('div',undefined,'settingsTabs'),groups={General:['displayName','name','icon','background','task_capacity'],Research:['research_categories','research_bonus'],Conditions:['allowed','available','visible'],'Initial Bonuses':['initial_trait'],Advanced:data.fields.map(f=>f.key).filter(k=>k==='ai_will_do'||k.startsWith('on_'))};
   function show(key){for(const [id,a] of c.rows)a.wrap.hidden=!groups[key].includes(id);for(const n of tabs.querySelectorAll('button'))n.setAttribute('aria-pressed',String(n.textContent===key));out.scrollTop=0;}
@@ -1159,7 +1223,7 @@ window.addEventListener('message',e=>{
  const m=e.data;if(m.type==='settingsDetails'&&settingsDialog.open&&m.request===settingsRequest){if(m.error){$('settingsStatus').textContent=m.error;return;}renderSettings(m.data);return;}
  if(m.type==='settingsCopyLogic'&&settingsDialog.open&&settingsContext?.copyPending?.request===m.request){
   const c=settingsContext,p=c.copyPending;c.copyPending=null;if(m.error){$('settingsStatus').textContent=m.error;return;}
-  const a=c.rows.get(p.field);if(a&&!a.input.disabled){a.input.value=m.data.value;$('settingsStatus').textContent='Copied '+p.field+' into this editor; Update Draft to stage.';}return;
+  const a=c.rows.get(p.field);if(a&&!a.input.disabled){a.input.value=m.data.value;a.input.dispatchEvent(new Event('input'));$('settingsStatus').textContent='Copied '+p.field+' into this editor; Update Draft to stage.';}return;
  }
  if(m.type==='settingsInitial'&&settingsDialog.open&&settingsContext?.initialPending?.request===m.request){
   const c=settingsContext,a=c.rows.get('initial_trait'),p=c.initialPending;c.initialPending=null;

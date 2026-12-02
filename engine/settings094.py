@@ -30,6 +30,48 @@ def source_fields(raw,cat,seen=()):
     for k,v in local_fields(raw,ORG_FIELDS).items():
         out[k]={'value':v,'origin':'overridden' if k in out else 'local','source':n.key}
     return out
+def reference_options(cat):
+    """Separate definitions from observed references. Only simple country-scope
+    patterns observed in actual MIO conditions are offered as typed controls."""
+    if cat.fingerprint and cat.settings_reference_cache is not None:return cat.settings_reference_cache
+    refs={'original_tag':set(),'owns_state':set(),'has_tech':set(),'always':set()}
+    observed=set()
+    def visit(ns,country):
+        for n in ns:
+            if not n.key:continue
+            if n.key in ('AND','OR','NOT'):
+                visit(children(n),country)
+            elif n.key=='FROM' and not country:
+                visit(children(n),True)
+            else:
+                observed.add(n.key)
+                if country and n.key in refs and isinstance(n.value,str):
+                    v=str(n.value).strip('"')
+                    if (n.key=='original_tag' and re.fullmatch(r'[A-Z0-9]{3}',v) or
+                        n.key=='owns_state' and v.isdigit() or
+                        n.key=='has_tech' and re.fullmatch(r'[\w.:-]+',v) or
+                        n.key=='always' and v in ('yes','no')):refs[n.key].add(v)
+    for org in cat.org.values():
+        try:
+            ns=children(root(org['text']))
+            for n in ns:
+                if n.key in ('allowed','available','visible'):visit(children(n),n.key=='allowed')
+                elif n.key in ('trait','override_trait','add_trait'):
+                    for f in children(n):
+                        if f.key in ('available','visible'):visit(children(f),False)
+        except (ValueError,TypeError):continue
+    def rows(ids,defined,label):
+        return [{'id':k,'label':label(k),'defined':k in defined} for k in sorted(ids)]
+    def label(k):return cat.loc.get(k,k)
+    def state_label(k):return cat.loc.get('STATE_'+k,'State '+k)
+    out={'countries':rows(set(cat.country_tags)|refs['original_tag'],cat.country_tags,label),
+         'states':rows(set(cat.states)|refs['owns_state'],cat.states,state_label),
+         'technologies':rows(set(cat.technology_ids)|refs['has_tech'],cat.technology_ids,label),
+         'observed':sorted(observed),'typed':sorted(k for k,v in refs.items() if v),
+         'coverage':{'countries':len(cat.country_tags),'states':len(cat.states),'technologies':len(cat.technology_ids)}}
+    if cat.fingerprint:cat.settings_reference_cache=out
+    return out
+
 def options(cat):
     cached=getattr(cat,'settings_icon_options',None)
     if cached and cached[0]==id(cat.org) and cat.fingerprint:org_icons=cached[1]
@@ -42,7 +84,7 @@ def options(cat):
             except (ValueError,TypeError):continue
         if cat.fingerprint:cat.settings_icon_options=(id(cat.org),org_icons)
     return {'research':sorted(cat.categories),'researchLabels':{k:cat.loc.get(k,k) for k in cat.categories},
-            'icons':sorted(org_icons or (cat.mio_icons & set(cat.icons))),
+            'icons':sorted(org_icons or (cat.mio_icons & set(cat.icons))),'references':reference_options(cat),
             'modifiers':{block:sorted(k.split(':',1)[1] for k in cat.mods if k.startswith(block+':')) for block in BONUS}}
 def complex_inheritance(raw,cat,seen=()):
     n=root(raw);ns=children(n)

@@ -51,6 +51,18 @@ class SettingsTest(unittest.TestCase):
         self.assertIn('fixture_effect = yes',result['value'])
         with self.assertRaises(ValueError):run({'op':'settings_copy_logic','text':text,'organization':'ORG','source':'A','field':'visible'},self.cat)
         with self.assertRaises(ValueError):self.edit({'name':{'expected':None,'value':'OTHER'}})
+    def test_visual_references(self):
+        self.cat._index_input('history/states/405-Test.txt',b'state={ id=405 }')
+        self.cat._index_input('common/country_tags/test.txt',b'PER="countries/Iran.txt"')
+        self.cat._index_input('common/technologies/test.txt',b'technologies={ tech_a={categories={CAT_fixture}} }')
+        self.cat.loc.update({'STATE_405':'Fixture state','PER':'Iran','tech_a':'Fixture technology'})
+        self.cat.org['BASE']={'text':'BASE={allowed={original_tag=PER} available={FROM={owns_state=405 has_tech=tech_a}}}','tokens':set(),'source':'fixture'}
+        d=run({'op':'settings_options'},self.cat)['references']
+        self.assertIn({'id':'405','label':'Fixture state','defined':True},d['states'])
+        self.assertIn({'id':'PER','label':'Iran','defined':True},d['countries'])
+        self.assertIn({'id':'tech_a','label':'Fixture technology','defined':True},d['technologies'])
+        self.assertIn('owns_state',d['typed'])
+        self.assertEqual(self.cat._snapshot()['states'],{'405':'history/states/405-Test.txt'})
     def test_create(self):
         req={'op':'create_org','text':self.text,'token':'NEW','fields':{'allowed':'{ always = yes }','equipment_type':'{ eq }','research_categories':'{ CAT_fixture }','icon':'GFX_fixture'}}
         out=run(req,self.cat)['text']

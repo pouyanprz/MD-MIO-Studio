@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.5 — Visual Configuration (first pass)
+
+- Open searchable research selection by default; raw list remains optional.
+- Percentage research bonus and compact optional raw settings.
+- Source-indexed state, country and technology selectors for observed simple conditions; label references without definitions.
+- Retain complex logic, effects and comments; advanced blocks remain editable in raw mode.
+- Defer minimal New MIO and full graphical logic coverage to subsequent work.
+
 ## 0.9.4 — MIO Settings & Core Logic
 
 - MIO Settings: organization localization, icon, task capacity, research bonus/categories, conditions, initial trait and optional lifecycle/AI blocks.
