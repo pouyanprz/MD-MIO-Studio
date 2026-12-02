@@ -36,13 +36,17 @@ Add a separate MIO Settings entry point, clearly distinguished from Trait Inspec
 
 Visual-first research, numeric and condition controls using indexed definitions and observed references; preserve complex raw blocks. Complete New MIO workflow, further typed conditions and effects in 0.9.6.
 
+## 0.9.6 — New MIO & Feature Completion
+
+Minimal identity-first creation, source opening and configuration follow-up; extend typed conditions and effects only with verified definitions and scope schemas. Preserve unknown logic as raw code.
+
 ## 0.9.7 — Production Cleanup
 
 Finalize packaging, documentation, diagnostics and release readiness. Retain repository history, tests and user drafts. Do not remove working functionality or deferred source merely to reduce package size.
 
 ## 0.9.8 — Performance & Stability
 
-Keep the existing Designer UI, editing semantics, source validation and Draft workflow intact. Measure the feature-complete 0.9.5 baseline first and compare like-for-like workloads; distinguish cold start, cached start, organization switching, scope editor opening, trait selection, and tree pan/zoom.
+Keep the existing Designer UI, editing semantics, source validation and Draft workflow intact. Measure the feature-complete pre-optimization baseline first and compare like-for-like workloads; distinguish cold start, cached start, organization switching, scope editor opening, trait selection, and tree pan/zoom.
 
 - Profile source enumeration, parsing, persistent cache loading and initial inspection; avoid unnecessary rescans and preserve explicit Rescan and stale-source detection.
 - Profile equipment catalogue construction and sprite decoding; reuse revision-scoped caches and load previews only when needed. Invalidate correctly on source, localization and asset changes.

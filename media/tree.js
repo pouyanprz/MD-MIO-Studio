@@ -1103,7 +1103,7 @@ function conditionControl(c,a,key){
   }else summary.append(html('small','Existing advanced conditions retained. Open Raw condition to inspect or edit.'));
   visual.append(summary);
   if(!catalogue.length){visual.append(html('small','No verified typed condition patterns indexed. Raw editor remains available.'));return;}
-  const add=html('details',undefined,'settingsPicker');add.append(html('summary','+ Add condition'));
+  const add=html('details',undefined,'settingsPicker');add.append(html('summary','+ Add condition (AND)'));
   const kind=html('select'),query=html('input'),choice=html('select'),apply=html('button','Add condition'),info=html('small');
   kind.setAttribute('aria-label','Condition type');query.type='search';query.placeholder='Search name or ID…';query.setAttribute('aria-label','Condition value search');choice.setAttribute('aria-label','Condition value');
   for(const [id,label] of catalogue)kind.append(new Option(label,id));
@@ -1118,7 +1118,9 @@ function conditionControl(c,a,key){
    // Only append a complete clause to an existing outer block. No replacement
    // of the current content, no flattening of OR/NOT or removal of comments.
    if(old&&(!old.startsWith('{')||!old.endsWith('}'))){$('settingsStatus').textContent='Repair the existing raw block first.';return;}
-   a.input.value=old?old.slice(0,-1)+'\n\t'+addition+'\n}':'{\n\t'+addition+'\n}';draw();
+   if(simple&&!rootCountry&&scoped){
+    const close=old.lastIndexOf('}',old.length-2);a.input.value=old.slice(0,close)+'\n\t\t'+clause+'\n\t'+old.slice(close);
+   }else a.input.value=old?old.slice(0,-1)+'\n\t'+addition+'\n}':'{\n\t'+addition+'\n}';draw();
   };
   add.append(kind,query,choice,info,apply);visual.append(add);
   if((refs.coverage?.states||0)===0)visual.append(html('small','State names require history/states and localization. Observed IDs are labelled.'));
