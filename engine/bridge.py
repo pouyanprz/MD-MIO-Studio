@@ -4,7 +4,7 @@ from functools import lru_cache
 from game_preview085 import game_preview_assets
 from diagnostics090 import report as diagnostic_report, audit as diagnostic_audit
 from scope091 import catalogue as scope_catalogue, scope_edit
-from settings094 import settings_details, settings_edit, create_org, options as settings_options, initial_modifier
+from settings094 import settings_details, settings_edit, create_org, options as settings_options, initial_modifier, copy_logic
 from group080 import group_move, group_delete, group_paste, raw_checked, raw_options
 from edit060 import edit_trait, catalogue_rows, localized_entries, patch_loc, unescape_loc, multiline_block, source_eol, field_indent, insert_fields, modifier_value, validate_typed_changes
 from core import Catalogue, parse, children, inspect, patch_trait, balance, get, val, words, BONUS
@@ -218,6 +218,7 @@ def run(req, cat):
         try:info['diagnostics']=diagnostic_report(fragment,info,cat,True,req.get('loc_overrides'))
         except (ValueError,RecursionError,TypeError,KeyError,OverflowError) as e:info['diagnostics']={'issues':[{'severity':'warning','category':'Catalogue','code':'diagnostic_failed','message':'Diagnostics incomplete: '+str(e),'organization':info['id']}],'counts':{'error':0,'warning':1,'info':0},'incomplete':True}
         return info
+    if op=='settings_copy_logic': return copy_logic(fragment,info,cat,req)
     if op=='settings_details': return settings_details(fragment,info,cat,req.get('mode'),req.get('trait'))
     if op=='settings_edit':
         changed=settings_edit(fragment,info,cat,req)

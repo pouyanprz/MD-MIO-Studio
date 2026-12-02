@@ -138,7 +138,7 @@ function activate(context){
       const headingIdentity=h=>JSON.stringify([h.text,h.x,!!h.editable]);const remaining=new Map();for(const h of original.headers||[]){const key=headingIdentity(h);remaining.set(key,(remaining.get(key)||0)+1);}let addedHeadings=0;for(const h of info.headers||[]){const key=headingIdentity(h),count=remaining.get(key)||0;const loc=draft.headingNames?.[h.text];if(loc)Object.assign(h,{label:loc.name,localized:true,loc_sources:[loc.path]});if(count)remaining.set(key,count-1);if(!count||loc){h.draft=true;addedHeadings++;}}const headingChanges=Math.max(addedHeadings,[...remaining.values()].reduce((a,b)=>a+b,0));
       let conflict=stale;for(const [rel,plan] of Object.entries(draft.locations)){try{if(digest((await locDocument(rel)).getText())!==plan.base)conflict=true;}catch{conflict=true;}}
       draftInfo=info;
-      send({type:'draftState',batch:true,info,token:draft.token,stale:conflict,lastError:draftError,canUndo:!!draft.history?.undo?.length,canRedo:!!draft.history?.redo?.length,hasChanges:draft.text!==draft.original||Object.keys(draft.locations).length>0,warnings:info.warnings||[],errors:info.errors.filter(e=>!original.errors.includes(e)),files:[...(draft.text!==draft.original?[path.basename(doc.uri.fsPath)]:[]),...Object.keys(draft.locations).map(rel=>path.basename(rel))],summary:{changed:changed.length,deleted:deleted.length,created:changed.filter(id=>!old.has(id)).length,headings:headingChanges,scopeChanged:JSON.stringify(original.scope)!==JSON.stringify(info.scope),mioSettings:!!draft.mioLoc||draft.text!==draft.original,newMio:draft.newMio?.id||null},overview,name:'Unsaved Changes'});
+      send({type:'draftState',batch:true,info,token:draft.token,stale:conflict,lastError:draftError,canUndo:!!draft.history?.undo?.length,canRedo:!!draft.history?.redo?.length,hasChanges:draft.text!==draft.original||Object.keys(draft.locations).length>0,warnings:info.warnings||[],errors:info.errors.filter(e=>!original.errors.includes(e)),files:[...(draft.text!==draft.original?[path.basename(doc.uri.fsPath)]:[]),...Object.keys(draft.locations).map(rel=>path.basename(rel))],summary:{changed:changed.length,deleted:deleted.length,created:changed.filter(id=>!old.has(id)).length,headings:headingChanges,scopeChanged:JSON.stringify(original.scope)!==JSON.stringify(info.scope),mioSettings:!!(draft.mioLoc?.key===info.name)||original.settings_signature!==info.settings_signature,newMio:draft.newMio?.id||null},overview,name:'Unsaved Changes'});
     }
     function newBatch(text,token){return {batch:true,org,base:digest(text),original:text,text,token,locations:{},names:{},created:{},headingNames:{},warnings:[]};}
     async function batchLoc(next,t,name,description,preferred='',fresh=false){
@@ -510,7 +510,7 @@ function activate(context){
         if(pendingReview?.id===m.id&&['Apply','Cancel'].includes(m.choice)){const p=pendingReview;pendingReview=null;p.resolve(m.choice);}return;
       }
       if(m.type==='rememberInput'){
-        if(typeof m.id!=='string'||m.org!==org||m.version!==doc.version||!m.form||typeof m.trait!=='string')return;
+        if(draft?.newMio||typeof m.id!=='string'||m.org!==org||m.version!==doc.version||!m.form||typeof m.trait!=='string')return;
         await rememberInput({id:m.id,org,trait:m.trait,base:pendingInput?.base??digest(doc.getText()),form:m.form});return;
       }
       if(editing)return;
@@ -520,6 +520,9 @@ function activate(context){
       if(!ready)return;
       if(m.type==='uiPrefs'){
         const next={...uiPrefs};if(typeof m.showScope==='boolean')next.showScope=m.showScope;if(typeof m.diagnosticMarkers==='boolean')next.diagnosticMarkers=m.diagnosticMarkers;if(['classic','smart'].includes(m.routingMode))next.routingMode=m.routingMode;if(typeof m.reviewColors==='boolean')next.reviewColors=m.reviewColors;if(Number.isInteger(m.rawHeight))next.rawHeight=Math.max(140,Math.min(420,m.rawHeight));uiPrefs=next;await context.workspaceState.update(uiKey,uiPrefs);return;
+      }
+      if(m.type==='settingsCopyLogic'){
+        try{if(m.org!==org||m.version!==doc.version)throw new Error('Source changed; reopen settings');const data=await engine.call('settings_copy_logic',{text:draft?.batch?draft.text:doc.getText(),organization:org,source:m.source,field:m.field});if(!dead)send({type:m.type,request:m.request,data});}catch(e){if(!dead)send({type:m.type,request:m.request,error:e.message});}return;
       }
       if(m.type==='settingsInitial'||m.type==='settingsIcon'){
         try{

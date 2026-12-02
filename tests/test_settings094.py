@@ -45,6 +45,12 @@ class SettingsTest(unittest.TestCase):
         changed=run({**req,'action':'set','raw':out['raw'],'value':'3'},self.cat)
         self.assertEqual(changed['rows'][0]['value'],'3')
         self.assertEqual(run({**req,'action':'remove','raw':changed['raw']},self.cat)['rows'],[])
+    def test_copy_logic_and_name_guard(self):
+        text=self.text.replace('position = { x = 0 y = 0 }','position = { x = 0 y = 0 } on_complete = { fixture_effect = yes }')
+        result=run({'op':'settings_copy_logic','text':text,'organization':'ORG','source':'A','field':'on_complete'},self.cat)
+        self.assertIn('fixture_effect = yes',result['value'])
+        with self.assertRaises(ValueError):run({'op':'settings_copy_logic','text':text,'organization':'ORG','source':'A','field':'visible'},self.cat)
+        with self.assertRaises(ValueError):self.edit({'name':{'expected':None,'value':'OTHER'}})
     def test_create(self):
         req={'op':'create_org','text':self.text,'token':'NEW','fields':{'allowed':'{ always = yes }','equipment_type':'{ eq }','research_categories':'{ CAT_fixture }','icon':'GFX_fixture'}}
         out=run(req,self.cat)['text']

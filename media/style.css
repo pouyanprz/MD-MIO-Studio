@@ -316,3 +316,5 @@ body.inspectorHidden main{grid-template-columns:minmax(0,1fr)}body.inspectorHidd
 .settingsIconPreview{display:flex;align-items:center;gap:8px}.settingsIconPreview img{max-width:64px;max-height:64px;object-fit:contain}
 .initialControls{padding-top:7px;border-top:1px solid var(--border)}.initialTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:6px 0}
 .initialTools select{width:100%;min-width:0}.initialModRow{display:grid;grid-template-columns:minmax(0,1fr) 70px auto auto;gap:4px;align-items:center;padding:5px 0;border-top:1px solid var(--border)}.initialModRow span{font-size:11px;overflow-wrap:anywhere}
+
+#settingsDialog [inert]{opacity:.75}#settingsDialog .settingRow select{width:100%;min-width:0}

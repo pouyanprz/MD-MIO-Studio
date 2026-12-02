@@ -1,7 +1,7 @@
 """Conservative source-span settings edits. Runtime trigger/effect semantics are not evaluated."""
 import re
 from core import parse, children, get, val, words, inspect, BONUS
-from edit060 import ident, source_eol, field_indent, modifier_value, validate_typed_changes, edit_trait, multiline_block
+from edit060 import ident, source_eol, field_indent, modifier_value, validate_typed_changes, edit_trait, multiline_block, copy_source_trait, copy_field
 from scope091 import verified
 
 ORG_FIELDS=('name','icon','background','task_capacity','research_bonus','research_categories','allowed','available','visible','initial_trait','ai_will_do','on_design_team_assigned_to_tech','on_design_team_assigned_to_variant','on_industrial_manufacturer_assigned','on_tech_research_cancelled','on_tech_research_completed','on_industrial_manufacturer_unassigned')
@@ -31,12 +31,16 @@ def source_fields(raw,cat,seen=()):
         out[k]={'value':v,'origin':'overridden' if k in out else 'local','source':n.key}
     return out
 def options(cat):
-    org_icons=set()
-    for data in cat.org.values():
-        try:
-            icon=val(children(root(data['text'])),'icon')
-            if icon in cat.icons:org_icons.add(icon)
-        except (ValueError,TypeError):continue
+    cached=getattr(cat,'settings_icon_options',None)
+    if cached and cached[0]==id(cat.org) and cat.fingerprint:org_icons=cached[1]
+    else:
+        org_icons=set()
+        for data in cat.org.values():
+            try:
+                icon=val(children(root(data['text'])),'icon')
+                if icon in cat.icons:org_icons.add(icon)
+            except (ValueError,TypeError):continue
+        if cat.fingerprint:cat.settings_icon_options=(id(cat.org),org_icons)
     return {'research':sorted(cat.categories),'researchLabels':{k:cat.loc.get(k,k) for k in cat.categories},
             'icons':sorted(org_icons or (cat.mio_icons & set(cat.icons))),
             'modifiers':{block:sorted(k.split(':',1)[1] for k in cat.mods if k.startswith(block+':')) for block in BONUS}}
@@ -57,7 +61,7 @@ def settings_details(raw,info,cat,mode,trait=None):
     else:raise ValueError('Unknown settings mode')
     fields=[{'key':k,'local':local.get(k),'value':effective.get(k,{}).get('value',''),'origin':effective.get(k,{}).get('origin','missing'),'source':effective.get(k,{}).get('source',''),'scalar':k in SCALARS} for k in keys]
     complex_include=complex_inheritance(raw,cat)
-    return {**options(cat),'fields':fields,'nameKey':info['name'],'name':cat.loc.get(info['name'],info['name']),'nameSources':cat.loc_sources.get(info['name'],[]),'includes':info['includes'],'readOnly':mode=='organization' and complex_include,'organization':info['id'],'iconPreview':cat.icon_preview(info['icon']) if mode=='organization' and info['icon'] else None}
+    return {**options(cat),'fields':fields,'nameKey':info['name'],'name':cat.loc.get(info['name'],info['name']),'nameSources':cat.loc_sources.get(info['name'],[]),'includes':info['includes'],'readOnly':mode=='organization' and complex_include,'organization':info['id'],'traitSources':[{'id':t['id'],'label':cat.loc.get(t['name'],t['name'])} for t in info['traits'] if not t['initial'] and t['id']!=trait] if mode=='trait' else [],'iconPreview':cat.icon_preview(info['icon']) if mode=='organization' and info['icon'] else None}
 def parse_value(k,v):
     if not isinstance(v,str) or len(v)>100000 or not v.strip():raise ValueError('Invalid field: '+k)
     v=v.strip()
@@ -203,3 +207,12 @@ def initial_modifier(req,cat):
         else:raise ValueError('Unknown initial modifier operation')
     n=root(raw)
     return {'raw':raw[n.vs:n.ve],'rows':rows(raw)}
+
+def copy_logic(raw,info,cat,req):
+    source=req.get('source');field=req.get('field')
+    if field not in TRAIT_FIELDS:raise ValueError('Unsupported trait logic field')
+    t=next((x for x in info['traits'] if x['id']==source and not x['initial']),None)
+    if not t:raise ValueError('Select a real source trait')
+    value=copy_field(t['raw'] if t['editable'] else copy_source_trait(raw,cat,source),field)
+    if value is None:raise ValueError('Source trait does not define '+field+'; target unchanged')
+    return {'field':field,'value':value}
