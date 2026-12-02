@@ -118,7 +118,7 @@ class Catalogue:
         if game:
             # Base game definitions are fallbacks, MD always wins.
             for k,tex in data['icon_paths'].items():
-                if k in self.icons or k in self.mio_icons or 'mio' in k.lower() or 'military_industrial_organization' in tex.lower():
+                if k in self.icons or k in self.mio_icons or 'mio' in k.lower() or 'military_industrial_organization' in tex.lower() or k.startswith('GFX_military_industrial_organization_'):
                     self.icon_paths.setdefault(k,tex);self.icons.setdefault(k,data['icons'][k])
             return
         for k in ('equipment','equipment_meta','groups','categories','icons','icon_paths','mods'):getattr(self,k).update(data[k])

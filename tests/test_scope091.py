@@ -18,6 +18,7 @@ class ScopeTest(unittest.TestCase):
     def test_catalogue_and_compatibility(self):
         data=run({'op':'scope_catalogue'},self.cat);by={r['id']:r for r in data['rows']}
         self.assertIn('category',by['fighter']['kinds'])
+        self.assertEqual(self.cat.expand(['fighter']),self.cat.expand(['airframe']))
         self.assertIn('archetype',by['cas_frame']['kinds'])
         self.assertTrue(self.cat.expand(['model_1'])<=self.cat.expand(['airframe']))
         self.assertFalse(self.cat.expand(['cas_frame'])<=self.cat.expand(['airframe']))

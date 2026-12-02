@@ -892,7 +892,7 @@ function refreshScopeVisuals(){
  $('editOrgScope').disabled=!!draft&&!draft.batch;
  const choices=[...new Set([...ids,...[...scopeRows.values()].filter(r=>r.verified&&r.atoms.length&&r.atoms.every(x=>orgAtoms.has(x))).map(r=>r.id)])];
  if(scopeFilter&&!choices.includes(scopeFilter))scopeFilter='';
- const filter=$('scopeFilter');filter.replaceChildren(new Option('All equipment',''),...choices.map(id=>new Option(scopeRow(id).label,id)));filter.value=scopeFilter;
+ const filter=$('scopeFilter'),filterKey=JSON.stringify(choices.map(id=>[id,scopeRow(id).label]));if(filter.dataset.key!==filterKey){filter.replaceChildren(new Option('All equipment',''),...choices.map(id=>new Option(scopeRow(id).label,id)));filter.dataset.key=filterKey;}filter.value=scopeFilter;
  const selected=scopeFilter?scopeAtoms([scopeFilter]):null,match=new Set();
  const by=new Map(state.info.traits.map(t=>[t.id,t]));
  for(const n of svg.querySelectorAll('.node')){
@@ -901,6 +901,7 @@ function refreshScopeVisuals(){
   const applies=!selected||[...scopeAtoms(effective)].some(x=>selected.has(x));
   if(applies)match.add(t.id);n.classList.toggle('scopeDim',!applies);
   n.querySelector('.scopeCardIcons')?.remove();
+  const nodeTitle=[...n.children].find(a=>a.tagName.toLowerCase()==='title');if(nodeTitle){if(!nodeTitle.dataset.original)nodeTitle.dataset.original=nodeTitle.textContent;nodeTitle.textContent=nodeTitle.dataset.original+(scopeShow&&effective.length?'\n'+(t.scope.length?'Restricted scope: ':'Inherits organization scope: ')+effective.map(id=>scopeRow(id).label+' ['+id+']').join(', '):'');}
   if(!scopeShow||!effective.length)continue;
   const g=el('g',{class:'scopeCardIcons','pointer-events':'none'}),count=Math.min(3,effective.length),start=-W/2+5,top=-H/2+6;
   for(let i=0;i<count;i++){const id=effective[i],p=scopePreviews[scopeRow(id).sprite],xx=start+i*17;
@@ -929,7 +930,7 @@ function openScopeEditor(mode,targets=[]){
 }
 function renderScopeEditor(){
  const c=scopeContext;if(!scopeDialog.open||!c)return;
- const out=$('scopeRows'),sel=$('scopeSelected');out.replaceChildren();sel.replaceChildren();
+ const out=$('scopeRows'),sel=$('scopeSelected'),scroll=out.scrollTop,focused=document.activeElement?.getAttribute('aria-label');out.replaceChildren();sel.replaceChildren();
  const q=$('scopeSearch').value.trim().toLowerCase(),kind=$('scopeKind').value;
  let rows=[...scopeRows.values()];for(const id of c.ids)if(!scopeRows.has(id))rows.push(scopeRow(id));
  rows=rows.filter(r=>(kind==='all'||r.kinds.includes(kind))&&(!q||[r.id,r.label,...r.kinds,r.domain,...(r.types||[])].some(x=>String(x).toLowerCase().includes(q)))&&(c.mode==='organization'||!$('scopeCompatible').checked||c.ids.has(r.id)||scopeSubset([r.id],c.expectedScope)));
@@ -956,10 +957,11 @@ function renderScopeEditor(){
  const overlaps=[];for(let i=0;i<ids.length;i++){const a=scopeAtoms([ids[i]]);if(ids.slice(i+1).some(id=>scopeRow(id).atoms.some(v=>a.has(v))))overlaps.push(ids[i]);}
  const allowed=scopeAtoms(ids),bad=c.mode==='organization'?state.info.traits.filter(t=>t.scope.length&&[...scopeAtoms(t.scope)].some(x=>!allowed.has(x))).map(t=>t.id):[];
  const noChoice=!c.inherit&&!ids.length,notice=scopeError||(!scopeReady?'Loading catalogue…':c.mixed?'Mixed scopes: choose an explicit replacement or Inherit.':bad.length?'Would invalidate: '+bad.join(', '):outside?'Selection contains equipment outside organization scope.':unknown.length?'Existing unverified scope: '+unknown.join(', '):overlaps.length?'Overlapping scope entries: '+overlaps.join(', ')+' (no automatic deletion).':c.inherit?'All organization equipment.':ids.length+' selected · '+allowed.size+' indexed matching selectors');
+ out.scrollTop=scroll;if(focused&&focused!=='Search equipment'&&focused!=='Equipment kind'&&document.activeElement===document.body){const checkbox=[...out.querySelectorAll('input')].find(x=>x.getAttribute('aria-label')===focused);checkbox?.focus({preventScroll:true});}
  $('scopeFeedback').textContent=notice;$('scopeStage').disabled=!scopeReady||!!scopeError||c.mixed||noChoice||outside||bad.length>0;
 }
 $('scopeInherit').onchange=()=>{if(scopeContext){scopeContext.inherit=$('scopeInherit').checked;scopeContext.mixed=false;if(scopeContext.inherit)scopeContext.ids.clear();renderScopeEditor();}};
-$('scopeSearch').oninput=$('scopeKind').onchange=$('scopeCompatible').onchange=()=>{scopePage=0;renderScopeEditor();};
+$('scopeSearch').oninput=$('scopeKind').onchange=$('scopeCompatible').onchange=()=>{scopePage=0;$('scopeRows').scrollTop=0;renderScopeEditor();};
 $('scopePrev').onclick=()=>{scopePage--;renderScopeEditor();};$('scopeNext').onclick=()=>{scopePage++;renderScopeEditor();};
 $('editOrgScope').onclick=()=>openScopeEditor('organization');$('groupScope').onclick=()=>openScopeEditor('traits',[...groupSelection]);
 $('scopeClose').onclick=()=>scopeDialog.close();

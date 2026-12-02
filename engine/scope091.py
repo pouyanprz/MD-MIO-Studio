@@ -30,7 +30,7 @@ def index(cat):
         # original archetype. Ordinary models belong to their declared archetype.
         if m['kind']=='equipment' and m.get('archetype') in known:families[m['archetype']].add(k)
         for t in inherited(k,'types'):categories[t].add(k)
-    atoms={k:{k}|families.get(k,set()) for k in known}
+    atoms={k:{k}|families.get(k,set()) for k in known if k not in categories or k in meta}
     for k,ids in categories.items():
         atoms.setdefault(k,set()).update(ids)
         for i in ids:atoms[k].update(families.get(i,set()))

@@ -238,3 +238,5 @@ body.inspectorHidden main{grid-template-columns:minmax(0,1fr)}body.inspectorHidd
 .scopeOptionLabel input{flex:0 0 auto}.scopeSelectedRow{display:flex;align-items:center;gap:3px;justify-content:space-between;margin-bottom:4px}
 #scopeMembers{display:flex;flex-wrap:wrap;gap:4px}#scopeFeedback{font-size:12px;padding:8px 0;overflow-wrap:anywhere;max-height:65px;overflow:auto}.scopeDialogFoot{border-top:1px solid var(--vscode-editorWidget-border,#555);padding-top:8px}
 @media(max-width:700px){.scopeBody{grid-template-columns:1fr;grid-template-rows:minmax(0,2fr) minmax(0,1fr)}}
+
+#organizationScope{max-height:58px;overflow:auto}#editOrgScope{flex:0 0 auto;white-space:nowrap}#scopeDialog .scopeBody>aside{width:auto;min-width:0;max-width:none}#scopeDialog .scopeBody>aside h3{margin:8px 0}
