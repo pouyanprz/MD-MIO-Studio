@@ -219,6 +219,33 @@ with sync_playwright() as pw:
  page.keyboard.press('Escape');assert page.locator('#scopeDialog').is_hidden()
  page.locator('#tree').focus();page.keyboard.press('Escape')
  state(info,'A')
+ # MIO Settings and New MIO are separate targets; focused settings stage only.
+ state(scoped_info,'A')
+ page.locator('#mioSettings').click();req=last('settingsDetails');assert req['mode']=='organization'
+ details=run({'op':'settings_details','text':scoped_source,'organization':org,'mode':'organization'},cat)
+ dispatch({'type':'settingsDetails','request':req['request'],'data':details})
+ assert page.locator('#settingsTitle').inner_text()=='MIO Settings'
+ assert page.locator('#setting_name').is_disabled()
+ page.locator('#setting_task_capacity').fill('4.5')
+ page.locator('#settingsStage').click();req=last('batchStage');assert req['action']=='mioSettings'
+ dispatch({'type':'error','message':'Task capacity requires a nonnegative integer'});state(scoped_info,'A')
+ assert page.locator('#settingsDialog').is_visible();assert page.locator('#setting_task_capacity').input_value()=='4.5'
+ page.locator('#setting_task_capacity').fill('4');page.locator('#settingsStage').click();req=last('batchStage');assert req['action']=='mioSettings' and req['changes']['task_capacity']=={'expected':None,'value':'4'}
+ dispatch({'type':'draftClosed'});state(scoped_info,'A')
+ page.locator('[data-tab=general]').click();page.locator('#traitLogic').click();req=last('settingsDetails');assert req['mode']=='trait'
+ dispatch({'type':'settingsDetails','request':req['request'],'data':run({'op':'settings_details','text':scoped_source,'organization':org,'mode':'trait','trait':'A'},cat)})
+ page.locator('#setting_special_trait_background').select_option('yes');page.locator('#settingsStage').click();req=last('batchStage');assert req['action']=='traitLogic' and req['changes']['special_trait_background']['value']=='yes'
+ special=run({'op':'settings_edit','text':scoped_source,'organization':org,'mode':'trait','trait':'A','changes':req['changes']},cat)
+ dispatch({'type':'draftClosed'});state(run({'op':'inspect','text':special['text'],'organization':org},cat),'A')
+ assert page.locator('.node.specialTrait[data-id="A"]').count()==1
+ page.locator('#newMio').click();req=last('settingsDetails');assert req['mode']=='new'
+ dispatch({'type':'settingsDetails','request':req['request'],'data':run({'op':'settings_options'},cat)})
+ assert page.locator('#settingsTitle').inner_text()=='Create New MIO'
+ page.locator('#setting_token').fill('NEW_ORG');page.locator('#setting_displayName').fill('New organization')
+ page.locator('#setting_allowed').fill('{ always = yes }')
+ page.locator('#setting_equipment_type').fill('{ frame }')
+ page.locator('#settingsStage').click();req=last('batchStage');assert req['action']=='newMio' and req['token']=='NEW_ORG' and req['fields']['equipment_type']=='{ frame }'
+ dispatch({'type':'draftClosed'});state(info,'A')
  # Smart routing: unrelated blocker changes an edge during a snapped drag.
  routing_source='''ORG = {
  allowed = { always = yes }

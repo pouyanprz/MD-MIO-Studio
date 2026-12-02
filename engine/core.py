@@ -53,7 +53,7 @@ BONUS=('equipment_bonus','production_bonus','organization_modifier')
 class Catalogue:
     def __init__(self): self.reset()
     def reset(self):
-        self.org={}; self.equipment={}; self.equipment_meta={}; self.scope_index_cache=None; self.groups={}; self.categories={}; self.icons={}; self.icon_paths={}; self.icon_cache={}; self.icon_file_cache={}; self.game_root=None; self.mods={}; self.samples=collections.defaultdict(list); self.loc={}; self.loc_files={}; self.loc_sources={}; self.mio_icons=set(); self.errors=[]; self.files=0; self.fingerprint=''; self.asset_root=None; self.scan_stats={}
+        self.org={}; self.settings_icon_options=None; self.equipment={}; self.equipment_meta={}; self.scope_index_cache=None; self.groups={}; self.categories={}; self.icons={}; self.icon_paths={}; self.icon_cache={}; self.icon_file_cache={}; self.game_root=None; self.mods={}; self.samples=collections.defaultdict(list); self.loc={}; self.loc_files={}; self.loc_sources={}; self.mio_icons=set(); self.errors=[]; self.files=0; self.fingerprint=''; self.asset_root=None; self.scan_stats={}
     # Cache only parsed source contributions, never executable data or edits. A file's
     # stat signature is checked on every scan, including additions/deletions.
     CACHE_SCHEMA=3
@@ -290,7 +290,7 @@ def inspect(text,cat):
                 ids=words(children(pp),'traits'); need=number(val(children(pp),'num_parents_needed','1'),1); rule.append({'tokens':ids,'needed':need,'kind':'parent'}); parents+=ids
         if not token:errors.append('Trait missing token')
         if token in by:errors.append('Duplicate trait: '+token)
-        t={'id':token,'name':val(a,'name',token),'icon':val(a,'icon'),'x':number(val(children(p),'x')) if p else 0,'y':number(val(children(p),'y')) if p else 0,'relative':val(a,'relative_position_id'),'parents':parents,'rules':rule,'exclusive':words(a,'mutually_exclusive'),'scope':words(a,'limit_to_equipment_type'),'bonuses':{},'initial':n.key=='initial_trait','editable':any(n is x for x in direct),'start':n.start,'end':n.end,'conditional':bool(get(a,'available') or get(a,'visible'))}
+        t={'id':token,'name':val(a,'name',token),'icon':val(a,'icon'),'x':number(val(children(p),'x')) if p else 0,'y':number(val(children(p),'y')) if p else 0,'relative':val(a,'relative_position_id'),'parents':parents,'rules':rule,'exclusive':words(a,'mutually_exclusive'),'scope':words(a,'limit_to_equipment_type'),'bonuses':{},'initial':n.key=='initial_trait','editable':any(n is x for x in direct),'start':n.start,'end':n.end,'conditional':bool(get(a,'available') or get(a,'visible')),'special_background':val(a,'special_trait_background')=='yes'}
         t['raw']=text[n.start:n.end] if t['editable'] else ''
         if t['scope'] and not cat.expand(t['scope'])<=scope_exp: errors.append(token+': scope outside organization equipment')
         if t['icon'] and t['icon'] not in cat.icons: notices.append(token+': unverified icon '+t['icon'])
@@ -333,7 +333,7 @@ def inspect(text,cat):
         if cycle(t['id'],set(),done):errors.append('Prerequisite cycle involving '+t['id']);break
     if any(t['conditional'] for t in traits):notices.append('Runtime visibility/availability triggers not evaluated.')
     headers=[{'text':val(children(n),'text'),'x':number(val(children(n),'x')),'editable':any(n is d for d in direct),'start':n.start,'end':n.end} for n in effective if n.key=='tree_header_text']
-    return {'headers':headers,'id':org.key,'name':val(effective,'name',org.key),'scope':scope,'categories':words(effective,'research_categories'),'icon':icon,'capacity':val(effective,'task_capacity'),'traits':traits,'errors':list(dict.fromkeys(errors)),'warnings':list(dict.fromkeys(notices)),'includes':words(direct,'include') or [str(x.value) for x in direct if x.key=='include']}
+    return {'settings_signature':hashlib.sha256('\n'.join(text[n.start:n.end] for n in direct if n.key not in ('trait','tree_header_text','equipment_type')).encode('utf-8')).hexdigest(),'headers':headers,'id':org.key,'name':val(effective,'name',org.key),'scope':scope,'categories':words(effective,'research_categories'),'icon':icon,'capacity':val(effective,'task_capacity'),'traits':traits,'errors':list(dict.fromkeys(errors)),'warnings':list(dict.fromkeys(notices)),'includes':words(direct,'include') or [str(x.value) for x in direct if x.key=='include']}
 
 def balance(info,cat,selected):
     selected=set(selected); by={t['id']:t for t in info['traits']}; unknown=selected-by.keys(); issues=['Unknown selection: '+x for x in sorted(unknown)]; totals=collections.defaultdict(float); outliers=[]; active=selected|{t['id'] for t in info['traits'] if t['initial']}

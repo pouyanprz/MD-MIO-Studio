@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.4 — MIO Settings & Core Logic
+
+- MIO Settings: organization localization, icon, task capacity, research bonus/categories, conditions, initial trait and optional lifecycle/AI blocks.
+- Trait Logic: focused source-block editors for availability, visibility, completion effects, AI weight and special background value.
+- New MIO: stage a unique organization in the active existing source file with explicit Allowed and verified scope, plus English localization, then select it after atomic Apply All.
+- Label inherited and overridden fields, protect complex includes, preserve Draft history and review.
+- Add source-backed initial modifier add/set/remove controls and raw block editing; show documented golden special trait background and keep review/selection outlines separate.
+- Copy individual logic blocks from real source traits; keep inputs on validation errors and isolate pending new MIO drafts from edits to the existing organization.
+
 ## 0.9.3 — Compact Scope & Clear Edit Targets
 
 - Compact icon-only MIO scope strip with tooltip and full-editor overflow; preserve equipment filtering.

@@ -8,20 +8,55 @@
 - 0.9.0: Diagnostics & Validation, indexed workspace audit, severity filters and source navigation.
 - 0.9.1: Visual Equipment Scope Management.
 - 0.9.2: Equipment Scope UI Polish.
-- 0.9.3: Compact Scope & Clear Edit Targets.
-- 0.9.4: Performance & Stability.
-- 0.9.5: Release Candidate, full MD testing and documentation.
-- 0.9.6: Production Cleanup (retain history, tests and user drafts).
+- 0.9.3: Compact Scope & Clear Edit Targets (merged).
+- 0.9.4: MIO Settings & Core Logic.
+- 0.9.5: Production Cleanup (retain history, tests and user drafts).
+- 0.9.6: Performance & Stability (pre-release optimization).
+- 0.9.7: Release Candidate, full MD testing and documentation.
 - 1.0.0: Official release / VS Code Marketplace and update workflow.
+
+## 0.9.4 — MIO Settings & Core Logic
+
+Add a separate MIO Settings entry point, clearly distinguished from Trait Inspector. Reuse existing icon, scope, modifier, localization and Draft components rather than creating duplicate editors.
+
+- Create New MIO: explicit unique token, display localization, Allowed condition, indexed equipment/research and optional icon/capacity. Stage in the active existing organization TXT file and select the new MIO after Apply All; no auto-generated gameplay effects or country tag. Check duplicate tokens in indexed and live workspace sources; creating an entirely new file is deferred.
+- General: view immutable MIO identifier, edit display localization and organization icon, edit optional task capacity with integer validation, and distinguish absent/default values from explicit values. Preserve localization keys unless an explicit safe rename is requested.
+- Research: source-indexed searchable research_categories selector, independent of equipment_type; reuse existing MIO equipment scope editor.
+- Conditions: separate raw block editors for MIO allowed, available and visible, with syntax validation, correct scope context and explicit missing/inherited states. Preserve existing conditions and unknown fields.
+- Initial bonuses: inspect and edit supported initial_trait modifier blocks with the existing modifier editor; preserve non-modifier content and effective inheritance. Do not treat initial traits as tree nodes.
+- Trait logic: expose available, visible, on_complete and ai_will_do blocks through focused code editors, with syntax validation and optional explicit copy from reference traits or selected compatible local traits. Preserve comments, formatting, other fields and unrelated logic; no automatic insertion of gameplay values.
+- Special background: simple control for special_trait_background and corresponding Designer indicator, after verifying the field against the target MD source.
+- Inheritance: clearly label local, inherited and overridden fields; show Include source and guard inherited edits. Complex include/override transformations remain manual unless fully verified.
+- All edits must stage through Draft with Review Diff, Apply All, Discard and Undo/Redo; reject stale edits, preserve unedited source and verify source identifiers from the target branch. Full trigger/effect semantic validation requires the corresponding MD definitions and game documentation; do not claim runtime validation from syntax checks.
+- Test on representative USA, SOV, PER and inherited organizations; maintain compatibility with the actual MD target branch. Full graphical condition/effect/AI builders are not required for 1.0.
+
+## 0.9.5 — Production Cleanup
+
+Finalize packaging, documentation, diagnostics and release readiness. Retain repository history, tests and user drafts. Do not remove working functionality or deferred source merely to reduce package size.
+
+## 0.9.6 — Performance & Stability
+
+Keep the existing Designer UI, editing semantics, source validation and Draft workflow intact. Measure the feature-complete 0.9.5 baseline first and compare like-for-like workloads; distinguish cold start, cached start, organization switching, scope editor opening, trait selection, and tree pan/zoom.
+
+- Profile source enumeration, parsing, persistent cache loading and initial inspection; avoid unnecessary rescans and preserve explicit Rescan and stale-source detection.
+- Profile equipment catalogue construction and sprite decoding; reuse revision-scoped caches and load previews only when needed. Invalidate correctly on source, localization and asset changes.
+- Reduce redundant inspect calls, repeated data transfer, and full SVG redraws during selection, editing and switching. Coalesce obsolete requests without dropping valid edits.
+- Bound cache memory and handle errors, rapid navigation, multiple editor instances, and source changes safely.
+- Record reproducible baseline and final timings with the same environment and fixture sizes. Suggested real-workspace targets (not guarantees): cold load under 5 s; cached load under 2 s; organization switching under 500 ms; warm scope editor under 300 ms; selection under 100 ms; smooth pan/zoom near 60 FPS where hardware allows.
+- Run regression, host and Chromium tests; benchmark large MIO trees and preserve Draft, Undo/Redo, localization, routing, diagnostics and scope functionality. Report any unmet targets or unavailable real-workspace benchmarks.
+
+## 0.9.7 — Release Candidate
+
+Final verification after performance optimization, full MD workspace tests, game-side validation of representative organizations, documentation, installation/update testing, and regression fixes. No new major feature scope.
 
 ## Post-1.0.0 / on hold
 
 - Game Preview — graphical fidelity redesign deferred; visible disabled toolbar placeholder. Revisit using actual MD/HOI4 artwork and in-game visual comparison before enabling.
 
 - Advanced Dependencies — N-of-M graphical editing. Existing groups remain readable and Raw Code remains available. Revisit simple Parent Group interaction, multiple independent groups and multiline formatting.
-- Visual Trigger Editor (available/visible; verify scopes and identifiers against MD).
-- Visual Effect Editor (on_complete; MD cost and other effects).
-- AI Weight Editor and Trait Logic Overview.
+- Fully graphical Trigger Builder (available/visible and other conditions; verify scopes and identifiers against MD). Basic focused code editors are planned for 0.9.4.
+- Fully graphical Effect Builder (on_complete; MD cost and other effects). Basic focused code editors are planned for 0.9.4.
+- Advanced graphical AI Weight Editor and Trait Logic Overview. Basic ai_will_do code editing is planned for 0.9.4.
 - Developer Notes, Trait Description, Smart Modifier Suggestions.
 - Persistent Trait Template Library: deferred pending demonstrated need beyond Copy/Paste/Duplicate.
 
