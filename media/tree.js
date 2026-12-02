@@ -878,6 +878,13 @@ function scopeIcon(id){
 function scopeChip(id,click){
  const r=scopeRow(id),n=html(click?'button':'span',undefined,'scopeChip');n.append(scopeIcon(id),html('span',scopeName(r)));n.title=scopeTooltip(id);if(click)n.onclick=click;return n;
 }
+function scopeMioIcon(id){
+ const r=scopeRow(id),n=html('button',undefined,'scopeMioIcon');
+ n.type='button';n.dataset.scopeId=id;n.title=scopeTooltip(id);n.setAttribute('aria-label',scopeName(r)+' — '+id);n.setAttribute('aria-pressed',String(scopeFilter===id));n.append(scopeIcon(id));
+ n.onclick=()=>{scopeFilter=scopeFilter===id?'':id;refreshScopeVisuals();};
+ return n;
+}
+function scopeMioName(){return state?.info?.display_name||state?.org||'';}
 function requestScopeCatalogue(force=false){
  if(!state?.info)return;
  const revision=(state.info.scope_catalogue_revision||'')+':'+(state.locRevision??'');
@@ -888,9 +895,14 @@ function refreshScopeVisuals(){
  if(!state?.info)return;
  if(scopeOrg!==state.org){scopeOrg=state.org;scopeFilter='';}
  const ids=state.info.scope||[],orgAtoms=scopeAtoms(ids),header=$('organizationScope');
- const headerScroll=header.scrollLeft;header.replaceChildren();
- for(const id of ids){const n=scopeChip(id,()=>{scopeFilter=scopeFilter===id?'':id;refreshScopeVisuals();});n.setAttribute('aria-pressed',String(scopeFilter===id));header.append(n);}
- if(!ids.length)header.append(html('small','No equipment scope defined'));header.scrollLeft=headerScroll;
+ const focusedId=document.activeElement?.dataset.scopeId;header.replaceChildren();
+ // Bound the collapsed strip; every remaining entry is available in the full editor.
+ const maxIcons=8;
+ for(const id of ids.slice(0,maxIcons))header.append(scopeMioIcon(id));
+ if(ids.length>maxIcons){const more=html('button','+'+(ids.length-maxIcons),'scopeMioMore');more.title='View all '+ids.length+' MIO scope entries';more.setAttribute('aria-label',more.title);more.setAttribute('aria-haspopup','dialog');more.onclick=()=>openScopeEditor('organization');header.append(more);}
+ if(!ids.length)header.append(html('small','No equipment scope defined'));
+ if(focusedId)[...header.querySelectorAll('[data-scope-id]')].find(n=>n.dataset.scopeId===focusedId)?.focus({preventScroll:true});
+ $('editOrgScope').title='View and edit '+ids.length+' MIO equipment scope entries';
  $('editOrgScope').disabled=!!draft&&!draft.batch;
  const choices=[...new Set([...ids,...[...scopeRows.values()].filter(r=>r.verified&&r.atoms.length&&r.atoms.every(x=>orgAtoms.has(x))).map(r=>r.id)])];
  if(scopeFilter&&!choices.includes(scopeFilter))scopeFilter='';
@@ -924,16 +936,27 @@ function openScopeEditor(mode,targets=[]){
  if(mode==='traits'&&(!local.length||local.length>100||local.some(t=>!t?.editable||t.initial)))return;
  const initial=mode==='organization'?[...state.info.scope]:[...local[0].scope];
  const mixed=mode==='traits'&&local.some(t=>JSON.stringify(t.scope)!==JSON.stringify(initial));
- scopeContext={mode,targets,org:state.org,version:state.version,expectedScope:[...state.info.scope],expectedTraits:Object.fromEntries(local.map(t=>[t.id,[...t.scope]])),ids:new Set(mixed?[]:initial),mixed,inherit:mode==='traits'&&!mixed&&!initial.length,member:null,expanded:new Set(),collapsed:new Set(),limits:new Map(),expandAll:false};
+ scopeContext={mode,targets,opener:document.activeElement,org:state.org,version:state.version,expectedScope:[...state.info.scope],expectedTraits:Object.fromEntries(local.map(t=>[t.id,[...t.scope]])),ids:new Set(mixed?[]:initial),mixed,inherit:mode==='traits'&&!mixed&&!initial.length,member:null,expanded:new Set(),collapsed:new Set(),limits:new Map(),expandAll:false};
  $('scopeSearch').value='';$('scopeKind').value='all';$('scopeCompatible').checked=mode==='traits';$('scopeInherit').checked=scopeContext.inherit;
- $('scopeInheritLabel').hidden=$('scopeCompatibleLabel').hidden=mode==='organization';$('scopeTitle').textContent=mode==='organization'?'Organization Equipment Scope':'Trait Equipment Scope';
- $('scopeSubtitle').textContent=mode==='organization'?state.org:local.length===1?title(local[0]):local.length+' selected traits';
+ const isMio=mode==='organization',multiple=!isMio&&local.length>1;
+ scopeDialog.dataset.scopeTarget=isMio?'mio':'trait';
+ $('scopeInheritLabel').hidden=$('scopeCompatibleLabel').hidden=isMio;
+ $('scopeTargetType').textContent=isMio?'MIO':multiple?'MULTIPLE TRAITS':'TRAIT';
+ $('scopeTitle').textContent=isMio?'MIO Equipment Scope':multiple?'Bulk Trait Equipment Scope':'Trait Equipment Scope';
+ $('scopeSubtitle').textContent=isMio?scopeMioName():multiple?local.length+' selected traits':title(local[0]);
+ $('scopeSubtitle').title=isMio?state.org:local.map(t=>t.id).join(', ');
+ $('scopeParentMio').hidden=isMio;$('scopeParentMio').textContent='Parent MIO: '+scopeMioName();$('scopeParentMio').title=state.org;
+ $('scopeTargetList').hidden=!multiple;$('scopeTargetList').textContent=multiple?local.map(t=>title(t)).join(' · '):'';
+ $('scopeCatalogueLabel').textContent=isMio?'Complete MD Equipment Catalogue':'Equipment compatible with this MIO';
+ $('scopeStage').textContent=isMio?'Update MIO Scope':multiple?'Update '+local.length+' Trait Scopes':'Update Trait Scope';
+ $('scopeDraftHint').textContent=isMio?'Stages the MIO scope only. Apply All writes the source.':'Stages the selected trait scope only. Apply All writes the source.';
  scopeDialog.showModal();if(!scopeReady)requestScopeCatalogue(true);renderScopeEditor();$('scopeSearch').focus();
 }
 function renderScopeEditor(){
  const c=scopeContext;if(!scopeDialog.open||!c)return;
  const out=$('scopeRows'),sel=$('scopeSelected'),scroll=out.scrollTop,focused=document.activeElement?.getAttribute('aria-label');out.replaceChildren();sel.replaceChildren();
  const q=$('scopeSearch').value.trim().toLowerCase(),kind=$('scopeKind').value;
+ if(c.mode==='traits')$('scopeCatalogueLabel').textContent=$('scopeCompatible').checked?'Equipment compatible with this MIO':'All indexed equipment · incompatible entries disabled';
  let rows=[...scopeRows.values()];for(const id of c.ids)if(!scopeRows.has(id))rows.push(scopeRow(id));
  rows=rows.filter(r=>(kind==='all'||r.kinds.includes(kind))&&(!q||[r.id,r.label,scopeName(r),scopeSection(r),...r.kinds,r.domain,...(r.types||[])].some(x=>String(x).toLowerCase().includes(q)))&&(c.mode==='organization'||!$('scopeCompatible').checked||c.ids.has(r.id)||scopeSubset([r.id],c.expectedScope)));
  rows.sort((a,b)=>{const rank=r=>r.kinds.includes('group')?0:r.kinds.includes('category')?1:r.kinds.includes('archetype')?2:3;return rank(a)-rank(b)||a.label.localeCompare(b.label)||a.id.localeCompare(b.id);});
@@ -992,7 +1015,7 @@ $('editOrgScope').onclick=()=>openScopeEditor('organization');$('groupScope').on
 $('scopeClose').onclick=()=>scopeDialog.close();
 $('scopeStage').onclick=()=>{const c=scopeContext;if(!c||$('scopeStage').disabled||busy||state.org!==c.org||state.version!==c.version)return;
  const ids=c.inherit?[]:[...c.ids];scopeDialog.close();send('scopeEdit',{mode:c.mode,ids,targets:c.targets,expectedScope:c.expectedScope,expectedTraits:c.expectedTraits});};
-scopeDialog.addEventListener('close',()=>{scopeContext=null;});
+scopeDialog.addEventListener('close',()=>{const opener=scopeContext?.opener;scopeContext=null;if(!scopeDialog.open&&opener?.isConnected)opener.focus({preventScroll:true});});
 document.addEventListener('keydown',e=>{if(!scopeDialog.open)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();scopeDialog.close();}else if(!scopeDialog.contains(e.target))e.stopImmediatePropagation();},true);
 scopeDialog.addEventListener('keydown',e=>e.stopPropagation());
 window.addEventListener('message',e=>{

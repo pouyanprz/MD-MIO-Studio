@@ -1,4 +1,8 @@
-# MD MIO Studio 0.9.2 — Equipment Scope UI Polish
+# MD MIO Studio 0.9.3 — Compact Scope & Clear Edit Targets
+
+## Changes in 0.9.3
+
+The MIO equipment strip displays only compact, source-backed equipment icons. Hover or keyboard focus reveals the name and identifier; clicking an icon retains the existing equipment filter. Eight icons are visible at most, with an overflow button opening the full existing scope editor. MIO, single-trait and bulk-trait editing now have explicit titles, target names, parent MIO information and target-specific staging buttons. Show Scope continues to control only tree-card indicators. Catalogue, scope validation and Draft semantics are unchanged. Performance & Stability moves to 0.9.4.
 
 ## Changes in 0.9.2
 

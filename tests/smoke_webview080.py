@@ -155,8 +155,16 @@ with sync_playwright() as pw:
  assert page.locator('#scopeRows .scopeSection').count()>=3
  assert page.locator('#scopePrev').count()==0
  assert page.locator('#scope').count()==0
- assert page.locator('#organizationScope').evaluate('(n)=>getComputedStyle(n).flexWrap')=='nowrap'
- assert page.locator('#organizationScope').evaluate('(n)=>getComputedStyle(n).overflowY')=='hidden'
+ assert page.locator('#organizationScope').evaluate('(n)=>getComputedStyle(n).overflowX')=='visible'
+ assert page.locator('#organizationScope .scopeMioIcon').count()==1
+ assert page.locator('#organizationScope .scopeMioIcon').get_attribute('aria-label')=='Aviation — aviation'
+ assert page.locator('#organizationScope').inner_text() in ('','G','—')
+ assert page.locator('#scopeTitle').inner_text()=='MIO Equipment Scope'
+ assert page.locator('#scopeTargetType').inner_text()=='MIO'
+ assert page.locator('#scopeStage').inner_text()=='Update MIO Scope'
+ assert page.locator('#scopeParentMio').is_hidden()
+ assert page.locator('#scopeInheritLabel').is_hidden()
+ assert page.locator('#scopeCatalogueLabel').inner_text()=='Complete MD Equipment Catalogue'
  assert page.locator('#showScope').evaluate('(n)=>!!n.closest(".scopeBar")')
  assert page.locator('#scopeSearch').evaluate('(n)=>getComputedStyle(n).backgroundColor')=='rgb(51, 51, 51)'
  page.locator('#scopeCollapseAll').click();assert page.locator('#scopeRows details[open]').count()==0
@@ -168,6 +176,13 @@ with sync_playwright() as pw:
  assert page.locator('#scopeStage').is_disabled() and 'Would invalidate' in page.locator('#scopeFeedback').inner_text()
  page.keyboard.press('Escape');assert page.locator('#scopeDialog').is_hidden()
  page.locator('#editEquipment').click();assert page.locator('#scopeDialog').is_visible()
+ assert page.locator('#scopeTitle').inner_text()=='Trait Equipment Scope'
+ assert page.locator('#scopeTargetType').inner_text()=='TRAIT'
+ assert page.locator('#scopeSubtitle').inner_text()=='A'
+ assert page.locator('#scopeParentMio').is_visible()
+ assert page.locator('#scopeParentMio').inner_text()=='Parent MIO: ORG'
+ assert page.locator('#scopeStage').inner_text()=='Update Trait Scope'
+ assert page.locator('#scopeInheritLabel').is_visible()
  page.locator('#scopeExpandAll').click();assert page.locator('#scopeRows input[aria-label="frame"]').is_checked()
  assert page.locator('#scopeRows input[aria-label="ship"]').count()==0
  page.locator('#scopeCompatible').uncheck();page.locator('#scopeExpandAll').click();assert page.locator('#scopeRows input[aria-label="ship"]').is_disabled()
@@ -184,6 +199,25 @@ with sync_playwright() as pw:
  assert page.locator('.node[data-id="B"].scopeDim').count()==1 and page.locator('.node[data-id="C"].scopeDim').count()==0
  page.locator('#scopeFilter').select_option('');page.locator('#showScope').uncheck();assert page.locator('.scopeCardIcons').count()==0
  page.locator('#editEquipment').click();page.locator('#scopeInherit').check();page.locator('#scopeStage').click();req=last('batchStage');assert req['ids']==[]
+ # The icon strip remains present independently of Show Scope and opens the complete editor.
+ state(scoped_info,'A');assert page.locator('#organizationScope .scopeMioIcon').count()==1
+ page.locator('#organizationScope .scopeMioIcon').click();assert page.locator('#scopeFilter').input_value()=='aviation'
+ page.locator('#organizationScope .scopeMioIcon').click();assert page.locator('#scopeFilter').input_value()==''
+ # All scopes remain available via the compact overflow button.
+ wide_info={**scoped_info,'scope':['aviation','frame','rotor','model_1','fighter','helicopter','ship','naval','fixture_extra']}
+ state(wide_info,'A');assert page.locator('#organizationScope .scopeMioIcon').count()==8
+ assert page.locator('#organizationScope .scopeMioMore').inner_text()=='+1'
+ page.locator('#organizationScope .scopeMioMore').click();assert page.locator('#scopeTitle').inner_text()=='MIO Equipment Scope'
+ assert page.locator('#scopeSelected .scopeSelectedRow').count()==9
+ page.keyboard.press('Escape');assert page.locator('#scopeDialog').is_hidden()
+ state(scoped_info,'A')
+ node('A').click();node('B').click(modifiers=['Control']);page.locator('#groupScope').click()
+ assert page.locator('#scopeTitle').inner_text()=='Bulk Trait Equipment Scope'
+ assert page.locator('#scopeStage').inner_text()=='Update 2 Trait Scopes'
+ assert 'A' in page.locator('#scopeTargetList').inner_text() and 'B' in page.locator('#scopeTargetList').inner_text()
+ assert page.locator('#scopeParentMio').inner_text()=='Parent MIO: ORG'
+ page.keyboard.press('Escape');assert page.locator('#scopeDialog').is_hidden()
+ page.locator('#tree').focus();page.keyboard.press('Escape')
  state(info,'A')
  # Smart routing: unrelated blocker changes an edge during a snapped drag.
  routing_source='''ORG = {

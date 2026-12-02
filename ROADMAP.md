@@ -8,9 +8,10 @@
 - 0.9.0: Diagnostics & Validation, indexed workspace audit, severity filters and source navigation.
 - 0.9.1: Visual Equipment Scope Management.
 - 0.9.2: Equipment Scope UI Polish.
-- 0.9.3: Performance & Stability.
-- 0.9.4: Release Candidate, full MD testing and documentation.
-- 0.9.5: Production Cleanup (retain history, tests and user drafts).
+- 0.9.3: Compact Scope & Clear Edit Targets.
+- 0.9.4: Performance & Stability.
+- 0.9.5: Release Candidate, full MD testing and documentation.
+- 0.9.6: Production Cleanup (retain history, tests and user drafts).
 - 1.0.0: Official release / VS Code Marketplace and update workflow.
 
 ## Post-1.0.0 / on hold

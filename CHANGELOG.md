@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.3 — Compact Scope & Clear Edit Targets
+
+- Compact icon-only MIO scope strip with tooltip and full-editor overflow; preserve equipment filtering.
+- Clearly distinguish MIO, single-trait and bulk-trait edit targets, with parent MIO, target-specific staging buttons and catalogue context.
+- Preserve Show Scope, indexed equipment artwork, compatibility checks and Draft workflow.
+- Move Performance & Stability to 0.9.4.
+
 ## 0.9.2 — Equipment Scope UI Polish
 
 - Separate horizontal organization equipment strip and scope controls from the tree toolbar.
