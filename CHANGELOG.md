@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.9.3 — Compact Scope & Clear Edit Targets
+
+- Compact icon-only MIO scope strip with tooltip and full-editor overflow; preserve equipment filtering.
+- Clearly distinguish MIO, single-trait and bulk-trait edit targets, with parent MIO, target-specific staging buttons and catalogue context.
+- Preserve Show Scope, indexed equipment artwork, compatibility checks and Draft workflow.
+- Move Performance & Stability to 0.9.4.
+
+## 0.9.2 — Equipment Scope UI Polish
+
+- Separate horizontal organization equipment strip and scope controls from the tree toolbar.
+- Remove duplicate inspector scope tags; improve readable labels and theme-aware search.
+- Replace fixed catalogue pages with expandable source-kind/domain sections, search and Show More.
+- Use indexed containing-group artwork for missing individual sprites, explicitly labelled as fallback.
+- Move Performance & Stability to 0.9.3; use a unique three-component VSIX version.
+
 ## 0.9.1 — Visual Equipment Scope Management
 
 - Source-indexed equipment, archetypes, declared categories and groups; resolve indexed MIO equipment sprites.

@@ -66,11 +66,20 @@ def catalogue(cat):
     for k in sorted(set(idx['atoms'])|set(cat.groups)):
         m=idx['meta'].get(k,{})
         kinds=(['group'] if k in cat.groups else [])+(['category'] if k in idx['categories'] else [])+([m['kind']] if m else ['equipment'] if k in cat.equipment and k not in idx['categories'] else [])
-        # Resolve only a sprite actually indexed from source; never manufacture artwork.
-        refs=[('GFX_military_industrial_organization_'+k,'exact'),('GFX_'+k,'exact')]
+        # Exact source sprite first, then a proven declared group membership,
+        # then an ordinary equipment model's archetype. Group art is labelled
+        # as such, never presented as an exact equipment texture.
+        refs=[('GFX_military_industrial_organization_'+k,'exact',''),('GFX_'+k,'exact','')]
+        member_key=m.get('archetype') if m.get('kind')=='equipment' and m.get('archetype') else k
+        groups=sorted((g for g,items in cat.groups.items() if k in items or member_key in items),
+                      key=lambda g:(len(cat.groups[g]),g))
+        if k not in cat.groups and k not in idx['categories']:
+            for g in groups:
+                refs.extend([('GFX_military_industrial_organization_'+g,'group',g),('GFX_'+g,'group',g)])
         if m.get('archetype') and not m.get('duplicate'):
-            a=m['archetype'];refs.extend([('GFX_military_industrial_organization_'+a,'archetype'),('GFX_'+a,'archetype')])
-        icon,origin=next(((s,o) for s,o in refs if s in cat.icon_paths),('',''))
+            a=m['archetype'];refs.extend([('GFX_military_industrial_organization_'+a,'archetype',''),('GFX_'+a,'archetype','')])
+        available=[(sprite,origin,group) for sprite,origin,group in refs if sprite in cat.icon_paths]
+        icon,origin,icon_group=next((v for v in available if cat.texture_file(v[0])),available[0] if available else ('','',''))
         if icon and icon not in previews:
             p=cat.icon_preview(icon);d=p.get('data','')
             if d and len(d)>remaining:p={'status':'preview budget reached','path':p.get('path','')}
@@ -78,7 +87,7 @@ def catalogue(cat):
             previews[icon]=p
         rows.append({'id':k,'label':cat.loc.get(k,k),'kinds':kinds,'domain':idx['inherited'](k,'interface') or '',
             'types':idx['inherited'](k,'types'),'members':cat.groups.get(k,sorted(idx['categories'].get(k,[]))),
-            'atoms':sorted(expand(cat,[k])),'verified':verified(cat,k),'sprite':icon,'iconOrigin':origin,
+            'atoms':sorted(expand(cat,[k])),'verified':verified(cat,k),'sprite':icon,'iconOrigin':origin,'iconGroup':icon_group,
             'source':m.get('source') or cat.equipment.get(k,'')})
     return {'rows':rows,'previews':previews,'fingerprint':cat.fingerprint,
             'note':'Static declared equipment, archetypes, categories and groups. Generated variants and runtime game matching are not simulated.'}
