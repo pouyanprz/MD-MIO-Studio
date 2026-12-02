@@ -3,6 +3,7 @@ import json, sys, pathlib, re, math
 from functools import lru_cache
 from game_preview085 import game_preview_assets
 from diagnostics090 import report as diagnostic_report, audit as diagnostic_audit
+from scope091 import catalogue as scope_catalogue, scope_edit
 from group080 import group_move, group_delete, group_paste, raw_checked, raw_options
 from edit060 import edit_trait, catalogue_rows, localized_entries, patch_loc, unescape_loc, multiline_block, source_eol, field_indent, insert_fields, modifier_value, validate_typed_changes
 from core import Catalogue, parse, children, inspect, patch_trait, balance, get, val, words, BONUS
@@ -162,6 +163,7 @@ def run(req, cat):
     op=req['op']
     if op=='scan': return cat.scan(req['root'],req.get('game_root'),req.get('cache_path'),req.get('full',False))
     if op=='catalog': return cat.summary()
+    if op=='scope_catalogue': return scope_catalogue(cat)
     if op=='game_preview_assets': return game_preview_assets(cat)
     if op=='diagnostic_audit': return diagnostic_audit(cat,req.get('source',''),req.get('text'),req.get('loc_overrides'))
     if op=='loc_files': return sorted(cat.loc_files)
@@ -208,6 +210,9 @@ def run(req, cat):
         try:info['diagnostics']=diagnostic_report(fragment,info,cat,True,req.get('loc_overrides'))
         except (ValueError,RecursionError,TypeError,KeyError,OverflowError) as e:info['diagnostics']={'issues':[{'severity':'warning','category':'Catalogue','code':'diagnostic_failed','message':'Diagnostics incomplete: '+str(e),'organization':info['id']}],'counts':{'error':0,'warning':1,'info':0},'incomplete':True}
         return info
+    if op=='scope_edit':
+        changed=scope_edit(fragment,info,cat,req)
+        return {'text':text[:n.start]+changed+text[n.end:]}
     if op=='raw_options':return raw_options(fragment,info,cat,req)
     if op in ('raw_validate','raw_edit'):
         changed,after=raw_checked(fragment,info,cat,req)

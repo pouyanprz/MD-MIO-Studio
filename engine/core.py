@@ -53,11 +53,11 @@ BONUS=('equipment_bonus','production_bonus','organization_modifier')
 class Catalogue:
     def __init__(self): self.reset()
     def reset(self):
-        self.org={}; self.equipment={}; self.groups={}; self.categories={}; self.icons={}; self.icon_paths={}; self.icon_cache={}; self.icon_file_cache={}; self.game_root=None; self.mods={}; self.samples=collections.defaultdict(list); self.loc={}; self.loc_files={}; self.loc_sources={}; self.mio_icons=set(); self.errors=[]; self.files=0; self.fingerprint=''; self.asset_root=None; self.scan_stats={}
+        self.org={}; self.equipment={}; self.equipment_meta={}; self.scope_index_cache=None; self.groups={}; self.categories={}; self.icons={}; self.icon_paths={}; self.icon_cache={}; self.icon_file_cache={}; self.game_root=None; self.mods={}; self.samples=collections.defaultdict(list); self.loc={}; self.loc_files={}; self.loc_sources={}; self.mio_icons=set(); self.errors=[]; self.files=0; self.fingerprint=''; self.asset_root=None; self.scan_stats={}
     # Cache only parsed source contributions, never executable data or edits. A file's
     # stat signature is checked on every scan, including additions/deletions.
-    CACHE_SCHEMA=2
-    CACHE_FIELDS=('org','equipment','groups','categories','icons','icon_paths','mods','samples','loc_files')
+    CACHE_SCHEMA=3
+    CACHE_FIELDS=('org','equipment','equipment_meta','groups','categories','icons','icon_paths','mods','samples','loc_files')
     SOURCE_DIRS={'organizations','equipment','equipment_groups','technologies','modifiers','interface','localisation','localization'}
     def _index_input(self,path,b):
         self.files+=1; s=b.decode('utf-8-sig',errors='replace'); low=path.lower()
@@ -101,7 +101,9 @@ class Catalogue:
             for n in ns:
                 if n.key in ('equipments','duplicate_archetypes'):
                     for e in children(n):
-                        if e.key: self.equipment[e.key]=path
+                        if e.key:
+                            from scope091 import metadata
+                            self.equipment[e.key]=path; self.equipment_meta[e.key]=metadata(e,n.key,path)
         elif '/technologies/' in '/'+low:
             for n in walk(ns):
                 if n.key=='categories':
@@ -119,7 +121,7 @@ class Catalogue:
                 if k in self.icons or k in self.mio_icons or 'mio' in k.lower() or 'military_industrial_organization' in tex.lower():
                     self.icon_paths.setdefault(k,tex);self.icons.setdefault(k,data['icons'][k])
             return
-        for k in ('equipment','groups','categories','icons','icon_paths','mods'):getattr(self,k).update(data[k])
+        for k in ('equipment','equipment_meta','groups','categories','icons','icon_paths','mods'):getattr(self,k).update(data[k])
         for k,v in data['org'].items():self.org[k]={**v,'tokens':set(v['tokens'])}
         for k,v in data['samples'].items():self.samples[k].extend(v)
         from edit060 import unescape_loc
@@ -187,6 +189,8 @@ class Catalogue:
             for p in sorted(set((self.game_root/'interface').glob('*.gfx')) | set((self.game_root/'interface'/'military_industrial_organization').rglob('*.gfx'))):
                 process('game:'+p.relative_to(self.game_root).as_posix(),p,lambda p=p:((str(p),p.read_bytes()),),True)
         self.fingerprint=h.hexdigest()
+        from scope091 import finalize
+        finalize(self)
         # Reuse unchanged entries on subsequent launches. Best effort, atomic writes.
         if cache and (misses or set(records)!=set(cached) or full or not cache.exists()):
             tmp=None
@@ -233,21 +237,15 @@ class Catalogue:
                 except Exception:result['status']='Texture decode failed'
         self.icon_cache[key]=result;return result
     def decorate(self,info):
-        info['display_name']=self.loc.get(info['name'],info['name'])
+        info['display_name']=self.loc.get(info['name'],info['name']);info['scope_catalogue_revision']=self.fingerprint
         for h in info.get('headers',[]): h['label']=self.loc.get(h['text'],h['text']); h['localized']=h['text'] in self.loc; h['loc_sources']=self.loc_sources.get(h['text'],[])
         for t in info['traits']:
             key=t['name']; t['localized']=key in self.loc; t['display_name']=self.loc.get(key,key);t['description']=self.loc.get(key+'_desc',''); t['loc_sources']=self.loc_sources.get(key,[]); t['desc_sources']=self.loc_sources.get(key+'_desc',[]);t['preview']=self.icon_preview(t['icon'])
         return info
     def summary(self): return {'files':self.files,'organizations':len(self.org),'equipment':len(self.equipment),'groups':len(self.groups),'categories':len(self.categories),'icons':len(self.icons),'modifiers':len(self.mods),'localization':len(self.loc),'errors':self.errors,'fingerprint':self.fingerprint,**self.scan_stats}
     def expand(self,items):
-        out=set()
-        def add(x,seen):
-            if x in seen:return
-            if x in self.groups:
-                for y in self.groups[x]:add(y,seen|{x})
-            else:out.add(x)
-        for x in items:add(x,set())
-        return out
+        from scope091 import expand
+        return expand(self,items)
     def resolve(self,text,stack=(),parsed=None):
         n=parsed if parsed is not None else parse(text)[0]; a=children(n); inherited=[]; warnings=[]
         for x in a:

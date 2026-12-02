@@ -6,9 +6,10 @@
 - 0.8.6: Game Preview On Hold; retain implementation without activating it.
 - 0.8.7: Smart Connection Routing (merged; visual-only; Classic / Smart).
 - 0.9.0: Diagnostics & Validation, indexed workspace audit, severity filters and source navigation.
-- 0.9.1: Performance & Stability.
-- 0.9.2: Release Candidate, full MD testing and documentation.
-- 0.9.3: Production Cleanup (retain history, tests and user drafts).
+- 0.9.1: Visual Equipment Scope Management.
+- 0.9.2: Performance & Stability.
+- 0.9.3: Release Candidate, full MD testing and documentation.
+- 0.9.4: Production Cleanup (retain history, tests and user drafts).
 - 1.0.0: Official release / VS Code Marketplace and update workflow.
 
 ## Post-1.0.0 / on hold

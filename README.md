@@ -1,4 +1,8 @@
-# MD MIO Studio 0.9.0 — Diagnostics & Validation
+# MD MIO Studio 0.9.1 — Visual Equipment Scope Management
+
+## Changes in 0.9.1
+
+Edit organization equipment and local trait scopes in the visual catalogue. Indexed equipment, archetypes, declared type categories and groups are distinct; group members and exact IDs are visible. Organization scope is shown above the tree; optional trait icon overlays and an independent equipment filter preserve the layout. Sprite previews use indexed MD/HOI4 artwork where available and labelled placeholders otherwise. Bulk scope edits stage atomically through the existing Draft workflow. Narrowing organization scope is blocked if effective trait restrictions would fall outside it. Existing complex include overrides require source editing. Static coverage cannot evaluate generated variants or runtime matching.
 
 Private development tool for Millennium Dawn. Existing extension identifier: `local-development.md-mio-studio`. Install the versioned VSIX and reload VS Code. Requires Python 3.10+ and Pillow for DDS/TGA previews. Use a trusted local MD workspace. No AI writes or MCP integration are implemented; manual Modifier Suggestions remain disabled.
 
