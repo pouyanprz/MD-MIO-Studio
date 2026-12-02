@@ -26,6 +26,15 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual(by['aviation']['members'],['airframe','cas_frame','rotor'])
         self.assertEqual(by['airframe']['sprite'],'GFX_military_industrial_organization_airframe')
         self.assertEqual(by['model_1']['iconOrigin'],'archetype')
+    def test_group_sprite_fallback(self):
+        self.cat.icon_paths['GFX_aviation']='gfx/interface/mio/aviation.dds'
+        self.cat.icons['GFX_aviation']='fixture.gfx'
+        by={r['id']:r for r in run({'op':'scope_catalogue'},self.cat)['rows']}
+        self.assertEqual(by['cas_frame']['sprite'],'GFX_aviation')
+        self.assertEqual(by['cas_frame']['iconOrigin'],'group')
+        self.assertEqual(by['cas_frame']['iconGroup'],'aviation')
+        self.assertEqual(by['airframe']['iconOrigin'],'exact')
+        self.assertEqual(by['aviation']['iconOrigin'],'exact')
     def test_edits_atomic(self):
         changed=self.call('organization',['mixed'])
         self.assertEqual(inspect(changed,self.cat)['scope'],['mixed'])

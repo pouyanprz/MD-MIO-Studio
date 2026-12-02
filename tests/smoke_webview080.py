@@ -150,18 +150,27 @@ with sync_playwright() as pw:
  req=last('scopeCatalogue');assert req
  dispatch({'type':'scopeCatalogue','request':req['request'],'data':run({'op':'scope_catalogue'},cat)})
  assert page.locator('#scopeDialog').is_visible()
- assert page.locator('#scopeRows input[aria-label="ship"]').is_enabled()
+ page.locator('#scopeExpandAll').click();assert page.locator('#scopeRows input[aria-label="ship"]').is_enabled()
  assert page.locator('#scopeRows input[aria-label="aviation"]').is_checked()
- page.locator('#scopeRows .scopeOption').filter(has_text='aviation').get_by_role('button',name='Members').click()
- assert 'frame' in page.locator('#scopeMembers').inner_text() and 'rotor' in page.locator('#scopeMembers').inner_text()
+ assert page.locator('#scopeRows .scopeSection').count()>=3
+ assert page.locator('#scopePrev').count()==0
+ assert page.locator('#scope').count()==0
+ assert page.locator('#organizationScope').evaluate('(n)=>getComputedStyle(n).flexWrap')=='nowrap'
+ assert page.locator('#organizationScope').evaluate('(n)=>getComputedStyle(n).overflowY')=='hidden'
+ assert page.locator('#showScope').evaluate('(n)=>!!n.closest(".scopeBar")')
+ assert page.locator('#scopeSearch').evaluate('(n)=>getComputedStyle(n).backgroundColor')=='rgb(51, 51, 51)'
+ page.locator('#scopeCollapseAll').click();assert page.locator('#scopeRows details[open]').count()==0
+ page.locator('#scopeSearch').fill('ship');assert page.locator('#scopeRows input[aria-label="ship"]').is_visible();page.locator('#scopeSearch').fill('');page.locator('#scopeExpandAll').click()
+ page.locator('#scopeRows .scopeOption').filter(has_text='Aviation').get_by_role('button',name='Members').click()
+ assert 'Frame' in page.locator('#scopeMembers').inner_text() and 'Rotor' in page.locator('#scopeMembers').inner_text()
  page.locator('#scopeRows input[aria-label="aviation"]').uncheck()
  page.locator('#scopeRows input[aria-label="ship"]').check()
  assert page.locator('#scopeStage').is_disabled() and 'Would invalidate' in page.locator('#scopeFeedback').inner_text()
  page.keyboard.press('Escape');assert page.locator('#scopeDialog').is_hidden()
  page.locator('#editEquipment').click();assert page.locator('#scopeDialog').is_visible()
- assert page.locator('#scopeRows input[aria-label="frame"]').is_checked()
+ page.locator('#scopeExpandAll').click();assert page.locator('#scopeRows input[aria-label="frame"]').is_checked()
  assert page.locator('#scopeRows input[aria-label="ship"]').count()==0
- page.locator('#scopeCompatible').uncheck();assert page.locator('#scopeRows input[aria-label="ship"]').is_disabled()
+ page.locator('#scopeCompatible').uncheck();page.locator('#scopeExpandAll').click();assert page.locator('#scopeRows input[aria-label="ship"]').is_disabled()
  page.locator('#scopeRows input[aria-label="frame"]').uncheck()
  page.locator('#scopeRows input[aria-label="model_1"]').check();assert page.locator('#scopeStage').is_enabled()
  page.locator('#scopeStage').click();req=last('batchStage');assert req['action']=='scopeEdit' and req['ids']==['model_1'] and req['targets']==['A']
