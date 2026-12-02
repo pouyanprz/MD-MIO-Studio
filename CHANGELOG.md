@@ -6,7 +6,7 @@
 - Trait Logic: focused source-block editors for availability, visibility, completion effects, AI weight and special background value.
 - New MIO: stage a unique organization in the active existing source file with explicit Allowed and verified scope, plus English localization, then select it after atomic Apply All.
 - Label inherited and overridden fields, protect complex includes, preserve Draft history and review.
-- Initial bonuses currently use validated focused code editing; graphical modifier controls and special visual styling require follow-up verification.
+- Add source-backed initial modifier add/set/remove controls and raw block editing; show documented golden special trait background and keep review/selection outlines separate.
 
 ## 0.9.3 — Compact Scope & Clear Edit Targets
 

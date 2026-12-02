@@ -290,7 +290,7 @@ def inspect(text,cat):
                 ids=words(children(pp),'traits'); need=number(val(children(pp),'num_parents_needed','1'),1); rule.append({'tokens':ids,'needed':need,'kind':'parent'}); parents+=ids
         if not token:errors.append('Trait missing token')
         if token in by:errors.append('Duplicate trait: '+token)
-        t={'id':token,'name':val(a,'name',token),'icon':val(a,'icon'),'x':number(val(children(p),'x')) if p else 0,'y':number(val(children(p),'y')) if p else 0,'relative':val(a,'relative_position_id'),'parents':parents,'rules':rule,'exclusive':words(a,'mutually_exclusive'),'scope':words(a,'limit_to_equipment_type'),'bonuses':{},'initial':n.key=='initial_trait','editable':any(n is x for x in direct),'start':n.start,'end':n.end,'conditional':bool(get(a,'available') or get(a,'visible'))}
+        t={'id':token,'name':val(a,'name',token),'icon':val(a,'icon'),'x':number(val(children(p),'x')) if p else 0,'y':number(val(children(p),'y')) if p else 0,'relative':val(a,'relative_position_id'),'parents':parents,'rules':rule,'exclusive':words(a,'mutually_exclusive'),'scope':words(a,'limit_to_equipment_type'),'bonuses':{},'initial':n.key=='initial_trait','editable':any(n is x for x in direct),'start':n.start,'end':n.end,'conditional':bool(get(a,'available') or get(a,'visible')),'special_background':val(a,'special_trait_background')=='yes'}
         t['raw']=text[n.start:n.end] if t['editable'] else ''
         if t['scope'] and not cat.expand(t['scope'])<=scope_exp: errors.append(token+': scope outside organization equipment')
         if t['icon'] and t['icon'] not in cat.icons: notices.append(token+': unverified icon '+t['icon'])

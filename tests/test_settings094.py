@@ -25,6 +25,7 @@ class SettingsTest(unittest.TestCase):
     def test_trait_logic(self):
         out=self.edit({'on_complete':{'expected':None,'value':'{ fixture_effect = yes }'},'special_trait_background':{'expected':None,'value':'yes'}},'trait','A')
         self.assertIn('special_trait_background = yes',out)
+        self.assertTrue(inspect(out.strip(),self.cat)['traits'][0]['special_background'])
         self.assertIn('fixture_effect = yes',out)
         self.assertIn('equipment_type = { eq }',out)
     def test_inheritance(self):
@@ -35,6 +36,15 @@ class SettingsTest(unittest.TestCase):
         out=self.edit({'task_capacity':{'expected':None,'value':'5'}})
         self.assertEqual(inspect(out,self.cat)['capacity'],'5')
         self.assertIn('include = BASE',out)
+    def test_initial_modifier_reuses_writer(self):
+        req={'op':'settings_initial_modifier','raw':'{ }','action':'add','block':'organization_modifier','key':'military_industrial_organization_task_capacity','value':'2'}
+        out=run(req,self.cat)
+        self.assertIn('military_industrial_organization_task_capacity = 2',out['raw'])
+        self.assertEqual(out['rows'][0]['value'],'2')
+        with self.assertRaises(ValueError):run({**req,'action':'set','raw':out['raw'],'value':'2.5'},self.cat)
+        changed=run({**req,'action':'set','raw':out['raw'],'value':'3'},self.cat)
+        self.assertEqual(changed['rows'][0]['value'],'3')
+        self.assertEqual(run({**req,'action':'remove','raw':changed['raw']},self.cat)['rows'],[])
     def test_create(self):
         req={'op':'create_org','text':self.text,'token':'NEW','fields':{'allowed':'{ always = yes }','equipment_type':'{ eq }','research_categories':'{ CAT_fixture }','icon':'GFX_fixture'}}
         out=run(req,self.cat)['text']

@@ -4,7 +4,7 @@ from functools import lru_cache
 from game_preview085 import game_preview_assets
 from diagnostics090 import report as diagnostic_report, audit as diagnostic_audit
 from scope091 import catalogue as scope_catalogue, scope_edit
-from settings094 import settings_details, settings_edit, create_org
+from settings094 import settings_details, settings_edit, create_org, options as settings_options, initial_modifier
 from group080 import group_move, group_delete, group_paste, raw_checked, raw_options
 from edit060 import edit_trait, catalogue_rows, localized_entries, patch_loc, unescape_loc, multiline_block, source_eol, field_indent, insert_fields, modifier_value, validate_typed_changes
 from core import Catalogue, parse, children, inspect, patch_trait, balance, get, val, words, BONUS
@@ -165,6 +165,12 @@ def run(req, cat):
     if op=='scan': return cat.scan(req['root'],req.get('game_root'),req.get('cache_path'),req.get('full',False))
     if op=='catalog': return cat.summary()
     if op=='scope_catalogue': return scope_catalogue(cat)
+    if op=='settings_options': return settings_options(cat)
+    if op=='settings_initial_modifier': return initial_modifier(req,cat)
+    if op=='settings_icon_preview':
+        key=req.get('icon')
+        if key not in cat.icons:raise ValueError('Unverified icon')
+        return cat.icon_preview(key)
     if op=='game_preview_assets': return game_preview_assets(cat)
     if op=='diagnostic_audit': return diagnostic_audit(cat,req.get('source',''),req.get('text'),req.get('loc_overrides'))
     if op=='loc_files': return sorted(cat.loc_files)

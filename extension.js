@@ -215,14 +215,14 @@ function activate(context){
       if(!fresh&&!old&&existing.length&&await vscode.window.showWarningMessage('Update this localization key in every reference?','Apply','Cancel')!=='Apply')throw new Error('Localization edit canceled');
       const plans=await locPlans({[key]:name.trim()},{[key]:old?.key===key?[old.path]:sources},old?.path||locPrefs[org]||'',[key,...(draftInfo?.traits||navigationInfo?.traits||[]).map(t=>t.name)],next.locations);
       if(!plans)throw new Error('Localization staging canceled');
-      for(const plan of plans){const rel=relativeLoc(plan.d);next.locations[rel]={base:next.locations[rel]?.base||digest(plan.d.getText()),next:plan.next};next.mioLoc={key,name:name.trim(),path:rel,fresh:fresh||!!old?.fresh};}
+      for(const plan of plans){const rel=relativeLoc(plan.d);next.locations[rel]={base:next.locations[rel]?.base||digest(plan.d.getText()),next:plan.next};next.mioLoc={key,name:name.trim(),path:rel,fresh:fresh||!existing.length||!!old?.fresh};}
     }
     async function batchStage(m,text,unchanged){
       if(draft&&!draft.batch)throw new Error('Apply or discard the draft from 0.7.6 before starting unified editing');
       if(draft)await draftCheckBase();
       if(pendingInput&&pendingInput.base!==digest(text))throw new Error('Source changed since input was entered; discard the pending input to continue');
       const previous=draft;const next=draft?snapshot(draft):newBatch(text,m.trait);
-      const action=m.action;if(action==='advanced_parent')throw new Error('N-of-M graphical editing is on hold; use Raw Code');const fields={text:next.text,organization:org,trait:String(m.trait)},info=await engine.call('inspect',fields),t=info.traits.find(t=>t.id===m.trait);let result;delete next.lastHeading;
+      const action=m.action;if(previous?.newMio)throw new Error('Apply, undo or discard the staged new MIO before editing other items');if(action==='advanced_parent')throw new Error('N-of-M graphical editing is on hold; use Raw Code');const fields={text:next.text,organization:org,trait:String(m.trait)},info=await engine.call('inspect',fields),t=info.traits.find(t=>t.id===m.trait);let result;delete next.lastHeading;
       if(action==='mioSettings'||action==='traitLogic'){
         const mode=action==='mioSettings'?'organization':'trait';
         if(mode==='trait'&&(!t?.editable||t.initial))throw new Error('Select local non-initial trait');
@@ -521,8 +521,15 @@ function activate(context){
       if(m.type==='uiPrefs'){
         const next={...uiPrefs};if(typeof m.showScope==='boolean')next.showScope=m.showScope;if(typeof m.diagnosticMarkers==='boolean')next.diagnosticMarkers=m.diagnosticMarkers;if(['classic','smart'].includes(m.routingMode))next.routingMode=m.routingMode;if(typeof m.reviewColors==='boolean')next.reviewColors=m.reviewColors;if(Number.isInteger(m.rawHeight))next.rawHeight=Math.max(140,Math.min(420,m.rawHeight));uiPrefs=next;await context.workspaceState.update(uiKey,uiPrefs);return;
       }
+      if(m.type==='settingsInitial'||m.type==='settingsIcon'){
+        try{
+          if(m.org!==org||m.version!==doc.version)throw new Error('Source changed; reopen settings');
+          const data=m.type==='settingsInitial'?await engine.call('settings_initial_modifier',{raw:m.raw,action:m.action,block:m.block,key:m.key,value:m.value}):await engine.call('settings_icon_preview',{icon:m.icon});
+          if(!dead)send({type:m.type,request:m.request,data});
+        }catch(e){if(!dead)send({type:m.type,request:m.request,error:e.message});}return;
+      }
       if(m.type==='settingsDetails'){
-        try{if(m.org!==org||m.version!==doc.version||pendingInput)throw new Error('Source changed; reopen settings');const data=await engine.call('settings_details',{text:draft?.batch?draft.text:doc.getText(),organization:org,mode:m.mode,trait:m.trait});if(draft?.mioLoc?.key===data.nameKey)data.name=draft.mioLoc.name;if(!dead)send({type:'settingsDetails',request:m.request,data});}catch(e){if(!dead)send({type:'settingsDetails',request:m.request,error:e.message});}return;
+        try{if(m.org!==org||m.version!==doc.version||pendingInput)throw new Error('Source changed; reopen settings');const data=m.mode==='new'?await engine.call('settings_options',{}):await engine.call('settings_details',{text:draft?.batch?draft.text:doc.getText(),organization:org,mode:m.mode,trait:m.trait});if(draft?.mioLoc?.key===data.nameKey)data.name=draft.mioLoc.name;if(!dead)send({type:'settingsDetails',request:m.request,data});}catch(e){if(!dead)send({type:'settingsDetails',request:m.request,error:e.message});}return;
       }
       if(m.type==='scopeCatalogue'){
         try{const data=await engine.call('scope_catalogue',{});if(!dead)send({type:'scopeCatalogue',request:m.request,data});}catch(e){if(!dead)send({type:'scopeCatalogue',request:m.request,error:e.message});}return;

@@ -1,7 +1,7 @@
 """Conservative source-span settings edits. Runtime trigger/effect semantics are not evaluated."""
 import re
 from core import parse, children, get, val, words, inspect, BONUS
-from edit060 import ident, source_eol, field_indent, modifier_value, validate_typed_changes
+from edit060 import ident, source_eol, field_indent, modifier_value, validate_typed_changes, edit_trait, multiline_block
 from scope091 import verified
 
 ORG_FIELDS=('name','icon','background','task_capacity','research_bonus','research_categories','allowed','available','visible','initial_trait','ai_will_do','on_design_team_assigned_to_tech','on_design_team_assigned_to_variant','on_industrial_manufacturer_assigned','on_tech_research_cancelled','on_tech_research_completed','on_industrial_manufacturer_unassigned')
@@ -30,6 +30,22 @@ def source_fields(raw,cat,seen=()):
     for k,v in local_fields(raw,ORG_FIELDS).items():
         out[k]={'value':v,'origin':'overridden' if k in out else 'local','source':n.key}
     return out
+def options(cat):
+    org_icons=set()
+    for data in cat.org.values():
+        try:
+            icon=val(children(root(data['text'])),'icon')
+            if icon in cat.icons:org_icons.add(icon)
+        except (ValueError,TypeError):continue
+    return {'research':sorted(cat.categories),'researchLabels':{k:cat.loc.get(k,k) for k in cat.categories},
+            'icons':sorted(org_icons or (cat.mio_icons & set(cat.icons))),
+            'modifiers':{block:sorted(k.split(':',1)[1] for k in cat.mods if k.startswith(block+':')) for block in BONUS}}
+def complex_inheritance(raw,cat,seen=()):
+    n=root(raw);ns=children(n)
+    if n.key in seen or any(x.key in COMPLEX for x in ns):return True
+    refs=[val([x],'include') for x in ns if x.key=='include']
+    return len(refs)>1 or any(k not in cat.org or complex_inheritance(cat.org[k]['text'],cat,seen+(n.key,)) for k in refs)
+
 def settings_details(raw,info,cat,mode,trait=None):
     if mode=='trait':
         t=next((x for x in info['traits'] if x['id']==trait),None)
@@ -40,10 +56,8 @@ def settings_details(raw,info,cat,mode,trait=None):
         local=local_fields(raw,ORG_FIELDS);effective=source_fields(raw,cat);keys=ORG_FIELDS
     else:raise ValueError('Unknown settings mode')
     fields=[{'key':k,'local':local.get(k),'value':effective.get(k,{}).get('value',''),'origin':effective.get(k,{}).get('origin','missing'),'source':effective.get(k,{}).get('source',''),'scalar':k in SCALARS} for k in keys]
-    complex_include=any(x.key in COMPLEX for x in children(root(raw))) or len([x for x in children(root(raw)) if x.key=='include'])>1
-    return {'fields':fields,'nameKey':info['name'],'name':cat.loc.get(info['name'],info['name']),'nameSources':cat.loc_sources.get(info['name'],[]),'includes':info['includes'],'readOnly':mode=='organization' and complex_include,
-            'research':sorted(cat.categories),'researchLabels':{k:cat.loc.get(k,k) for k in cat.categories},
-            'icons':sorted(cat.mio_icons & set(cat.icons)),'organization':info['id']}
+    complex_include=complex_inheritance(raw,cat)
+    return {**options(cat),'fields':fields,'nameKey':info['name'],'name':cat.loc.get(info['name'],info['name']),'nameSources':cat.loc_sources.get(info['name'],[]),'includes':info['includes'],'readOnly':mode=='organization' and complex_include,'organization':info['id'],'iconPreview':cat.icon_preview(info['icon']) if mode=='organization' and info['icon'] else None}
 def parse_value(k,v):
     if not isinstance(v,str) or len(v)>100000 or not v.strip():raise ValueError('Invalid field: '+k)
     v=v.strip()
@@ -74,6 +88,7 @@ def verify_field(k,v,old,cat):
     elif k=='initial_trait':
         prior=children(parse_value(k,old)) if old else []
         fields=children(n)
+        if any(not x.key for x in fields) or len({x.key for x in fields})!=len(fields):raise ValueError('Duplicate or malformed initial trait fields')
         for x in fields:
             if x.key not in ('name','limit_to_equipment_type',*BONUS):
                 p=get(prior,x.key)
@@ -90,6 +105,7 @@ def verify_field(k,v,old,cat):
                     modifier_value(m.key,m.value,cat)
         limits=get(fields,'limit_to_equipment_type')
         if limits:
+            if not isinstance(limits.value,list) or any(x.key or not isinstance(x.value,str) for x in children(limits)):raise ValueError('Expected initial equipment identifier list')
             for x in words(fields,'limit_to_equipment_type'):
                 if not verified(cat,x) and x not in words(prior,'limit_to_equipment_type'):raise ValueError('Unverified initial equipment: '+x)
     return n
@@ -114,7 +130,7 @@ def settings_edit(raw,info,cat,req):
         t=next(x for x in info['traits'] if x['id']==req['trait']);fragment=t['raw']
     else:fragment=raw
     fields={r['key']:r for r in data['fields']};changes=req.get('changes')
-    if not isinstance(changes,dict) or not set(changes)<=set(fields):raise ValueError('Unsupported settings fields')
+    if not isinstance(changes,dict) or not set(changes)<=set(fields) or 'name' in changes:raise ValueError('Unsupported settings fields; localization key is preserved')
     for k,change in changes.items():
         if not isinstance(change,dict) or change.get('expected')!=fields[k]['local'] or 'value' not in change:raise ValueError('Settings changed; reopen editor: '+k)
         v=change['value'];old=fields[k]['local']
@@ -144,9 +160,46 @@ def create_org(text,cat,req):
     for k in dict.fromkeys(order):
         if k in fields:
             value=fields[k].strip().replace('\r\n','\n').replace('\r','\n').replace('\n',eol)
+            if k in ('equipment_type','research_categories') and '#' not in value:value=multiline_block(words([parse_value(k,value)],k),'\t',eol)
             rows.append('\t'+k+' = '+value)
     raw=token+' = {'+eol+eol.join(rows)+eol+'}'
     info=inspect(raw,cat)
     if info['errors']:raise ValueError('; '.join(info['errors']))
     separator=eol*2 if text and not text.endswith(eol*2) else ''
     return {'text':text+separator+raw+eol,'id':token}
+
+def initial_modifier(req,cat):
+    """Reuse the current trait modifier span writer with an isolated, in-memory
+    initial block. The returned value is not a staged or applied source edit."""
+    value=req.get('raw') or '{ }'
+    n=parse_value('initial_trait',value)
+    raw='initial_trait = '+value.strip()
+    def rows(raw):
+        n=root(raw);result=[]
+        for block in BONUS:
+            matches=[x for x in children(n) if x.key==block]
+            if len(matches)>1:raise ValueError('Duplicate initial modifier block: '+block)
+            if matches:
+                if not isinstance(matches[0].value,list):raise ValueError('Invalid modifier block')
+                for m in children(matches[0]):
+                    if m.key and isinstance(m.value,str):result.append({'block':block,'key':m.key,'value':m.value})
+        return result
+    action=req.get('action','read')
+    if action!='read':
+        block,key=req.get('block'),ident(req.get('key'))
+        if block not in BONUS:raise ValueError('Unknown modifier block')
+        if action in ('add','remove'):
+            # edit_trait already uses the established multiline insertion logic,
+            # source-backed modifier catalogue and typed value checks.
+            synthetic={'traits':[{'id':'__initial_editor__','editable':True,'initial':False,'raw':raw,'start':0,'end':len(raw)}]}
+            raw,_=edit_trait(raw,synthetic,cat,{'op':'modifier','trait':'__initial_editor__','action':action,'block':block,'key':key,'value':req.get('value')})
+        elif action=='set':
+            bn=[x for x in children(root(raw)) if x.key==block]
+            ms=[m for m in children(bn[0]) if m.key==key] if len(bn)==1 else []
+            if len(ms)!=1 or not isinstance(ms[0].value,str):raise ValueError('Modifier missing or ambiguous')
+            if block+':'+key not in cat.mods:raise ValueError('Unverified modifier: '+key)
+            v=modifier_value(key,req.get('value'),cat);m=ms[0]
+            raw=raw[:m.vs]+v+raw[m.ve:]
+        else:raise ValueError('Unknown initial modifier operation')
+    n=root(raw)
+    return {'raw':raw[n.vs:n.ve],'rows':rows(raw)}

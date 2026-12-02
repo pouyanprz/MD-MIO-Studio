@@ -308,3 +308,11 @@ body.inspectorHidden main{grid-template-columns:minmax(0,1fr)}body.inspectorHidd
 .settingRow textarea{resize:vertical;font-family:var(--vscode-editor-font-family,monospace);white-space:pre;tab-size:4}
 .settingsPicker summary{cursor:pointer;color:var(--muted);font-size:11px;margin:4px 0}.settingsOptions{max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:2px}.settingsOptions button{text-align:left;overflow-wrap:anywhere;white-space:normal}
 #settingsStatus{padding:9px 0;font-size:12px;white-space:pre-wrap}.settingsNote{color:var(--muted);margin:0}#mioSettings{font-size:11px;padding:3px 6px;margin:4px 0}
+
+.node.specialTrait .nodebody{fill:#4a3e27}.node.specialTrait .iconframe{fill:#625234;stroke:#c3a05b}.node.specialTrait .nodecaption{fill:#e2c47b}
+.settingsTabs{display:flex;flex-wrap:wrap;gap:4px;position:sticky;top:0;background:var(--vscode-editor-background);z-index:2;padding:4px 0}
+.settingsTabs button{padding:5px 8px;font-size:12px}.settingsTabs button[aria-pressed=true]{border-color:var(--accent);background:var(--vscode-list-activeSelectionBackground,#364a57)}
+.settingsChoice{display:flex;gap:6px;align-items:center;font-size:11px;padding:3px}.settingsChoice span{overflow-wrap:anywhere}
+.settingsIconPreview{display:flex;align-items:center;gap:8px}.settingsIconPreview img{max-width:64px;max-height:64px;object-fit:contain}
+.initialControls{padding-top:7px;border-top:1px solid var(--border)}.initialTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:6px 0}
+.initialTools select{width:100%;min-width:0}.initialModRow{display:grid;grid-template-columns:minmax(0,1fr) 70px auto auto;gap:4px;align-items:center;padding:5px 0;border-top:1px solid var(--border)}.initialModRow span{font-size:11px;overflow-wrap:anywhere}
