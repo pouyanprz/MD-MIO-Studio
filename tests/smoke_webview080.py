@@ -132,6 +132,50 @@ with sync_playwright() as pw:
  page.locator('#diagClose').click();assert page.locator('#diagnosticDialog').is_hidden()
  page.locator('#diagnosticMarkers').uncheck();assert page.locator('.diagnosticMarker').count()==0
  state(info,'A')
+ # Source-backed scope editor, visual indicators and compatible equipment filtering.
+ cat._index_input('common/units/equipment/scope.txt',b'equipments={ frame={is_archetype=yes type=fighter interface_category=interface_category_air} model_1={archetype=frame} rotor={is_archetype=yes type=helicopter} ship={is_archetype=yes type=naval} }')
+ cat._index_input('common/equipment_groups/scope.txt',b'aviation={equipment_type={frame rotor}}')
+ from scope091 import finalize
+ finalize(cat)
+ # Fixture image is a local synthetic PNG, not game artwork.
+ cat.icon_paths['GFX_frame']='gfx/interface/mio/fixture.png';cat.icons['GFX_frame']='fixture.gfx'
+ cat.icon_cache['GFX_frame']={'status':'resolved','path':'gfx/interface/mio/fixture.png','data':'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a+V0AAAAASUVORK5CYII='}
+ scoped_source='''ORG={allowed={always=yes} equipment_type={aviation}
+ trait={token=A position={x=0 y=0} limit_to_equipment_type={frame}}
+ trait={token=B position={x=1 y=0} limit_to_equipment_type={rotor}}
+ trait={token=C position={x=4 y=3} all_parents={A}}
+ }'''
+ scoped_info=run({'op':'inspect','text':scoped_source,'organization':org},cat)
+ state(scoped_info,'A');page.locator('[data-tab=general]').click();page.locator('#editOrgScope').click()
+ req=last('scopeCatalogue');assert req
+ dispatch({'type':'scopeCatalogue','request':req['request'],'data':run({'op':'scope_catalogue'},cat)})
+ assert page.locator('#scopeDialog').is_visible()
+ assert page.locator('#scopeRows input[aria-label="ship"]').is_enabled()
+ assert page.locator('#scopeRows input[aria-label="aviation"]').is_checked()
+ page.locator('#scopeRows .scopeOption').filter(has_text='aviation').get_by_role('button',name='Members').click()
+ assert 'frame' in page.locator('#scopeMembers').inner_text() and 'rotor' in page.locator('#scopeMembers').inner_text()
+ page.locator('#scopeRows input[aria-label="aviation"]').uncheck()
+ page.locator('#scopeRows input[aria-label="ship"]').check()
+ assert page.locator('#scopeStage').is_disabled() and 'Would invalidate' in page.locator('#scopeFeedback').inner_text()
+ page.keyboard.press('Escape');assert page.locator('#scopeDialog').is_hidden()
+ page.locator('#editEquipment').click();assert page.locator('#scopeDialog').is_visible()
+ assert page.locator('#scopeRows input[aria-label="frame"]').is_checked()
+ assert page.locator('#scopeRows input[aria-label="ship"]').count()==0
+ page.locator('#scopeCompatible').uncheck();assert page.locator('#scopeRows input[aria-label="ship"]').is_disabled()
+ page.locator('#scopeRows input[aria-label="frame"]').uncheck()
+ page.locator('#scopeRows input[aria-label="model_1"]').check();assert page.locator('#scopeStage').is_enabled()
+ page.locator('#scopeStage').click();req=last('batchStage');assert req['action']=='scopeEdit' and req['ids']==['model_1'] and req['targets']==['A']
+ assert req['expectedScope']==['aviation'] and req['expectedTraits']=={'A':['frame']}
+ state(scoped_info,'A')
+ camera_before=page.locator('#tree').get_attribute('viewBox');page.locator('#showScope').check()
+ assert page.locator('.scopeCardIcons').count()==3
+ assert page.locator('.node[data-id="A"] .scopeCardIcons image').count()==1
+ assert page.locator('#tree').get_attribute('viewBox')==camera_before
+ page.locator('#scopeFilter').select_option('frame')
+ assert page.locator('.node[data-id="B"].scopeDim').count()==1 and page.locator('.node[data-id="C"].scopeDim').count()==0
+ page.locator('#scopeFilter').select_option('');page.locator('#showScope').uncheck();assert page.locator('.scopeCardIcons').count()==0
+ page.locator('#editEquipment').click();page.locator('#scopeInherit').check();page.locator('#scopeStage').click();req=last('batchStage');assert req['ids']==[]
+ state(info,'A')
  # Smart routing: unrelated blocker changes an edge during a snapped drag.
  routing_source='''ORG = {
  allowed = { always = yes }

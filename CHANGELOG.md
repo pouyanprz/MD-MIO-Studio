@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.1 — Visual Equipment Scope Management
+
+- Source-indexed equipment, archetypes, declared categories and groups; resolve indexed MIO equipment sprites.
+- Visual organization and trait scope editors with search, compatibility, members, selected entries and overlap warnings.
+- Optional scope indicators and independent equipment filtering on trait cards; bulk edits through Draft.
+- Reject incompatible scope narrowing, stale selections and unsupported include edits; no automatic trait rewrites.
+- Move performance and stability to 0.9.2.
+
 ## 0.9.0 — Diagnostics & Validation
 
 - Isolate Diagnostics modal keyboard handling and restore focus on close, including after audit-list redraw.

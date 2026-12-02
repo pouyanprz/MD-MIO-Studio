@@ -213,3 +213,30 @@ body.inspectorHidden main{grid-template-columns:minmax(0,1fr)}body.inspectorHidd
 #diagOrganizations{width:min(34%,300px);min-width:130px;overflow:auto;display:flex;flex-direction:column;gap:5px;border-right:1px solid var(--border);padding:8px}
 .diagOrg{display:flex;flex-direction:column;text-align:left;gap:3px;white-space:normal;overflow-wrap:anywhere}.diagOrg small{letter-spacing:0}.diagOrg strong{font-size:11px}
 #diagIssues{flex:1;min-width:0;overflow:auto;padding:8px 14px}.diagIssue{display:flex;align-items:flex-start;gap:8px;border-bottom:1px solid var(--border);padding:9px 0}.diagIssueBody{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}.diagIssueBody small{letter-spacing:0}.diagIssueBody p{margin:2px 0;color:var(--muted);font-size:11px}.diagIssueActions{display:flex;gap:4px;flex-wrap:wrap}.diagIssueActions button{padding:4px 8px}.diagMuted{color:var(--muted);font-size:12px}
+
+/* Equipment scope is an independent visual layer, with bounded catalogue pages. */
+.scopeHeader{display:flex;align-items:center;gap:6px;max-width:620px;margin-top:5px}
+#organizationScope,#traitScopeVisual{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}
+#traitScopeVisual>small{width:100%;margin:4px 0}
+.scopeChip{display:inline-flex;align-items:center;gap:4px;padding:2px 5px;border:1px solid var(--vscode-editorWidget-border,#4a4a4a);border-radius:3px;max-width:100%;font-size:11px;text-align:left;overflow-wrap:anywhere}
+.scopeChip[aria-pressed=true]{border-color:var(--accent);background:var(--vscode-list-activeSelectionBackground)}
+.scopeIcon{display:inline-flex;flex:0 0 25px;width:25px;height:20px;align-items:center;justify-content:center;vertical-align:middle}
+.scopeIcon img{max-width:25px;max-height:20px;object-fit:contain}
+.scopeIconFallback{font-size:10px;color:var(--muted);border:1px solid var(--muted);border-radius:3px;padding:1px 4px}
+.scopeToggle{display:flex;align-items:center;white-space:nowrap;gap:3px;font-size:11px}
+#scopeFilter{max-width:180px}.scopeDim{opacity:.18!important}
+.scopeGlyph{fill:var(--vscode-editorWidget-background,#32363c);stroke:#71808a}.node .scopeGlyphText{font-size:9px;fill:var(--muted)}.node .scopeCardCaption{font-size:8px;fill:var(--muted)}
+#scopeDialog{width:min(960px,94vw);max-height:90vh;background:var(--vscode-editor-background);color:var(--vscode-editor-foreground);border:1px solid var(--vscode-editorWidget-border,#555);border-radius:6px;padding:14px;box-sizing:border-box}
+#scopeDialog::backdrop{background:#0008}.scopeDialogHead,.scopeDialogFoot,#scopeControls,.scopePages{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.scopeDialogHead h2{margin:0 0 4px}.scopeDialogHead{margin-bottom:12px}
+#scopeControls{justify-content:flex-start;margin:8px 0}#scopeControls label{display:flex;gap:4px;align-items:center;white-space:nowrap}#scopeControls [hidden]{display:none}
+#scopeSearch{flex:1;min-width:120px}.scopeBody{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:12px;min-height:180px;height:min(54vh,560px)}
+.scopeBody>section,.scopeBody>aside{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:auto;background:var(--vscode-sideBar-background);padding:8px}
+.scopeBody>aside{position:static;width:auto;border:0}
+#scopeRows{overflow:auto;flex:1;min-height:0}.scopeOption{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 2px;border-bottom:1px solid var(--vscode-editorWidget-border,#444)}
+.scopeOptionLabel{display:flex;align-items:center;gap:6px;min-width:0;flex:1}.scopeOptionLabel>span:last-child{min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column}.scopeOptionLabel small{font-size:10px;color:var(--muted)}
+.scopeOptionLabel input{flex:0 0 auto}.scopeSelectedRow{display:flex;align-items:center;gap:3px;justify-content:space-between;margin-bottom:4px}
+#scopeMembers{display:flex;flex-wrap:wrap;gap:4px}#scopeFeedback{font-size:12px;padding:8px 0;overflow-wrap:anywhere;max-height:65px;overflow:auto}.scopeDialogFoot{border-top:1px solid var(--vscode-editorWidget-border,#555);padding-top:8px}
+@media(max-width:700px){.scopeBody{grid-template-columns:1fr;grid-template-rows:minmax(0,2fr) minmax(0,1fr)}}
+
+#organizationScope{max-height:58px;overflow:auto}#editOrgScope{flex:0 0 auto;white-space:nowrap}#scopeDialog .scopeBody>aside{width:auto;min-width:0;max-width:none}#scopeDialog .scopeBody>aside h3{margin:8px 0}
