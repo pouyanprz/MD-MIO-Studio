@@ -53,7 +53,7 @@ BONUS=('equipment_bonus','production_bonus','organization_modifier')
 class Catalogue:
     def __init__(self): self.reset()
     def reset(self):
-        self.org={}; self.settings_icon_options=None; self.settings_reference_cache=None; self.states={}; self.country_tags={}; self.technology_ids={}; self.equipment={}; self.equipment_meta={}; self.scope_index_cache=None; self.groups={}; self.categories={}; self.icons={}; self.icon_paths={}; self.icon_cache={}; self.icon_file_cache={}; self.game_root=None; self.mods={}; self.samples=collections.defaultdict(list); self.loc={}; self.loc_files={}; self.loc_sources={}; self.mio_icons=set(); self.errors=[]; self.files=0; self.fingerprint=''; self.asset_root=None; self.scan_stats={}
+        self.org={}; self.settings_icon_options=None; self.settings_reference_cache=None; self.states={}; self.country_tags={}; self.technology_ids={}; self.equipment={}; self.equipment_meta={}; self.scope_index_cache=None; self.scope_catalogue_cache=None; self.groups={}; self.categories={}; self.icons={}; self.icon_paths={}; self.icon_cache=collections.OrderedDict(); self.icon_cache_bytes=0; self.icon_file_cache={}; self.game_root=None; self.mods={}; self.samples=collections.defaultdict(list); self.loc={}; self.loc_files={}; self.loc_sources={}; self.mio_icons=set(); self.errors=[]; self.files=0; self.fingerprint=''; self.asset_root=None; self.scan_stats={}
     # Cache only parsed source contributions, never executable data or edits. A file's
     # stat signature is checked on every scan, including additions/deletions.
     CACHE_SCHEMA=4
@@ -192,7 +192,9 @@ class Catalogue:
             dirs[:]=[d for d in dirs if d.lower() not in ('.git','node_modules','__pycache__')]
             parent=pathlib.Path(directory);parts=parent.relative_to(root).parts
             if not self.SOURCE_DIRS.intersection(x.lower() for x in parts):continue
+            # Filter names before constructing paths; retain traversal and sorted merge order.
             for name in files:
+                if not name.lower().endswith(('.txt','.gfx','.yml','.yaml')):continue
                 p=parent/name
                 if p.suffix.lower() in ('.txt','.gfx','.yml','.yaml') and p.is_file():paths.append(p)
         for p in sorted(paths):
@@ -230,7 +232,9 @@ class Catalogue:
     def texture_file(self,key):
         paths=self._texture_candidates(key);return paths[0] if paths else None
     def icon_preview(self,key):
-        if key in self.icon_cache:return self.icon_cache[key]
+        if key in self.icon_cache:
+            self.icon_cache.move_to_end(key)
+            return self.icon_cache[key]
         ref=self.icon_paths.get(key); result={'status':'undefined' if key not in self.icons else 'texture unavailable','path':ref or ''}
         if ref:
             for p in self._texture_candidates(key):
@@ -247,7 +251,13 @@ class Catalogue:
                     result={'status':'resolved','path':ref,'data':'data:image/png;base64,'+base64.b64encode(data).decode('ascii')};break
                 except ImportError:result['status']='Pillow required for DDS/TGA';break
                 except Exception:result['status']='Texture decode failed'
-        self.icon_cache[key]=result;return result
+        # Bound decoded preview memory; evicted icons are resolved on demand.
+        cost=len(result.get('data',''))
+        self.icon_cache[key]=result;self.icon_cache_bytes+=cost
+        while len(self.icon_cache)>2048 or self.icon_cache_bytes>32*1024*1024:
+            _,old=self.icon_cache.popitem(last=False)
+            self.icon_cache_bytes-=len(old.get('data',''))
+        return result
     def decorate(self,info):
         info['display_name']=self.loc.get(info['name'],info['name']);info['scope_catalogue_revision']=self.fingerprint
         for h in info.get('headers',[]): h['label']=self.loc.get(h['text'],h['text']); h['localized']=h['text'] in self.loc; h['loc_sources']=self.loc_sources.get(h['text'],[])

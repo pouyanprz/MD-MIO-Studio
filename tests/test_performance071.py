@@ -3,6 +3,17 @@ sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/'engine'))
 from core import Catalogue
 from bridge import run
 class PerformanceTest(unittest.TestCase):
+ def test_scope_and_icon_cache_bounds(self):
+  c=Catalogue()
+  for i in range(2100):c.icon_preview('fixture_missing_'+str(i))
+  self.assertEqual(len(c.icon_cache),2048)
+  self.assertNotIn('fixture_missing_0',c.icon_cache)
+  recent='fixture_missing_52';c.icon_preview(recent)
+  c.icon_preview('fixture_extra')
+  self.assertIn(recent,c.icon_cache)
+  self.assertNotIn('fixture_missing_53',c.icon_cache)
+  self.assertLessEqual(c.icon_cache_bytes,32*1024*1024)
+  c.reset();self.assertEqual(len(c.icon_cache),0);self.assertEqual(c.icon_cache_bytes,0)
  def test_incremental_across_process_instances(self):
   with tempfile.TemporaryDirectory() as d:
    root=pathlib.Path(d)/'md';loc=root/'localisation/english';loc.mkdir(parents=True);org=root/'common/military_industrial_organization/organizations';org.mkdir(parents=True);cache=pathlib.Path(d)/'cache'/'catalog.json'

@@ -14,8 +14,10 @@
 - 0.9.6: Feature Freeze & Cleanup (MIO Settings and New MIO on hold until after 1.0).
 - 0.9.7: Production Cleanup.
 - 0.9.8: Performance & Stability (pre-release optimization).
-- 0.9.9: Release Candidate, full MD testing and documentation.
-- 1.0.0: Official release / VS Code Marketplace and update workflow.
+- 0.9.9: Release Candidate — regression fixes and live verification.
+- 0.9.10: Millennium Dawn Integration & Compatibility.
+- 0.9.11: Marketplace & Automatic Update Infrastructure.
+- 1.0.0: Official public release, subject to all release gates.
 
 ## 0.9.4 — MIO Settings & Core Logic
 
@@ -46,7 +48,7 @@ Audit the verified 0.9.6 VSIX (18 files, 158.19 KB), add an explicit package all
 
 ## 0.9.8 — Performance & Stability
 
-Keep the existing Designer UI, editing semantics, source validation and Draft workflow intact. Measure the feature-complete pre-optimization baseline first and compare like-for-like workloads; distinguish cold start, cached start, organization switching, scope editor opening, trait selection, and tree pan/zoom.
+Implementation: direct group membership index, reusable catalogue snapshot, bounded icon cache, reduced scope overlay rebuilds, coalesced refresh and minor scan allocation reduction. CI compares 0.9.7 and 0.9.8 on one synthetic engine fixture. Real-workspace, live VS Code and FPS measurements remain open for release-candidate testing. Keep the existing Designer UI, editing semantics, source validation and Draft workflow intact.
 
 - Profile source enumeration, parsing, persistent cache loading and initial inspection; avoid unnecessary rescans and preserve explicit Rescan and stale-source detection.
 - Profile equipment catalogue construction and sprite decoding; reuse revision-scoped caches and load previews only when needed. Invalidate correctly on source, localization and asset changes.
@@ -58,6 +60,28 @@ Keep the existing Designer UI, editing semantics, source validation and Draft wo
 ## 0.9.9 — Release Candidate
 
 Final verification after performance optimization, full MD workspace tests, game-side validation of representative organizations, documentation, installation/update testing, and regression fixes. No new major feature scope.
+
+## 0.9.8 — Verified synthetic benchmark
+
+GitHub Actions build 100, commit e2b519a319cddf2ce1865508bdab7d9293960ae7: 29 Python tests, host regression, Chromium smoke and VSIX verification passed. Same-runner synthetic engine comparison (0.9.7 → 0.9.8, milliseconds): cold scan 32.281 → 33.896; cached scan 2.794 → 2.968; first scope catalogue 33.898 → 7.992; repeat scope 31.828 → 0.001; inspect 17.238 → 16.238. These are engine timings, not end-to-end UI timings. Real MD and live VS Code targets remain unverified.
+
+## 0.9.10 — Millennium Dawn Integration & Compatibility
+
+- Verify the target MD v2.0.2 source and representative organizations, including inherited traits and source-defined IDs. Document tested versions and unsupported cases.
+- Improve reliable local MD workspace/source-root discovery without guessing game identifiers or changing source files automatically.
+- Prepare optional workspace extension recommendation and documentation for the MD team to review. Official endorsement, changes to MD's repository, and distribution of MD assets require their approval; technical compatibility is independent of endorsement.
+
+## 0.9.11 — Marketplace & Automatic Update Infrastructure
+
+- Select an authorized publisher and final extension identity; document and test migration of existing local-development installations, workspace preferences and drafts before changing identity. Do not silently uninstall or discard data.
+- Prepare Marketplace metadata, screenshots, icon, license and support links; verify rights to distributed assets.
+- Verify current Microsoft publishing requirements and configure authorized release automation with least privilege, protected release environment and manual approval for initial publication. Never place credentials in source.
+- Retain GitHub versioned VSIX releases and use native VS Code Marketplace updates for Marketplace installations; no custom updater. Verify installation and update in a real VS Code instance.
+- Publisher account ownership and authorization must be completed by the user. Official MD association must not be claimed without approval.
+
+## 1.0.0 — Official public release
+
+Release only after regression tests, representative real MD/live VS Code validation, migration and publishing checks pass; document remaining limitations. Deferred editor features remain disabled.
 
 ## Post-1.0.0 / on hold
 

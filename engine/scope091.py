@@ -62,7 +62,14 @@ def finalize(cat):
     cat.scope_index_cache=None
 
 def catalogue(cat):
+    # One snapshot per scanned catalogue; live localization sync invalidates it.
+    if cat.fingerprint and cat.scope_catalogue_cache is not None:
+        return cat.scope_catalogue_cache
     idx=index(cat); rows=[]; previews={}; remaining=5*1024*1024
+    # Build direct membership once per catalogue request; retain exact fallback order.
+    membership=defaultdict(set)
+    for group,items in cat.groups.items():
+        for item in items:membership[item].add(group)
     for k in sorted(set(idx['atoms'])|set(cat.groups)):
         m=idx['meta'].get(k,{})
         kinds=(['group'] if k in cat.groups else [])+(['category'] if k in idx['categories'] else [])+([m['kind']] if m else ['equipment'] if k in cat.equipment and k not in idx['categories'] else [])
@@ -71,7 +78,7 @@ def catalogue(cat):
         # as such, never presented as an exact equipment texture.
         refs=[('GFX_military_industrial_organization_'+k,'exact',''),('GFX_'+k,'exact','')]
         member_key=m.get('archetype') if m.get('kind')=='equipment' and m.get('archetype') else k
-        groups=sorted((g for g,items in cat.groups.items() if k in items or member_key in items),
+        groups=sorted(membership.get(k,set())|membership.get(member_key,set()),
                       key=lambda g:(len(cat.groups[g]),g))
         if k not in cat.groups and k not in idx['categories']:
             for g in groups:
@@ -89,8 +96,10 @@ def catalogue(cat):
             'types':idx['inherited'](k,'types'),'members':cat.groups.get(k,sorted(idx['categories'].get(k,[]))),
             'atoms':sorted(expand(cat,[k])),'verified':verified(cat,k),'sprite':icon,'iconOrigin':origin,'iconGroup':icon_group,
             'source':m.get('source') or cat.equipment.get(k,'')})
-    return {'rows':rows,'previews':previews,'fingerprint':cat.fingerprint,
+    result={'rows':rows,'previews':previews,'fingerprint':cat.fingerprint,
             'note':'Static declared equipment, archetypes, categories and groups. Generated variants and runtime game matching are not simulated.'}
+    if cat.fingerprint:cat.scope_catalogue_cache=result
+    return result
 
 def scope_edit(fragment,info,cat,req):
     from bridge import edit_lists

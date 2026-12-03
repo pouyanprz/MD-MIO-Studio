@@ -383,7 +383,15 @@ function activate(context){
       if(group.id!==org){org=group.id;localIds.clear();followRequest={org,id:t.id};send({type:'invalid',message:'Synchronizing code…'});refresh();}
       else if(followRequest){followRequest={org,id:t.id};}else if(selectedId!==t.id){selectedId=t.id;send({type:'selectTrait',trait:t.id});const r=sourceRange(t.id);if(r)editor.setDecorations(highlight,[r]);revealLocalization(t.id,true);}
     }
-    async function refresh(){
+    let refreshFlight=null,refreshQueued=false;
+    function refresh(){
+      if(!ready||dead||editing)return Promise.resolve();
+      refreshQueued=true;
+      if(refreshFlight){++generation;return refreshFlight;}
+      refreshFlight=(async()=>{while(refreshQueued&&!dead&&ready&&!editing){refreshQueued=false;await refreshOnce();}})().finally(()=>{refreshFlight=null;});
+      return refreshFlight;
+    }
+    async function refreshOnce(){
       if(!ready||dead||editing)return;const ticket=++generation;
       try{while(pendingLocSync.size){await Promise.all([...pendingLocSync]);if(ticket!==generation||dead||editing)return;}}catch(e){if(ticket===generation)send({type:'invalid',message:e.message});return;}
       if(ticket!==generation||dead||editing)return;
