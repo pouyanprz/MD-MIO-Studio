@@ -2,9 +2,7 @@
 
 **Version 1.0 — Visual MIO development for Hearts of Iron IV: Millennium Dawn**
 
-MD MIO Studio is an independent VS Code extension for editing existing Military Industrial Organizations (MIOs). Design trait trees visually while keeping the original game script and localization under your control.
-
-> Public release preparation: version 1.0.0 is not yet published. The following describes the active feature set intended for the first public release.
+MD MIO Studio is a VS Code extension developed by Pouyan Pourzahedan, a member of the Millennium Dawn development team, for editing existing Military Industrial Organizations (MIOs). Design trait trees visually while keeping the original game script and localization under your control.
 
 ## Features
 
@@ -31,7 +29,7 @@ MD MIO Studio is an independent VS Code extension for editing existing Military 
 
 ## Getting started
 
-1. During private testing, install the versioned VSIX from GitHub Releases using **Extensions → … → Install from VSIX**. Marketplace installation will be available after public release.
+1. Install MD MIO Studio from the VS Code Marketplace once available, or install a provided VSIX using **Extensions → … → Install from VSIX**.
 2. Open an existing organization TXT file under `common/military_industrial_organization/organizations/`.
 3. Run **MD MIO Studio: Open Current File as Tree** or **Open Tree to Side**.
 4. Edit traits, review staged changes, select **Apply All**, then **Save All** in VS Code. Back up or commit your mod files first.
@@ -45,10 +43,12 @@ The MD source root is detected from the organization file path. Override it with
 - MIO Settings, Create New MIO, Trait Logic, Game Preview, graphical N-of-M editing, Trait Description and Smart Modifier Suggestions are on hold. Existing script remains editable through the appropriate raw or native source editor.
 - Unstaged raw input is session-local. Stage or reset it before closing. Drafts are not source-file saves.
 - No game assets or MD source archives are redistributed with the extension.
-- The previous private extension uses `local-development.md-mio-studio`. The new Marketplace identity is `pouyanprz.md-mio-studio`. VS Code keeps their extension-specific workspace state separate. Before changing versions, apply and save wanted drafts in 0.9.11, commit or back up your mod files, and record any per-tree preferences you want to retain. Unstaged inputs and private workspace state do not automatically migrate. Disable the old extension before enabling 1.0.0 to avoid conflicting custom editor registrations. Existing settings under mdMioStudio.* are unchanged. Keep the legacy extension and its stored data until you verify your work in the new version.
+## Upgrading from a private test build
 
-## Release and updates
+Save wanted drafts in the old extension, then disable `local-development.md-mio-studio` and reload VS Code before using `pouyanprz.md-mio-studio`. Existing `mdMioStudio.*` settings are retained; extension-specific drafts and preferences do not automatically transfer. Keep the old build until you have verified your work.
 
-The first public release is 1.0.0, pending release approval. Marketplace users will receive native VS Code updates when enabled. Trusted Publishing authentication has been verified; public publication and live installation acceptance are still pending.
+## Credits
 
-MD MIO Studio is independently developed and is not an official Millennium Dawn or Paradox Interactive product. Official team endorsement has not been established.
+Developed by Pouyan Pourzahedan, Millennium Dawn development team member, for the Millennium Dawn modding community.
+
+Free to use under the included software license. Hearts of Iron IV and Millennium Dawn names and assets remain the property of their respective owners.
