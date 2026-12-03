@@ -118,7 +118,16 @@ jobs:
               required = {"extension.vsixmanifest", "extension/package.json", "extension/extension.js", "extension/localization.js", "extension/engine/bridge.py", "extension/engine/core.py", "extension/engine/edit060.py", "extension/engine/group080.py", "extension/engine/game_preview085.py", "extension/engine/diagnostics090.py", "extension/engine/scope091.py", "extension/engine/settings094.py", "extension/media/tree.js", "extension/media/routing087.js", "extension/media/style.css"}
               assert required <= names, required - names
               manifest = json.loads(z.read("extension/package.json"))
-              assert manifest["publisher"] == "local-development"
+              expected = json.loads(pathlib.Path("package.json").read_text())
+              assert manifest["publisher"] == expected["publisher"]
+              if int(expected["version"].split(".")[0]) >= 1:
+                  assert manifest["publisher"] == "pouyanprz"
+                  assert manifest["icon"] == "media/icon.png"
+                  import io
+                  from PIL import Image
+                  with Image.open(io.BytesIO(z.read("extension/media/icon.png"))) as icon:
+                      assert icon.format == "PNG" and icon.size == (256, 256)
+                      icon.verify()
               assert manifest["name"] == "md-mio-studio"
               assert manifest["version"] == json.loads(pathlib.Path("package.json").read_text())["version"]
               assert not any(n.startswith(("extension/tests/", "extension/.github/")) or "__pycache__" in n for n in names)
