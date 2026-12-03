@@ -1,4 +1,8 @@
-# MD MIO Studio 0.9.9 — Release Candidate
+# MD MIO Studio 0.9.10 — MD Integration & Compatibility
+
+## Changes in 0.9.10
+
+Detect the local MD root from the organization file's `common/military_industrial_organization/organizations` path, including nested workspaces. Explicit sourceRoot remains authoritative. Trait Logic is on hold until after 1.0; Raw Code remains available. This is an independent tool; official MD integration requires team approval.
 
 ## Changes in 0.9.9
 
@@ -12,12 +16,12 @@ Reuse scanned equipment catalogue snapshots and index direct group membership on
 
 1. Install the versioned VSIX from GitHub Releases using VS Code Extensions → … → Install from VSIX. Reload VS Code; keep the existing extension ID `local-development.md-mio-studio`.
 2. Use VS Code 1.90+ and Python 3.10+ in a trusted local MD workspace. Set `mdMioStudio.pythonPath` if needed. Install Pillow into that interpreter for DDS/TGA previews (`python -m pip install Pillow`).
-3. Open an existing organization TXT file under `common/military_industrial_organization/organizations/`. Run **MD MIO Studio: Open Current File as Tree** or **Open Tree to Side**. Set `mdMioStudio.sourceRoot` if the workspace is not the MD root; optionally set `mdMioStudio.gameRoot` for original game textures.
+3. Open an existing organization TXT file under `common/military_industrial_organization/organizations/`. Run **MD MIO Studio: Open Current File as Tree** or **Open Tree to Side**. The MD root is detected from the organization path; set `mdMioStudio.sourceRoot` to override it; optionally set `mdMioStudio.gameRoot` for original game textures.
 4. Edit traits and scope, stage changes, inspect Review Diff, then Apply All and VS Code Save All. Commit or back up existing mod files first. Discard All clears staged changes without writing source. Rescan after external catalogue changes.
 
 ## Current limitations
 
-- MIO Settings, New MIO, Game Preview, graphical N-of-M editing, trait descriptions and Smart Modifier Suggestions are on hold. Existing organization files remain editable directly in VS Code. Trait Logic, equipment scope and Raw Code remain available.
+- MIO Settings, New MIO, Trait Logic, Game Preview, graphical N-of-M editing, trait descriptions and Smart Modifier Suggestions are on hold. Existing organization files remain editable directly in VS Code. Equipment scope and Raw Code remain available.
 - Static diagnostics and synthetic tests do not establish full MD runtime compatibility. Real Windows/VS Code installation, full MD workspace checks and game-side verification remain release-candidate tasks. No game assets or MD source archives are included in the VSIX.
 - Private VSIX releases are not Marketplace installations. Install a newer VSIX over the existing extension; do not uninstall solely to update. Workspace drafts and preferences retain the existing storage keys.
 
