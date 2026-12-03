@@ -2,7 +2,7 @@
 
 **Version 1.0 — Visual MIO development for Hearts of Iron IV: Millennium Dawn**
 
-MD MIO Studio is a VS Code extension developed by Pouyan Pourzahedan, a member of the Millennium Dawn development team, for editing existing Military Industrial Organizations (MIOs). Design trait trees visually while keeping the original game script and localization under your control.
+MD MIO Studio is a VS Code extension developed by pouyanprz, a member of the Millennium Dawn development team, for editing existing Military Industrial Organizations (MIOs). Design trait trees visually while keeping the original game script and localization under your control.
 
 ## Features
 
@@ -49,6 +49,6 @@ Save wanted drafts in the old extension, then disable `local-development.md-mio-
 
 ## Credits
 
-Developed by Pouyan Pourzahedan, Millennium Dawn development team member, for the Millennium Dawn modding community.
+Developed by pouyanprz, Millennium Dawn development team member, for the Millennium Dawn modding community.
 
 Free to use under the included software license. Hearts of Iron IV and Millennium Dawn names and assets remain the property of their respective owners.
