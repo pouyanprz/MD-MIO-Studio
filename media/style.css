@@ -318,3 +318,9 @@ body.inspectorHidden main{grid-template-columns:minmax(0,1fr)}body.inspectorHidd
 .initialTools select{width:100%;min-width:0}.initialModRow{display:grid;grid-template-columns:minmax(0,1fr) 70px auto auto;gap:4px;align-items:center;padding:5px 0;border-top:1px solid var(--border)}.initialModRow span{font-size:11px;overflow-wrap:anywhere}
 
 #settingsDialog [inert]{opacity:.75}#settingsDialog .settingRow select{width:100%;min-width:0}
+
+/* 0.9.5: compact visual configuration with optional exact source. */
+.settingsRaw>summary{cursor:pointer;font-size:11px;color:var(--muted);padding:4px 0}
+.settingNumeric{display:flex;align-items:center;gap:8px}.conditionVisual{display:flex;flex-direction:column;gap:5px}
+.conditionSummary{display:flex;flex-direction:column;gap:4px}.conditionItem{display:flex;align-items:center;gap:7px;background:var(--card);padding:4px;border-radius:4px}.conditionItem span{flex:1}.conditionItem button{padding:2px 6px}
+.conditionVisual .settingsPicker{display:flex;flex-direction:column;gap:5px}.conditionVisual .settingsPicker input,.conditionVisual .settingsPicker select{margin:3px 0}

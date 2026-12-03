@@ -220,16 +220,46 @@ with sync_playwright() as pw:
  page.locator('#tree').focus();page.keyboard.press('Escape')
  state(info,'A')
  # MIO Settings and New MIO are separate targets; focused settings stage only.
+ cat._index_input('history/states/405-Test.txt',b'state={ id=405 }')
+ cat._index_input('common/country_tags/test.txt',b'PER="countries/Iran.txt"')
+ cat._index_input('common/technologies/test.txt',b'technologies={ tech_a={categories={CAT_fixture}} }')
+ cat.loc.update({'STATE_405':'Fixture state','PER':'Iran','tech_a':'Fixture technology'})
+ cat.org['VISUAL_FIXTURE']={'text':'VISUAL_FIXTURE={allowed={original_tag=PER always=yes} available={FROM={owns_state=405 has_tech=tech_a}}}','tokens':set(),'source':'fixture'}
+ cat.settings_reference_cache=None
  state(scoped_info,'A')
  page.locator('#mioSettings').click();req=last('settingsDetails');assert req['mode']=='organization'
  details=run({'op':'settings_details','text':scoped_source,'organization':org,'mode':'organization'},cat)
  dispatch({'type':'settingsDetails','request':req['request'],'data':details})
  assert page.locator('#settingsTitle').inner_text()=='MIO Settings'
  assert page.locator('#setting_name').is_disabled()
+ page.locator('.settingsTabs').get_by_role('button',name='Research',exact=True).click()
+ research_row=page.locator('.settingRow').filter(has=page.locator('#setting_research_categories'))
+ assert page.locator('#setting_research_categories').is_hidden()
+ research_row.get_by_role('checkbox',name='CAT_fixture',exact=True).check()
+ page.get_by_role('spinbutton',name='Research bonus (%)').fill('5')
+ page.locator('.settingsTabs').get_by_role('button',name='Conditions',exact=True).click()
+ available_row=page.locator('.settingRow').filter(has=page.locator('#setting_available'))
+ assert page.locator('#setting_available').is_hidden()
+ available_row.locator('summary').filter(has_text='+ Add condition').click()
+ available_row.get_by_label('Condition type').select_option('owns_state')
+ available_row.get_by_label('Condition value search').fill('Fixture state')
+ available_row.get_by_label('Condition value',exact=True).select_option('405')
+ available_row.get_by_role('button',name='Add condition',exact=True).click()
+ assert 'Owns state: Fixture state' in available_row.inner_text()
+ available_row.locator('summary').filter(has_text='+ Add condition').click()
+ available_row.get_by_label('Condition type').select_option('has_tech')
+ available_row.get_by_label('Condition value search').fill('Fixture technology')
+ available_row.get_by_label('Condition value',exact=True).select_option('tech_a')
+ available_row.get_by_role('button',name='Add condition',exact=True).click()
+ assert 'Has technology: Fixture technology' in available_row.inner_text()
+ page.locator('.settingsTabs').get_by_role('button',name='General',exact=True).click()
  page.locator('#setting_task_capacity').fill('4.5')
  page.locator('#settingsStage').click();req=last('batchStage');assert req['action']=='mioSettings'
  dispatch({'type':'error','message':'Task capacity requires a nonnegative integer'});state(scoped_info,'A')
  assert page.locator('#settingsDialog').is_visible();assert page.locator('#setting_task_capacity').input_value()=='4.5'
+ assert req['changes']['research_categories']['value'].strip()=='{\n\tCAT_fixture\n}'
+ assert req['changes']['research_bonus']['value']=='0.05'
+ assert 'owns_state = 405' in req['changes']['available']['value'] and 'has_tech = tech_a' in req['changes']['available']['value']
  page.locator('#setting_task_capacity').fill('4');page.locator('#settingsStage').click();req=last('batchStage');assert req['action']=='mioSettings' and req['changes']['task_capacity']=={'expected':None,'value':'4'}
  dispatch({'type':'draftClosed'});state(scoped_info,'A')
  page.locator('[data-tab=general]').click();page.locator('#traitLogic').click();req=last('settingsDetails');assert req['mode']=='trait'

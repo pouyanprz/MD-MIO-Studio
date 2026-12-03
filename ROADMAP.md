@@ -10,9 +10,11 @@
 - 0.9.2: Equipment Scope UI Polish.
 - 0.9.3: Compact Scope & Clear Edit Targets (merged).
 - 0.9.4: MIO Settings & Core Logic.
-- 0.9.5: Production Cleanup (retain history, tests and user drafts).
-- 0.9.6: Performance & Stability (pre-release optimization).
-- 0.9.7: Release Candidate, full MD testing and documentation.
+- 0.9.5: Visual Configuration & Unified Catalogue (initial implementation).
+- 0.9.6: New MIO & Feature Completion (remaining visual conditions and effects).
+- 0.9.7: Production Cleanup.
+- 0.9.8: Performance & Stability (pre-release optimization).
+- 0.9.9: Release Candidate, full MD testing and documentation.
 - 1.0.0: Official release / VS Code Marketplace and update workflow.
 
 ## 0.9.4 — MIO Settings & Core Logic
@@ -30,13 +32,21 @@ Add a separate MIO Settings entry point, clearly distinguished from Trait Inspec
 - All edits must stage through Draft with Review Diff, Apply All, Discard and Undo/Redo; reject stale edits, preserve unedited source and verify source identifiers from the target branch. Full trigger/effect semantic validation requires the corresponding MD definitions and game documentation; do not claim runtime validation from syntax checks.
 - Test on representative USA, SOV, PER and inherited organizations; maintain compatibility with the actual MD target branch. Full graphical condition/effect/AI builders are not required for 1.0.
 
-## 0.9.5 — Production Cleanup
+## 0.9.5 — Visual Configuration & Unified Catalogue
+
+Visual-first research, numeric and condition controls using indexed definitions and observed references; preserve complex raw blocks. Complete New MIO workflow, further typed conditions and effects in 0.9.6.
+
+## 0.9.6 — New MIO & Feature Completion
+
+Minimal identity-first creation, source opening and configuration follow-up; extend typed conditions and effects only with verified definitions and scope schemas. Preserve unknown logic as raw code.
+
+## 0.9.7 — Production Cleanup
 
 Finalize packaging, documentation, diagnostics and release readiness. Retain repository history, tests and user drafts. Do not remove working functionality or deferred source merely to reduce package size.
 
-## 0.9.6 — Performance & Stability
+## 0.9.8 — Performance & Stability
 
-Keep the existing Designer UI, editing semantics, source validation and Draft workflow intact. Measure the feature-complete 0.9.5 baseline first and compare like-for-like workloads; distinguish cold start, cached start, organization switching, scope editor opening, trait selection, and tree pan/zoom.
+Keep the existing Designer UI, editing semantics, source validation and Draft workflow intact. Measure the feature-complete pre-optimization baseline first and compare like-for-like workloads; distinguish cold start, cached start, organization switching, scope editor opening, trait selection, and tree pan/zoom.
 
 - Profile source enumeration, parsing, persistent cache loading and initial inspection; avoid unnecessary rescans and preserve explicit Rescan and stale-source detection.
 - Profile equipment catalogue construction and sprite decoding; reuse revision-scoped caches and load previews only when needed. Invalidate correctly on source, localization and asset changes.
@@ -45,7 +55,7 @@ Keep the existing Designer UI, editing semantics, source validation and Draft wo
 - Record reproducible baseline and final timings with the same environment and fixture sizes. Suggested real-workspace targets (not guarantees): cold load under 5 s; cached load under 2 s; organization switching under 500 ms; warm scope editor under 300 ms; selection under 100 ms; smooth pan/zoom near 60 FPS where hardware allows.
 - Run regression, host and Chromium tests; benchmark large MIO trees and preserve Draft, Undo/Redo, localization, routing, diagnostics and scope functionality. Report any unmet targets or unavailable real-workspace benchmarks.
 
-## 0.9.7 — Release Candidate
+## 0.9.9 — Release Candidate
 
 Final verification after performance optimization, full MD workspace tests, game-side validation of representative organizations, documentation, installation/update testing, and regression fixes. No new major feature scope.
 

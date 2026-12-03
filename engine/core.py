@@ -53,12 +53,12 @@ BONUS=('equipment_bonus','production_bonus','organization_modifier')
 class Catalogue:
     def __init__(self): self.reset()
     def reset(self):
-        self.org={}; self.settings_icon_options=None; self.equipment={}; self.equipment_meta={}; self.scope_index_cache=None; self.groups={}; self.categories={}; self.icons={}; self.icon_paths={}; self.icon_cache={}; self.icon_file_cache={}; self.game_root=None; self.mods={}; self.samples=collections.defaultdict(list); self.loc={}; self.loc_files={}; self.loc_sources={}; self.mio_icons=set(); self.errors=[]; self.files=0; self.fingerprint=''; self.asset_root=None; self.scan_stats={}
+        self.org={}; self.settings_icon_options=None; self.settings_reference_cache=None; self.states={}; self.country_tags={}; self.technology_ids={}; self.equipment={}; self.equipment_meta={}; self.scope_index_cache=None; self.groups={}; self.categories={}; self.icons={}; self.icon_paths={}; self.icon_cache={}; self.icon_file_cache={}; self.game_root=None; self.mods={}; self.samples=collections.defaultdict(list); self.loc={}; self.loc_files={}; self.loc_sources={}; self.mio_icons=set(); self.errors=[]; self.files=0; self.fingerprint=''; self.asset_root=None; self.scan_stats={}
     # Cache only parsed source contributions, never executable data or edits. A file's
     # stat signature is checked on every scan, including additions/deletions.
-    CACHE_SCHEMA=3
-    CACHE_FIELDS=('org','equipment','equipment_meta','groups','categories','icons','icon_paths','mods','samples','loc_files')
-    SOURCE_DIRS={'organizations','equipment','equipment_groups','technologies','modifiers','interface','localisation','localization'}
+    CACHE_SCHEMA=4
+    CACHE_FIELDS=('org','states','country_tags','technology_ids','equipment','equipment_meta','groups','categories','icons','icon_paths','mods','samples','loc_files')
+    SOURCE_DIRS={'organizations','equipment','equipment_groups','technologies','modifiers','interface','localisation','localization','states','country_tags'}
     def _index_input(self,path,b):
         self.files+=1; s=b.decode('utf-8-sig',errors='replace'); low=path.lower()
         if low.endswith(('.yml','.yaml')):
@@ -74,7 +74,7 @@ class Catalogue:
                 name=re.search(r'\bname\s*=\s*"?(GFX_[\w.\-]+)"?',block[1]); tex=re.search(r'\btexturefile\s*=\s*"([^"\r\n]+)"',block[1],re.I)
                 if name and tex: self.icon_paths[name[1]]=tex[1]
             return
-        if not any('/'+a+'/' in '/'+low for a in ('organizations','equipment','equipment_groups','technologies','modifiers')): return
+        if not any('/'+a+'/' in '/'+low for a in ('organizations','equipment','equipment_groups','technologies','modifiers','states','country_tags')): return
         try: ns=parse(s)
         except ValueError as e: self.errors.append(f'{path}: {e}'); return
         if '/organizations/' in '/'+low:
@@ -104,7 +104,19 @@ class Catalogue:
                         if e.key:
                             from scope091 import metadata
                             self.equipment[e.key]=path; self.equipment_meta[e.key]=metadata(e,n.key,path)
+        elif '/states/' in '/'+low:
+            for n in ns:
+                if n.key=='state':
+                    sid=val(children(n),'id')
+                    if sid.isdigit():self.states[sid]=path
+        elif '/country_tags/' in '/'+low:
+            for n in ns:
+                if re.fullmatch(r'[A-Z0-9]{3}',n.key) and isinstance(n.value,str):self.country_tags[n.key]=path
         elif '/technologies/' in '/'+low:
+            for n in ns:
+                if n.key=='technologies':
+                    for tech in children(n):
+                        if tech.key and not tech.key.startswith('@') and isinstance(tech.value,list):self.technology_ids[tech.key]=path
             for n in walk(ns):
                 if n.key=='categories':
                     for c in children(n):
@@ -121,7 +133,7 @@ class Catalogue:
                 if k in self.icons or k in self.mio_icons or 'mio' in k.lower() or 'military_industrial_organization' in tex.lower() or k.startswith('GFX_military_industrial_organization_'):
                     self.icon_paths.setdefault(k,tex);self.icons.setdefault(k,data['icons'][k])
             return
-        for k in ('equipment','equipment_meta','groups','categories','icons','icon_paths','mods'):getattr(self,k).update(data[k])
+        for k in ('equipment','equipment_meta','groups','categories','icons','icon_paths','mods','states','country_tags','technology_ids'):getattr(self,k).update(data[k])
         for k,v in data['org'].items():self.org[k]={**v,'tokens':set(v['tokens'])}
         for k,v in data['samples'].items():self.samples[k].extend(v)
         from edit060 import unescape_loc
