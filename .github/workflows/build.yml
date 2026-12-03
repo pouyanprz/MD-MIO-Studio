@@ -59,7 +59,7 @@ jobs:
           node tests/test_host_review070.js
           node tests/test_camera077.js
           node tests/test_routing087.js
-          PYTHONPATH=tests python -m unittest -v test_format074 test_game_preview085 test_diagnostics090 test_scope091 test_settings094 test_performance071.PerformanceTest.test_incremental_across_process_instances test_performance071.PerformanceTest.test_localization_sync_preserves_duplicate_order test_performance071.PerformanceTest.test_duplicate_archetype_index test_performance071.PerformanceTest.test_scope_and_icon_cache_bounds
+          PYTHONPATH=tests python -m unittest -v test_format074 test_game_preview085 test_diagnostics090 test_scope091 test_settings094 test_performance071.PerformanceTest.test_incremental_across_process_instances test_performance071.PerformanceTest.test_localization_sync_preserves_duplicate_order test_performance071.PerformanceTest.test_duplicate_archetype_index test_performance071.PerformanceTest.test_scope_and_icon_cache_bounds test_release099
 
       - name: Compare engine benchmark with 0.9.7
         run: |
