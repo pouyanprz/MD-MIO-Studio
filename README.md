@@ -1,4 +1,23 @@
-# MD MIO Studio 0.9.6 — Feature Freeze & Cleanup
+# MD MIO Studio 0.9.7 — Production Cleanup
+
+## Quick start
+
+1. Install the versioned VSIX from GitHub Releases using VS Code Extensions → … → Install from VSIX. Reload VS Code; keep the existing extension ID `local-development.md-mio-studio`.
+2. Use VS Code 1.90+ and Python 3.10+ in a trusted local MD workspace. Set `mdMioStudio.pythonPath` if needed. Install Pillow into that interpreter for DDS/TGA previews (`python -m pip install Pillow`).
+3. Open an existing organization TXT file under `common/military_industrial_organization/organizations/`. Run **MD MIO Studio: Open Current File as Tree** or **Open Tree to Side**. Set `mdMioStudio.sourceRoot` if the workspace is not the MD root; optionally set `mdMioStudio.gameRoot` for original game textures.
+4. Edit traits and scope, stage changes, inspect Review Diff, then Apply All and VS Code Save All. Commit or back up existing mod files first. Discard All clears staged changes without writing source. Rescan after external catalogue changes.
+
+## Current limitations
+
+- MIO Settings, New MIO, Game Preview, graphical N-of-M editing, trait descriptions and Smart Modifier Suggestions are on hold. Existing organization files remain editable directly in VS Code. Trait Logic, equipment scope and Raw Code remain available.
+- Static diagnostics and synthetic tests do not establish full MD runtime compatibility. Real Windows/VS Code installation, full MD workspace checks and game-side verification remain release-candidate tasks. No game assets or MD source archives are included in the VSIX.
+- Private VSIX releases are not Marketplace installations. Install a newer VSIX over the existing extension; do not uninstall solely to update. Workspace drafts and preferences retain the existing storage keys.
+
+## Changes in 0.9.7
+
+Explicit runtime package allowlist and current installation, editing and troubleshooting guidance. No editing semantics or deferred implementations removed.
+
+## Changes in 0.9.6
 
 MIO Settings and New MIO are On Hold until after 1.0. Their buttons are disabled and the extension host rejects new organization configuration and creation requests. Existing staged drafts remain recoverable. Independent equipment scope, Trait Logic and Raw Code remain available. Game Preview remains On Hold.
 
