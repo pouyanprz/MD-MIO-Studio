@@ -192,7 +192,9 @@ class Catalogue:
             dirs[:]=[d for d in dirs if d.lower() not in ('.git','node_modules','__pycache__')]
             parent=pathlib.Path(directory);parts=parent.relative_to(root).parts
             if not self.SOURCE_DIRS.intersection(x.lower() for x in parts):continue
+            # Filter names before constructing paths; retain traversal and sorted merge order.
             for name in files:
+                if not name.lower().endswith(('.txt','.gfx','.yml','.yaml')):continue
                 p=parent/name
                 if p.suffix.lower() in ('.txt','.gfx','.yml','.yaml') and p.is_file():paths.append(p)
         for p in sorted(paths):
