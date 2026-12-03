@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.10 — MD Integration & Compatibility
+
+- Disable Trait Logic in UI and host; retain deferred implementation, raw editing and existing source data.
+- Detect MD root from the actual local organization directory, honoring explicit sourceRoot and retaining workspace fallback.
+- Add nested-root and disabled-feature regression checks; document independent integration and outstanding live acceptance.
+
 ## 0.9.9 — Release Candidate
 
 - Add a read-only MD source audit for cold/warm catalogue equivalence, representative MIO inspection and indexed diagnostics.
