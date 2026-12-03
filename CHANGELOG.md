@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.11 — Marketplace Preparation
+
+- Add a dedicated, manually triggered Marketplace workflow with credential-only OIDC verification and gated public VSIX publication.
+- Retain the private extension identity until existing workspace state migration is ready; no public publication in this version.
+
 ## 0.9.10 — MD Integration & Compatibility
 
 - Disable Trait Logic in UI and host; retain deferred implementation, raw editing and existing source data.
