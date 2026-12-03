@@ -124,7 +124,8 @@ jobs:
                   assert manifest["publisher"] == "pouyanprz"
                   assert manifest["icon"] == "media/icon.png"
                   assert manifest["license"] == "SEE LICENSE IN LICENSE"
-                  assert "extension/LICENSE" in names
+                  assert "extension/LICENSE.txt" in names
+                  assert z.read("extension/LICENSE.txt") == pathlib.Path("LICENSE").read_bytes()
                   import io
                   from PIL import Image
                   with Image.open(io.BytesIO(z.read("extension/media/icon.png"))) as icon:
