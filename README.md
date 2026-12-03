@@ -2,7 +2,7 @@
 
 **Version 1.0 — Visual MIO development for Hearts of Iron IV: Millennium Dawn**
 
-MD MIO Studio is a VS Code extension developed by Pouyan Pourzahedan, a member of the Millennium Dawn development team, for editing existing Military Industrial Organizations (MIOs). Design trait trees visually while keeping the original game script and localization under your control.
+MD MIO Studio is a VS Code extension developed by pouyanprz, a member of the Millennium Dawn development team, for editing existing Military Industrial Organizations (MIOs). Design trait trees visually while keeping the original game script and localization under your control.
 
 ## Features
 
@@ -20,21 +20,52 @@ MD MIO Studio is a VS Code extension developed by Pouyan Pourzahedan, a member o
 | Diagnostics | Inspect structural issues, dependency problems, equipment scope and indexed identifiers; audit the indexed workspace without writing files. |
 | Source Scanner | Detect the MD root from the organization path, index local definitions and artwork, and reuse persistent catalogue caches. |
 
-## Requirements
+## Installation and first use
 
-- VS Code 1.90 or later.
-- Python 3.10 or later on the extension host.
-- A trusted local Millennium Dawn workspace with the relevant source files.
-- Pillow for DDS/TGA texture previews: `python -m pip install Pillow`.
+### 1. Install the requirements
 
-## Getting started
+- **Visual Studio Code 1.90 or later** — [Download VS Code](https://code.visualstudio.com/).
+- **Python 3.10 or later** — [Download Python](https://www.python.org/downloads/). On Windows, select **Add python.exe to PATH** if offered by the installer, then restart VS Code.
+- **Millennium Dawn** — have a local copy of the mod files available.
 
-1. Install MD MIO Studio from the VS Code Marketplace once available, or install a provided VSIX using **Extensions → … → Install from VSIX**.
-2. Open an existing organization TXT file under `common/military_industrial_organization/organizations/`.
-3. Run **MD MIO Studio: Open Current File as Tree** or **Open Tree to Side**.
-4. Edit traits, review staged changes, select **Apply All**, then **Save All** in VS Code. Back up or commit your mod files first.
+In VS Code, open **Terminal → New Terminal** and check that Python works:
 
-The MD source root is detected from the organization file path. Override it with `mdMioStudio.sourceRoot` if needed. Set `mdMioStudio.pythonPath` for a different Python interpreter or `mdMioStudio.gameRoot` for original game textures. Use **Rescan** after external catalogue changes.
+```bash
+python --version
+```
+
+Install Pillow to enable DDS/TGA icon previews:
+
+```bash
+python -m pip install Pillow
+```
+
+If your system uses `python3` instead of `python`, use `python3` in both commands and set `mdMioStudio.pythonPath` to `python3` in VS Code Settings. Use the same Python executable for Pillow and the extension.
+
+### 2. Install MD MIO Studio
+
+Open **Extensions** in VS Code and search for **MD MIO Studio** to install it from the Marketplace once available. Alternatively, select **Extensions → … → Install from VSIX** and choose the provided `.vsix` file.
+
+### 3. Open and edit an MIO
+
+1. Select **File → Open Folder** and open your local Millennium Dawn source folder. If VS Code asks whether you trust the folder, confirm only if you trust its contents.
+2. Open an existing MIO `.txt` file in `common/military_industrial_organization/organizations/`.
+3. Open the Command Palette (`Ctrl+Shift+P` on Windows/Linux or `Cmd+Shift+P` on macOS), then select **MD MIO Studio: Open Current File as Tree** or **MD MIO Studio: Open Tree to Side**.
+4. Edit the tree, review your changes, select **Apply All**, then **Save All** in VS Code.
+
+Back up or commit your mod files before editing.
+
+## Advanced Settings (Optional)
+
+MD MIO Studio automatically detects the Millennium Dawn source folder. If necessary, open VS Code Settings and search for `MD MIO Studio` to configure:
+
+| Setting | Purpose |
+| --- | --- |
+| `mdMioStudio.sourceRoot` | Manually select the Millennium Dawn source folder. |
+| `mdMioStudio.pythonPath` | Specify a different Python executable. |
+| `mdMioStudio.gameRoot` | Specify the HOI4 installation folder for base-game icon textures. |
+
+Use **Rescan** to refresh the catalogue after changing source files externally.
 
 ## Editing safeguards and limitations
 
@@ -43,12 +74,9 @@ The MD source root is detected from the organization file path. Override it with
 - MIO Settings, Create New MIO, Trait Logic, Game Preview, graphical N-of-M editing, Trait Description and Smart Modifier Suggestions are on hold. Existing script remains editable through the appropriate raw or native source editor.
 - Unstaged raw input is session-local. Stage or reset it before closing. Drafts are not source-file saves.
 - No game assets or MD source archives are redistributed with the extension.
-## Upgrading from a private test build
-
-Save wanted drafts in the old extension, then disable `local-development.md-mio-studio` and reload VS Code before using `pouyanprz.md-mio-studio`. Existing `mdMioStudio.*` settings are retained; extension-specific drafts and preferences do not automatically transfer. Keep the old build until you have verified your work.
 
 ## Credits
 
-Developed by Pouyan Pourzahedan, Millennium Dawn development team member, for the Millennium Dawn modding community.
+Developed by pouyanprz, Millennium Dawn development team member, for the Millennium Dawn modding community.
 
 Free to use under the included software license. Hearts of Iron IV and Millennium Dawn names and assets remain the property of their respective owners.
