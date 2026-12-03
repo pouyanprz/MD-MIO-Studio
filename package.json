@@ -2,7 +2,7 @@
   "name": "md-mio-studio",
   "displayName": "MD MIO Studio",
   "description": "Graphical Millennium Dawn MIO editor",
-  "version": "0.9.6",
+  "version": "0.9.7",
   "publisher": "local-development",
   "engines": {
     "vscode": "^1.90.0"
@@ -93,5 +93,14 @@
         }
       ]
     }
-  }
+  },
+  "files": [
+    "extension.js",
+    "localization.js",
+    "engine/*.py",
+    "media/*.js",
+    "media/*.css",
+    "README.md",
+    "CHANGELOG.md"
+  ]
 }
