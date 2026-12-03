@@ -2,7 +2,7 @@
   "name": "md-mio-studio",
   "displayName": "MD MIO Studio",
   "description": "Graphical Millennium Dawn MIO editor",
-  "version": "0.9.9",
+  "version": "0.9.10",
   "publisher": "local-development",
   "engines": {
     "vscode": "^1.90.0"
@@ -57,7 +57,7 @@
           "type": "string",
           "default": "",
           "scope": "machine-overridable",
-          "description": "Absolute MD source root on the extension host; defaults to containing workspace folder"
+          "description": "Absolute MD source root override; otherwise detected from the organization file path, with workspace fallback."
         },
         "mdMioStudio.gameRoot": {
           "type": "string",
