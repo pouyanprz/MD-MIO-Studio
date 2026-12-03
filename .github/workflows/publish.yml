@@ -7,6 +7,10 @@ on:
         type: choice
         options: [verify, publish]
         default: verify
+      release_approved:
+        description: Confirm MD branding permission and completed live acceptance before publication
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -35,7 +39,7 @@ jobs:
           console.log('Marketplace OIDC exchange successful. Nothing published.');
           JS
   publish:
-    if: github.ref == 'refs/heads/main' && inputs.mode == 'publish'
+    if: github.ref == 'refs/heads/main' && inputs.mode == 'publish' && inputs.release_approved == true
     runs-on: ubuntu-latest
     environment: marketplace
     permissions:
@@ -66,6 +70,8 @@ jobs:
               assert z.testzip() is None
               assert all(m[k]==p[k] for k in ('publisher','name','version'))
               assert m.get('icon') and 'extension/'+m['icon'] in z.namelist()
+              assert m.get('license') == 'SEE LICENSE IN LICENSE' and 'extension/LICENSE.txt' in z.namelist()
+              assert z.read('extension/LICENSE.txt') == pathlib.Path('LICENSE').read_bytes()
           PY
       - name: Publish exact release VSIX
         run: npx --yes @vscode/vsce@4.0.2 publish --oidc --packagePath dist/*.vsix
