@@ -67,6 +67,8 @@ GitHub Actions build 100, commit e2b519a319cddf2ce1865508bdab7d9293960ae7: 29 Py
 
 ## 0.9.10 — Millennium Dawn Integration & Compatibility
 
+Trait Logic is disabled in UI and host until after 1.0; retain the engine and raw editing. Source-root detection uses the existing organization directory structure, with explicit configuration taking priority. Full MD revision and live acceptance remain outstanding.
+
 - Verify the target MD v2.0.2 source and representative organizations, including inherited traits and source-defined IDs. Document tested versions and unsupported cases.
 - Improve reliable local MD workspace/source-root discovery without guessing game identifiers or changing source files automatically.
 - Prepare optional workspace extension recommendation and documentation for the MD team to review. Official endorsement, changes to MD's repository, and distribution of MD assets require their approval; technical compatibility is independent of endorsement.
@@ -85,7 +87,7 @@ Release only after regression tests, representative real MD/live VS Code validat
 
 ## Post-1.0.0 / on hold
 
-- MIO Settings and Create New MIO — disabled placeholders; retain implementation for a simpler, tested redesign.
+- MIO Settings, Create New MIO and Trait Logic — disabled placeholders; retain implementation for a simpler, tested redesign.
 
 - Game Preview — graphical fidelity redesign deferred; visible disabled toolbar placeholder. Revisit using actual MD/HOI4 artwork and in-game visual comparison before enabling.
 
