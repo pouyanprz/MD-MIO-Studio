@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.8 — Performance & Stability
+
+- Index direct equipment group membership and reuse catalogue snapshots; invalidate on scan or localization change.
+- Bound decoded icon preview cache using LRU eviction and avoid unnecessary Scope overlay rebuilds on trait selection.
+- Coalesce obsolete tree refresh requests and filter irrelevant source filenames before path allocation.
+- Add cache and fallback regression checks and reproducible synthetic engine comparisons with 0.9.7. Live MD and VS Code performance targets remain unverified.
+
 ## 0.9.7 — Production Cleanup
 
 - Explicitly allowlist runtime package files, retaining the deferred implementations and excluding development files from normal packaging.
