@@ -179,17 +179,22 @@ async function send(type,extra){const start=out.length;const work=msgs.fire({typ
  await msgs.fire({type:'batchStage',action:'localization',version:d.version,org:'ORG',trait:'A',name:'Conflicting name',description:'A test description'});
  l.replace(0,l.getText().length,conflictLoc+' # external edit\r\n');await msgs.fire({type:'batchApply',version:d.version,org:'ORG',trait:'A'});assert.equal(applied,conflictCount);assert.equal(d.getText(),conflictCode);assert.ok(saved.get('mdMioStudio.draft:'+d.uri.toString()));assert.ok(out.some(m=>m.type==='error'&&m.message.includes('Localization changed')));await msgs.fire({type:'draftDiscard',confirm:true,version:d.version,org:'ORG'});assert.ok(saved.get('mdMioStudio.draft:'+d.uri.toString()));discardApproved=true;await msgs.fire({type:'draftDiscard',confirm:true,version:d.version,org:'ORG'});assert.equal(saved.get('mdMioStudio.draft:'+d.uri.toString()),null);
  const settingsCode=d.getText(),settingsLoc=l.getText(),settingsWrites=applied;
- await msg('settingsDetails',{request:94,mode:'organization'});const settings=out.filter(m=>m.type==='settingsDetails').at(-1).data;assert.ok(settings.fields.some(f=>f.key==='allowed'));
- await msg('batchStage',{action:'mioSettings',changes:{task_capacity:{expected:null,value:'4'}}});
- assert.equal(out.filter(m=>m.type==='draftState').at(-1).info.capacity,'4');assert.equal(d.getText(),settingsCode);
- await msg('draftHistory',{direction:'undo'});await msg('draftHistory',{direction:'redo'});await msg('batchApply');assert.equal(applied,settingsWrites+1);
- assert.match(d.getText(),/task_capacity = 4/);
- const creationCode=d.getText(),creationWrites=applied;
- await msg('batchStage',{action:'newMio',token:'NEW_ORG_TEST',displayName:'New organization fixture',fields:{allowed:'{ always = yes }',equipment_type:'{ test_equipment_a }',icon:'GFX_test_fixture_icon'}});
- assert.equal(out.filter(m=>m.type==='draftState').at(-1).summary.newMio,'NEW_ORG_TEST');assert.equal(d.getText(),creationCode);assert.equal(l.getText(),settingsLoc);assert.equal(applied,creationWrites);
- await msg('draftHistory',{direction:'undo'});assert.equal(out.filter(m=>m.type==='draftState').at(-1).summary.newMio,null);await msg('draftHistory',{direction:'redo'});
- await msg('batchApply');assert.equal(applied,creationWrites+1);assert.match(d.getText(),/NEW_ORG_TEST = \{/);assert.match(l.getText(),/NEW_ORG_TEST:0 "New organization fixture"/);assert.equal(latest().org,'NEW_ORG_TEST');
- console.log('PASS: organization settings, staged new MIO and localization, history and automatic selection');
+ const draftKey='mdMioStudio.draft:'+d.uri.toString();
+ const priorDraft=saved.get(draftKey);
+ for(const [request,mode] of [[94,'organization'],[95,'new']]){
+  await msg('settingsDetails',{request,mode});
+  const reply=out.filter(m=>m.type==='settingsDetails').at(-1);
+  assert.equal(reply.request,request);assert.match(reply.error,/on hold/i);assert.equal(reply.data,undefined);
+ }
+ for(const payload of [{action:'mioSettings',changes:{task_capacity:{expected:null,value:'4'}}},{action:'newMio',token:'NEW_ORG_TEST',displayName:'New organization fixture',fields:{allowed:'{ always = yes }',equipment_type:'{ test_equipment_a }',icon:'GFX_test_fixture_icon'}}]){
+  const start=out.length;
+  await msgs.fire({type:'batchStage',version:d.version,org:'ORG',trait:'A',...payload});
+  assert.ok(out.slice(start).some(m=>m.type==='error'&&/on hold/i.test(m.message)));
+  assert.equal(d.getText(),settingsCode);assert.equal(l.getText(),settingsLoc);assert.equal(applied,settingsWrites);assert.equal(saved.get(draftKey),priorDraft);
+ }
+ await msg('settingsDetails',{request:96,mode:'trait',trait:'A'});
+ const traitSettings=out.filter(m=>m.type==='settingsDetails').at(-1);assert.equal(traitSettings.request,96);assert.ok(traitSettings.data.fields.some(f=>f.key==='special_trait_background'));
+ console.log('PASS: deferred organization settings and creation rejected without writes; trait logic remains available');
  console.log('PASS: unified multi-trait staging, pending input, atomic commit and localization conflict protection.');
  console.log('PASS: draft staging, rename, move, atomic apply and discard.');console.log('PASS: native change-event simulation for move, create, delete, rename and undo/redo; no extra writes.');console.log('PASS: direct rename preserves unrelated Unicode text; append after last MIO entry; canceled structural preview changes nothing; atomic create; safe delete.');
  }finally{await dis.fire();for(const a of ctx.subscriptions.reverse())a.dispose();fs.rmSync(root,{recursive:true,force:true});}})().catch(e=>{console.error(e);process.exitCode=1;});
