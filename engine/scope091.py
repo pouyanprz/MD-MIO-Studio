@@ -63,6 +63,10 @@ def finalize(cat):
 
 def catalogue(cat):
     idx=index(cat); rows=[]; previews={}; remaining=5*1024*1024
+    # Build direct membership once per catalogue request; retain exact fallback order.
+    membership=defaultdict(set)
+    for group,items in cat.groups.items():
+        for item in items:membership[item].add(group)
     for k in sorted(set(idx['atoms'])|set(cat.groups)):
         m=idx['meta'].get(k,{})
         kinds=(['group'] if k in cat.groups else [])+(['category'] if k in idx['categories'] else [])+([m['kind']] if m else ['equipment'] if k in cat.equipment and k not in idx['categories'] else [])
@@ -71,7 +75,7 @@ def catalogue(cat):
         # as such, never presented as an exact equipment texture.
         refs=[('GFX_military_industrial_organization_'+k,'exact',''),('GFX_'+k,'exact','')]
         member_key=m.get('archetype') if m.get('kind')=='equipment' and m.get('archetype') else k
-        groups=sorted((g for g,items in cat.groups.items() if k in items or member_key in items),
+        groups=sorted(membership.get(k,set())|membership.get(member_key,set()),
                       key=lambda g:(len(cat.groups[g]),g))
         if k not in cat.groups and k not in idx['categories']:
             for g in groups:
