@@ -49,6 +49,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -59,9 +60,14 @@ jobs:
           set -euo pipefail
           version="$(node -p "require('./package.json').version")"
           node -e "const p=require('./package.json');if(p.publisher!=='pouyanprz'||p.name!=='md-mio-studio'||!/^([1-9][0-9]*)\\.[0-9]+\\.[0-9]+$/.test(p.version))process.exit(1)"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v$version" --jq .sha)" = "$GITHUB_SHA"
+          release_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/v$version" --jq .sha)"
+          git merge-base --is-ancestor "$release_sha" "$GITHUB_SHA"
+          # Allow workflow-only fixes after tagging, never changes to the released payload.
+          git diff --exit-code "$release_sha" "$GITHUB_SHA" -- package.json extension.js localization.js engine media README.md CHANGELOG.md LICENSE
           mkdir dist
           gh release download "v$version" --pattern "MD_MIO_Studio_v${version}.vsix" --dir dist
+          expected_digest="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$version" --jq '.assets[0].digest')"
+          test "$expected_digest" = "sha256:$(sha256sum dist/*.vsix | cut -d ' ' -f1)"
           python - <<'PY'
           import json, pathlib, zipfile
           p=json.loads(pathlib.Path('package.json').read_text())
@@ -73,5 +79,9 @@ jobs:
               assert m.get('license') == 'SEE LICENSE IN LICENSE' and 'extension/LICENSE.txt' in z.namelist()
               assert z.read('extension/LICENSE.txt') == pathlib.Path('LICENSE').read_bytes()
           PY
+      - name: Check official publishing CLI
+        run: |
+          npm view @vscode/vsce@4.1.1 version
+          npx --yes @vscode/vsce@4.1.1 publish --help | grep -F -- --oidc
       - name: Publish exact release VSIX
-        run: npx --yes @vscode/vsce@4.0.2 publish --oidc --packagePath dist/*.vsix
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath dist/*.vsix
