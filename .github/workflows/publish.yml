@@ -70,7 +70,8 @@ jobs:
               assert z.testzip() is None
               assert all(m[k]==p[k] for k in ('publisher','name','version'))
               assert m.get('icon') and 'extension/'+m['icon'] in z.namelist()
-              assert m.get('license') == 'SEE LICENSE IN LICENSE' and 'extension/LICENSE' in z.namelist()
+              assert m.get('license') == 'SEE LICENSE IN LICENSE' and 'extension/LICENSE.txt' in z.namelist()
+              assert z.read('extension/LICENSE.txt') == pathlib.Path('LICENSE').read_bytes()
           PY
       - name: Publish exact release VSIX
         run: npx --yes @vscode/vsce@4.0.2 publish --oidc --packagePath dist/*.vsix
