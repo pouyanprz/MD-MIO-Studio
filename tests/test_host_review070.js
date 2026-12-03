@@ -181,20 +181,22 @@ async function send(type,extra){const start=out.length;const work=msgs.fire({typ
  const settingsCode=d.getText(),settingsLoc=l.getText(),settingsWrites=applied;
  const draftKey='mdMioStudio.draft:'+d.uri.toString();
  const priorDraft=saved.get(draftKey);
- for(const [request,mode] of [[94,'organization'],[95,'new']]){
+ for(const [request,mode] of [[94,'organization'],[95,'new'],[96,'trait']]){
   await msg('settingsDetails',{request,mode});
   const reply=out.filter(m=>m.type==='settingsDetails').at(-1);
   assert.equal(reply.request,request);assert.match(reply.error,/on hold/i);assert.equal(reply.data,undefined);
  }
- for(const payload of [{action:'mioSettings',changes:{task_capacity:{expected:null,value:'4'}}},{action:'newMio',token:'NEW_ORG_TEST',displayName:'New organization fixture',fields:{allowed:'{ always = yes }',equipment_type:'{ test_equipment_a }',icon:'GFX_test_fixture_icon'}}]){
+ for(const payload of [{action:'traitLogic',changes:{special_trait_background:{value:'yes'}}},{action:'mioSettings',changes:{task_capacity:{expected:null,value:'4'}}},{action:'newMio',token:'NEW_ORG_TEST',displayName:'New organization fixture',fields:{allowed:'{ always = yes }',equipment_type:'{ test_equipment_a }',icon:'GFX_test_fixture_icon'}}]){
   const start=out.length;
   await msgs.fire({type:'batchStage',version:d.version,org:'ORG',trait:'A',...payload});
   assert.ok(out.slice(start).some(m=>m.type==='error'&&/on hold/i.test(m.message)));
   assert.equal(d.getText(),settingsCode);assert.equal(l.getText(),settingsLoc);assert.equal(applied,settingsWrites);assert.equal(saved.get(draftKey),priorDraft);
  }
- await msg('settingsDetails',{request:96,mode:'trait',trait:'A'});
- const traitSettings=out.filter(m=>m.type==='settingsDetails').at(-1);assert.equal(traitSettings.request,96);assert.ok(traitSettings.data.fields.some(f=>f.key==='special_trait_background'));
- console.log('PASS: deferred organization settings and creation rejected without writes; trait logic remains available');
+ for(const type of ['settingsCopyLogic','settingsInitial','settingsIcon']){
+  await msg(type,{request:97});
+  const reply=out.filter(m=>m.type===type).at(-1);assert.equal(reply.request,97);assert.match(reply.error,/on hold/i);assert.equal(reply.data,undefined);
+ }
+ console.log('PASS: deferred organization settings, creation and trait logic rejected without writes');
  console.log('PASS: unified multi-trait staging, pending input, atomic commit and localization conflict protection.');
  console.log('PASS: draft staging, rename, move, atomic apply and discard.');console.log('PASS: native change-event simulation for move, create, delete, rename and undo/redo; no extra writes.');console.log('PASS: direct rename preserves unrelated Unicode text; append after last MIO entry; canceled structural preview changes nothing; atomic create; safe delete.');
  }finally{await dis.fire();for(const a of ctx.subscriptions.reverse())a.dispose();fs.rmSync(root,{recursive:true,force:true});}})().catch(e=>{console.error(e);process.exitCode=1;});

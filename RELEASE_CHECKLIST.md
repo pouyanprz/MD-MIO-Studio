@@ -22,7 +22,7 @@ Use a disposable copy of the mod or a clean test branch, never overwrite product
 | Draft close/reopen, Undo/Redo, Review Diff, Apply/Discard | Draft restored; discard writes nothing; apply and Save All persist intended edits |
 | Manual source/localization change | Correct two-way refresh, stale drafts protected |
 | Diagnostics and Rescan | Accurate indexed warnings and source navigation |
-| Disabled features | MIO Settings, New MIO and Game Preview cannot be opened |
+| Disabled features | MIO Settings, New MIO, Trait Logic and Game Preview cannot be opened |
 | HOI4 runtime | Load disposable mod and inspect edited MIOs and error logs |
 
 Record PASS/FAIL/NOT RUN for each item with VS Code version, OS, MD revision and observed behavior. Do not mark the release publicly certified until live checks are completed. Marketplace publishing and official MD endorsement are separate later gates.

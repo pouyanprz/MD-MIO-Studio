@@ -221,23 +221,23 @@ with sync_playwright() as pw:
  state(info,'A')
  # Organization-level dialogs are on hold, including after state refresh and draft close.
  state(scoped_info,'A')
- for button in ('mioSettings','newMio'):
+ for button in ('mioSettings','newMio','traitLogic'):
   assert page.locator('#'+button).is_visible()
   assert page.locator('#'+button).is_disabled()
   assert page.locator('#'+button).get_attribute('aria-disabled')=='true'
  before=page.evaluate("sent.filter(m=>m.type==='settingsDetails'||m.type==='batchStage').length")
- page.evaluate("()=>{document.getElementById('mioSettings').click();document.getElementById('newMio').click();openSettings('organization');openSettings('new');}")
+ page.evaluate("()=>{document.getElementById('mioSettings').click();document.getElementById('newMio').click();document.getElementById('traitLogic').click();openSettings('organization');openSettings('new');openSettings('trait');}")
  assert page.locator('#settingsDialog').is_hidden()
  assert page.evaluate("sent.filter(m=>m.type==='settingsDetails'||m.type==='batchStage').length")==before
  dispatch({'type':'draftClosed'});state(scoped_info,'A')
  assert page.locator('#mioSettings').is_disabled() and page.locator('#newMio').is_disabled()
- page.locator('[data-tab=general]').click();page.locator('#traitLogic').click();req=last('settingsDetails');assert req['mode']=='trait'
- dispatch({'type':'settingsDetails','request':req['request'],'data':run({'op':'settings_details','text':scoped_source,'organization':org,'mode':'trait','trait':'A'},cat)})
- page.locator('#setting_special_trait_background').select_option('yes');page.locator('#settingsStage').click();req=last('batchStage');assert req['action']=='traitLogic' and req['changes']['special_trait_background']['value']=='yes'
- special=run({'op':'settings_edit','text':scoped_source,'organization':org,'mode':'trait','trait':'A','changes':req['changes']},cat)
+ page.locator('[data-tab=general]').click()
+ assert page.locator('#traitLogic').is_disabled()
+ assert page.locator('#openRawEditor').is_enabled()
+ special=run({'op':'settings_edit','text':scoped_source,'organization':org,'mode':'trait','trait':'A','changes':{'special_trait_background':{'value':'yes'}}},cat)
  dispatch({'type':'draftClosed'});state(run({'op':'inspect','text':special['text'],'organization':org},cat),'A')
  assert page.locator('.node.specialTrait[data-id="A"]').count()==1
- assert page.locator('#mioSettings').is_disabled() and page.locator('#newMio').is_disabled()
+ assert page.locator('#traitLogic').is_disabled()
  state(info,'A')
  # Smart routing: unrelated blocker changes an edge during a snapped drag.
  routing_source='''ORG = {
