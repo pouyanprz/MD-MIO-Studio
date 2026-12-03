@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.7 — Production Cleanup
+
+- Explicitly allowlist runtime package files, retaining the deferred implementations and excluding development files from normal packaging.
+- Document current installation, source configuration, Draft/Save All workflow, disabled features and validation limitations.
+- Preserve extension identity and workspace storage; no new game identifiers or editing behavior changes.
+
 ## 0.9.6 — Feature Freeze & Cleanup
 
 - Disable MIO Settings and New MIO until after 1.0, with visible On Hold buttons and host-side request guards.
