@@ -62,6 +62,9 @@ def finalize(cat):
     cat.scope_index_cache=None
 
 def catalogue(cat):
+    # One snapshot per scanned catalogue; live localization sync invalidates it.
+    if cat.fingerprint and cat.scope_catalogue_cache is not None:
+        return cat.scope_catalogue_cache
     idx=index(cat); rows=[]; previews={}; remaining=5*1024*1024
     # Build direct membership once per catalogue request; retain exact fallback order.
     membership=defaultdict(set)
@@ -93,8 +96,10 @@ def catalogue(cat):
             'types':idx['inherited'](k,'types'),'members':cat.groups.get(k,sorted(idx['categories'].get(k,[]))),
             'atoms':sorted(expand(cat,[k])),'verified':verified(cat,k),'sprite':icon,'iconOrigin':origin,'iconGroup':icon_group,
             'source':m.get('source') or cat.equipment.get(k,'')})
-    return {'rows':rows,'previews':previews,'fingerprint':cat.fingerprint,
+    result={'rows':rows,'previews':previews,'fingerprint':cat.fingerprint,
             'note':'Static declared equipment, archetypes, categories and groups. Generated variants and runtime game matching are not simulated.'}
+    if cat.fingerprint:cat.scope_catalogue_cache=result
+    return result
 
 def scope_edit(fragment,info,cat,req):
     from bridge import edit_lists
