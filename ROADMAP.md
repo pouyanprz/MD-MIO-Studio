@@ -75,6 +75,8 @@ Trait Logic is disabled in UI and host until after 1.0; retain the engine and ra
 
 ## 0.9.11 — Marketplace & Automatic Update Infrastructure
 
+Publisher pouyanprz and marketplace environment configured by owner; dedicated manual publish.yml supports credential-only exchange and public-release gating. First public publication remains blocked pending migration, icon, licensing and live acceptance. Retain the legacy identity in private builds until migration is ready.
+
 - Select an authorized publisher and final extension identity; document and test migration of existing local-development installations, workspace preferences and drafts before changing identity. Do not silently uninstall or discard data.
 - Prepare Marketplace metadata, screenshots, icon, license and support links; verify rights to distributed assets.
 - Verify current Microsoft publishing requirements and configure authorized release automation with least privilege, protected release environment and manual approval for initial publication. Never place credentials in source.
