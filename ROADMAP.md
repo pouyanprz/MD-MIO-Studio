@@ -11,7 +11,7 @@
 - 0.9.3: Compact Scope & Clear Edit Targets (merged).
 - 0.9.4: MIO Settings & Core Logic.
 - 0.9.5: Visual Configuration & Unified Catalogue (initial implementation).
-- 0.9.6: New MIO & Feature Completion (remaining visual conditions and effects).
+- 0.9.6: Feature Freeze & Cleanup (MIO Settings and New MIO on hold until after 1.0).
 - 0.9.7: Production Cleanup.
 - 0.9.8: Performance & Stability (pre-release optimization).
 - 0.9.9: Release Candidate, full MD testing and documentation.
@@ -34,11 +34,11 @@ Add a separate MIO Settings entry point, clearly distinguished from Trait Inspec
 
 ## 0.9.5 — Visual Configuration & Unified Catalogue
 
-Visual-first research, numeric and condition controls using indexed definitions and observed references; preserve complex raw blocks. Complete New MIO workflow, further typed conditions and effects in 0.9.6.
+Visual-first research, numeric and condition controls using indexed definitions and observed references; preserve complex raw blocks. Further organization configuration and creation work is deferred until after 1.0.
 
-## 0.9.6 — New MIO & Feature Completion
+## 0.9.6 — Feature Freeze & Cleanup
 
-Minimal identity-first creation, source opening and configuration follow-up; extend typed conditions and effects only with verified definitions and scope schemas. Preserve unknown logic as raw code.
+Disable MIO Settings and New MIO in the UI and extension host. Retain their implementation for post-1.0 redesign. Keep independent equipment scope, Trait Logic, Raw Code and existing Draft workflows available. Existing staged changes may be recovered, applied or discarded through the existing workflow. No new major features before 1.0.
 
 ## 0.9.7 — Production Cleanup
 
@@ -60,6 +60,8 @@ Keep the existing Designer UI, editing semantics, source validation and Draft wo
 Final verification after performance optimization, full MD workspace tests, game-side validation of representative organizations, documentation, installation/update testing, and regression fixes. No new major feature scope.
 
 ## Post-1.0.0 / on hold
+
+- MIO Settings and Create New MIO — disabled placeholders; retain implementation for a simpler, tested redesign.
 
 - Game Preview — graphical fidelity redesign deferred; visible disabled toolbar placeholder. Revisit using actual MD/HOI4 artwork and in-game visual comparison before enabling.
 

@@ -1048,6 +1048,7 @@ function sourcePicker(parent,options,onAdd,label){
 }
 function addToList(input,id){const old=input.value.trim();if(!old){input.value='{ '+id+' }';return;}if(!old.startsWith('{')||!old.endsWith('}'))return;if(old.slice(1,-1).trim().split(/\s+/).includes(id))return;input.value=old.slice(0,-1).trimEnd()+'\n\t'+id+'\n}';}
 function openSettings(mode){
+ if(mode!=='trait')return;
  if(busy||formDirty||rawDirty()||proposal||gesture||placement||!state?.info||draft&&!draft.batch)return;
  if(draft?.summary?.newMio){$('status').textContent='Apply, undo or discard the staged new MIO first';return;}
  if(mode==='new'&&draft){$('status').textContent='Apply or discard changes before creating a new MIO';return;}
@@ -1247,7 +1248,7 @@ window.addEventListener('message',e=>{
  if(m.type==='draftState'){
   if(m.info?.display_name)$('orgtitle').textContent=m.info.display_name;
   if(m.summary?.newMio)$('fields').inert=true;
-  $('mioSettings').disabled=!!m.summary?.newMio;$('newMio').disabled=true;
- }else if(m.type==='draftClosed'){$('mioSettings').disabled=$('newMio').disabled=false;}
- else if(m.type==='state'&&!draft){$('mioSettings').disabled=$('newMio').disabled=!m.info;}
+  $('mioSettings').disabled=$('newMio').disabled=true;
+ }else if(m.type==='draftClosed'){$('mioSettings').disabled=$('newMio').disabled=true;}
+ else if(m.type==='state'&&!draft){$('mioSettings').disabled=$('newMio').disabled=true;}
 });
