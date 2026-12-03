@@ -18,6 +18,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -58,7 +59,26 @@ jobs:
           node tests/test_host_review070.js
           node tests/test_camera077.js
           node tests/test_routing087.js
-          PYTHONPATH=tests python -m unittest -v test_format074 test_game_preview085 test_diagnostics090 test_scope091 test_settings094 test_performance071.PerformanceTest.test_incremental_across_process_instances test_performance071.PerformanceTest.test_localization_sync_preserves_duplicate_order test_performance071.PerformanceTest.test_duplicate_archetype_index
+          PYTHONPATH=tests python -m unittest -v test_format074 test_game_preview085 test_diagnostics090 test_scope091 test_settings094 test_performance071.PerformanceTest.test_incremental_across_process_instances test_performance071.PerformanceTest.test_localization_sync_preserves_duplicate_order test_performance071.PerformanceTest.test_duplicate_archetype_index test_performance071.PerformanceTest.test_scope_and_icon_cache_bounds
+
+      - name: Compare engine benchmark with 0.9.7
+        run: |
+          baseline="$(mktemp -d)"
+          git archive 32e8b06a490009f80be5a9f04b15f55c61bc2a66 engine | tar -x -C "$baseline"
+          python scripts/benchmark098.py --checkout "$baseline" > /tmp/benchmark097.json
+          python scripts/benchmark098.py > /tmp/benchmark098.json
+          cat /tmp/benchmark097.json /tmp/benchmark098.json
+          {
+            echo '### Synthetic engine benchmark (same runner; median of five where indicated)'
+            echo 'Baseline 0.9.7'
+            echo '```json'
+            cat /tmp/benchmark097.json
+            echo '```'
+            echo 'Current checkout'
+            echo '```json'
+            cat /tmp/benchmark098.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run synthetic Chromium webview smoke
         run: |
