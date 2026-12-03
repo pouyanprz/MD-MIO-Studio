@@ -26,3 +26,7 @@ Use a disposable copy of the mod or a clean test branch, never overwrite product
 | HOI4 runtime | Load disposable mod and inspect edited MIOs and error logs |
 
 Record PASS/FAIL/NOT RUN for each item with VS Code version, OS, MD revision and observed behavior. Do not mark the release publicly certified until live checks are completed. Marketplace publishing and official MD endorsement are separate later gates.
+
+## Uploaded reference snapshot — preliminary independent check
+
+All seven ZIP archives passed CRC checks. 64 organization TXT files contain 500 top-level named blocks; a lexical brace check (ignoring comments/quoted strings) found no imbalance or duplicate top-level names. Prefix counts: PER_ 6, USA_ 20, SOV_ 12. This is not a run of the extension engine. The uploaded reference lacks full localization and full game textures; its exact release revision is not independently verified. Real archive audit, live VS Code and game acceptance remain NOT RUN.
