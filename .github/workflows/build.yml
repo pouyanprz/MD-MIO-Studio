@@ -44,6 +44,11 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           python scripts/release_notes.py "$version" CHANGELOG.md > /tmp/md-mio-release-notes.md
 
+      - name: Check Marketplace CLI availability and OIDC support
+        run: |
+          npm view @vscode/vsce@4.1.1 version
+          npx --yes @vscode/vsce@4.1.1 publish --help | grep -F -- --oidc
+
       - name: Check JavaScript and Python syntax
         run: |
           node --check extension.js
