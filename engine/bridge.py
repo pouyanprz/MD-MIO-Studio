@@ -179,6 +179,7 @@ def run(req, cat):
     if op=='loc_sync':
         path=req['path']; old=cat.loc_files.get(path,{}); new=dict(localized_entries(req['text']))
         if old==new:return True
+        cat.scope_catalogue_cache=None
         # Only changed keys need to be re-resolved; preserve the original file order
         # and duplicate-key semantics without visiting all locale files for every key.
         cat.loc_files[path]=new
