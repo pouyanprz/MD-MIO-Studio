@@ -1,4 +1,8 @@
-# MD MIO Studio 0.9.5 — Visual Configuration
+# MD MIO Studio 0.9.6 — Feature Freeze & Cleanup
+
+MIO Settings and New MIO are On Hold until after 1.0. Their buttons are disabled and the extension host rejects new organization configuration and creation requests. Existing staged drafts remain recoverable. Independent equipment scope, Trait Logic and Raw Code remain available. Game Preview remains On Hold.
+
+## Changes in 0.9.5 (historical; MIO Settings and New MIO now disabled)
 
 Open MIO Settings to inspect and stage local organization fields, source-indexed research choices, initial bonus blocks and conditions. Trait Logic exposes individual local condition/effect/AI blocks and special background value, with explicit single-field copying from real reference traits. Failed staging retains the editor input. New MIO appends an explicitly configured organization and English localization to the currently open existing organization file through Draft; Apply All selects the new organization. Existing field identifiers and untouched source are preserved. Inherited fields are explicitly labelled and can be overridden locally when the include is simple; complex includes require source editing. Source-indexed sprites, research and equipment identifiers are checked; conditions and effects are syntax-checked, not semantically evaluated. Initial bonus editing includes a source-backed modifier list using the existing span writer and numeric validation, alongside editable code. Special traits use the documented golden background in Designer. The settings tabs separate General, Research, Conditions, Initial Bonuses and Advanced. Creating an entirely new source file is not included.
 
