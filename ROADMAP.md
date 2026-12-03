@@ -46,7 +46,7 @@ Audit the verified 0.9.6 VSIX (18 files, 158.19 KB), add an explicit package all
 
 ## 0.9.8 — Performance & Stability
 
-Keep the existing Designer UI, editing semantics, source validation and Draft workflow intact. Measure the feature-complete pre-optimization baseline first and compare like-for-like workloads; distinguish cold start, cached start, organization switching, scope editor opening, trait selection, and tree pan/zoom.
+Implementation: direct group membership index, reusable catalogue snapshot, bounded icon cache, reduced scope overlay rebuilds, coalesced refresh and minor scan allocation reduction. CI compares 0.9.7 and 0.9.8 on one synthetic engine fixture. Real-workspace, live VS Code and FPS measurements remain open for release-candidate testing. Keep the existing Designer UI, editing semantics, source validation and Draft workflow intact.
 
 - Profile source enumeration, parsing, persistent cache loading and initial inspection; avoid unnecessary rescans and preserve explicit Rescan and stale-source detection.
 - Profile equipment catalogue construction and sprite decoding; reuse revision-scoped caches and load previews only when needed. Invalidate correctly on source, localization and asset changes.
