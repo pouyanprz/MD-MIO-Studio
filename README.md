@@ -34,7 +34,17 @@ MD MIO Studio is a VS Code extension developed by pouyanprz, a member of the Mil
 3. Run **MD MIO Studio: Open Current File as Tree** or **Open Tree to Side**.
 4. Edit traits, review staged changes, select **Apply All**, then **Save All** in VS Code. Back up or commit your mod files first.
 
-The MD source root is detected from the organization file path. Override it with `mdMioStudio.sourceRoot` if needed. Set `mdMioStudio.pythonPath` for a different Python interpreter or `mdMioStudio.gameRoot` for original game textures. Use **Rescan** after external catalogue changes.
+## Advanced Settings (Optional)
+
+MD MIO Studio automatically detects the Millennium Dawn source folder. If necessary, open VS Code Settings and search for `MD MIO Studio` to configure:
+
+| Setting | Purpose |
+| --- | --- |
+| `mdMioStudio.sourceRoot` | Manually select the Millennium Dawn source folder. |
+| `mdMioStudio.pythonPath` | Specify a different Python executable. |
+| `mdMioStudio.gameRoot` | Specify the HOI4 installation folder for base-game icon textures. |
+
+Use **Rescan** to refresh the catalogue after changing source files externally.
 
 ## Editing safeguards and limitations
 
