@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.0.0 — First Public Release (planned; not yet published)
+
+MD MIO Studio brings together the active visual design, source editing and review tools developed during the private 0.x series.
+
+### Visual MIO design
+- Interactive grid-based tree designer with drag-and-drop, zoom, pan, fit and trait search.
+- Two-way source synchronization and trait navigation between the tree and VS Code.
+- Trait creation, duplication, deletion, multi-selection, group movement, alignment, spacing and clipboard paste with unique tokens.
+- All Parent, Any Parent and Mutual Exclusive dependency editing, with Classic and Smart connection routing.
+
+### Editing and source integration
+- Trait Inspector with supported modifier editing, icon selection and English display-name localization.
+- Heading management with stable localization keys.
+- Source-indexed equipment scope editing for organizations and traits, compatibility validation and equipment filtering.
+- Raw trait code editor with syntax highlighting, indexed suggestions and structural validation.
+- Automatic detection of the MD source root, with explicit configuration overrides.
+
+### Safe editing and performance
+- Persistent staged Draft changes, Review Diff, Apply All, Discard All and bounded Undo/Redo history.
+- Indexed workspace diagnostics, source navigation and read-only audit tooling.
+- Persistent catalogue caching, bounded icon caching and reduced redundant refreshes.
+
+### Distribution
+- GitHub Actions build and regression checks.
+- Trusted Publishing OIDC authentication successfully verified; public Marketplace publishing and final identity migration remain release gates.
+- Native VS Code updates planned for Marketplace installations.
+
+### Deferred features
+MIO Settings, Create New MIO, Trait Logic, Game Preview, graphical N-of-M editing, Trait Description and Smart Modifier Suggestions remain on hold. Static validation is not full HOI4 runtime certification.
+
+---
+
+## Private development history
+
+The following entries document historical 0.x builds. Earlier feature descriptions do not override the active 1.0 feature set above.
+
 ## 0.9.11 — Marketplace Preparation
 
 - Add a dedicated, manually triggered Marketplace workflow with credential-only OIDC verification and gated public VSIX publication.
