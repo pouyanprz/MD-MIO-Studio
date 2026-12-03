@@ -19,6 +19,17 @@ class Engine {
   call(op,fields={}){if(this.closed)return Promise.reject(new Error('Engine unavailable; reopen the editor'));return new Promise((resolve,reject)=>{const id=++this.seq;const timer=setTimeout(()=>{this.fail(new Error('Engine timeout'));this.proc.kill();},120000);this.pending.set(id,{resolve,reject,timer});this.proc.stdin.write(JSON.stringify({id,op,...fields})+'\n');});}
   dispose(){this.fail(new Error('Editor closed'));this.proc.kill();}
 }
+// Derive the root only from the actual MD organization directory structure.
+function resolveSourceRoot(file,configured,workspace){
+  if(configured)return configured;
+  if(!file||!path.isAbsolute(file))return workspace;
+  const org=path.dirname(file),mio=path.dirname(org),common=path.dirname(mio);
+  if(path.basename(org).toLowerCase()==='organizations'&&path.basename(mio).toLowerCase()==='military_industrial_organization'&&path.basename(common).toLowerCase()==='common'){
+    const candidate=path.dirname(common);
+    try{if(fs.statSync(common).isDirectory()&&fs.statSync(org).isDirectory())return candidate;}catch{}
+  }
+  return workspace;
+}
 function activate(context){
   // One persistent catalogue per source/game/Python configuration, shared across editors.
   const pools=new Map(), listeners=new Set(), diffContents=new Map();
@@ -61,7 +72,7 @@ function activate(context){
   }
   const provider={async resolveCustomTextEditor(doc,panel){
     const cfg=vscode.workspace.getConfiguration('mdMioStudio',doc.uri), folder=vscode.workspace.getWorkspaceFolder(doc.uri);
-    const root=cfg.get('sourceRoot')||folder?.uri.fsPath;
+    const root=resolveSourceRoot(doc.uri.fsPath,cfg.get('sourceRoot'),folder?.uri.fsPath);
     if(!root||doc.uri.scheme!=='file'||!vscode.workspace.isTrusted){panel.webview.html='Open a trusted, local Millennium Dawn workspace first.';return;}
     const session=sessionFor(root,cfg),engine=session.engine;
     const media=vscode.Uri.joinPath(context.extensionUri,'media');const web=panel.webview;web.options={enableScripts:true,localResourceRoots:[media]};
@@ -715,4 +726,4 @@ function activate(context){
   }};
   context.subscriptions.push(vscode.window.registerCustomEditorProvider('mdMioStudio.tree',provider,{supportsMultipleEditorsPerDocument:false,webviewOptions:{retainContextWhenHidden:true}}),vscode.commands.registerCommand('mdMioStudio.openSide',openSide),vscode.commands.registerCommand('mdMioStudio.open',async()=>{const doc=vscode.window.activeTextEditor?.document;if(doc)await vscode.commands.executeCommand('vscode.openWith',doc.uri,'mdMioStudio.tree');else vscode.window.showInformationMessage('Open an MD organization TXT file first.');}));
 }
-module.exports={activate};
+module.exports={activate,resolveSourceRoot};
