@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.6 — Feature Freeze & Cleanup
+
+- Disable MIO Settings and New MIO until after 1.0, with visible On Hold buttons and host-side request guards.
+- Retain the deferred implementation and existing staged drafts; independent equipment scope, Trait Logic and Raw Code remain available.
+- Keep Game Preview on hold and update the roadmap for pre-release cleanup, performance and stability.
+- Update webview smoke coverage for disabled organization dialogs and preserve trait logic coverage.
+
 ## 0.9.5 — Visual Configuration (first pass)
 
 - Open searchable research selection by default; raw list remains optional.
