@@ -35,6 +35,26 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual(by['cas_frame']['iconGroup'],'aviation')
         self.assertEqual(by['airframe']['iconOrigin'],'exact')
         self.assertEqual(by['aviation']['iconOrigin'],'exact')
+    def test_group_lookup_matches_direct_membership_order(self):
+        # Compare optimized lookup with the previous exhaustive lookup,
+        # including ordinary model archetypes and overlapping groups.
+        from scope091 import catalogue, index
+        self.cat.groups.update({'z_small':['airframe'], 'a_small':['airframe'],
+                                'model_only':['model_1'], 'large':['airframe','rotor','ship']})
+        for group in self.cat.groups:
+            self.cat.icon_paths['GFX_'+group]='gfx/'+group+'.dds'
+        self.cat.texture_file=lambda key: None
+        rows={r['id']:r for r in catalogue(self.cat)['rows']}
+        for k in ('model_1','rotor','ship','cas_frame'):
+            m=index(self.cat)['meta'].get(k,{})
+            member=m.get('archetype') if m.get('kind')=='equipment' and m.get('archetype') else k
+            groups=sorted((g for g,items in self.cat.groups.items() if k in items or member in items),
+                          key=lambda g:(len(self.cat.groups[g]),g))
+            self.assertTrue(groups)
+            self.assertEqual(rows[k]['iconGroup'],groups[0])
+            self.assertEqual(rows[k]['sprite'],'GFX_'+groups[0])
+        self.assertEqual(rows['airframe']['iconOrigin'],'exact')
+        self.assertEqual(rows['model_1']['iconGroup'],'a_small')
     def test_edits_atomic(self):
         changed=self.call('organization',['mixed'])
         self.assertEqual(inspect(changed,self.cat)['scope'],['mixed'])
