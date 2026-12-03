@@ -53,7 +53,7 @@ BONUS=('equipment_bonus','production_bonus','organization_modifier')
 class Catalogue:
     def __init__(self): self.reset()
     def reset(self):
-        self.org={}; self.settings_icon_options=None; self.settings_reference_cache=None; self.states={}; self.country_tags={}; self.technology_ids={}; self.equipment={}; self.equipment_meta={}; self.scope_index_cache=None; self.groups={}; self.categories={}; self.icons={}; self.icon_paths={}; self.icon_cache={}; self.icon_file_cache={}; self.game_root=None; self.mods={}; self.samples=collections.defaultdict(list); self.loc={}; self.loc_files={}; self.loc_sources={}; self.mio_icons=set(); self.errors=[]; self.files=0; self.fingerprint=''; self.asset_root=None; self.scan_stats={}
+        self.org={}; self.settings_icon_options=None; self.settings_reference_cache=None; self.states={}; self.country_tags={}; self.technology_ids={}; self.equipment={}; self.equipment_meta={}; self.scope_index_cache=None; self.scope_catalogue_cache=None; self.groups={}; self.categories={}; self.icons={}; self.icon_paths={}; self.icon_cache={}; self.icon_file_cache={}; self.game_root=None; self.mods={}; self.samples=collections.defaultdict(list); self.loc={}; self.loc_files={}; self.loc_sources={}; self.mio_icons=set(); self.errors=[]; self.files=0; self.fingerprint=''; self.asset_root=None; self.scan_stats={}
     # Cache only parsed source contributions, never executable data or edits. A file's
     # stat signature is checked on every scan, including additions/deletions.
     CACHE_SCHEMA=4
