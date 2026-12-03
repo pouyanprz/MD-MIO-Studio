@@ -59,7 +59,7 @@ Implementation: direct group membership index, reusable catalogue snapshot, boun
 
 ## 0.9.9 — Release Candidate
 
-Final verification after performance optimization, full MD workspace tests, game-side validation of representative organizations, documentation, installation/update testing, and regression fixes. No new major feature scope.
+Add a read-only source audit and synthetic CI regression; record live acceptance gates in RELEASE_CHECKLIST.md. The uploaded archive snapshot has passed an independent lexical inventory check; full engine audit against the actual MD checkout, live VS Code and game-side acceptance remain outstanding. No new major feature scope.
 
 ## 0.9.8 — Verified synthetic benchmark
 
