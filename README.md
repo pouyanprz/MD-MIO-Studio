@@ -1,4 +1,8 @@
-# MD MIO Studio 0.9.7 — Production Cleanup
+# MD MIO Studio 0.9.8 — Performance & Stability
+
+## Changes in 0.9.8
+
+Reuse scanned equipment catalogue snapshots and index direct group membership once per request. Bound icon preview cache to 2048 entries and 32 MiB of encoded image data. Avoid rebuilding tree scope overlays on trait selection and coalesce obsolete refresh requests. Preserve editing, Draft, localization and scope semantics. CI compares the engine against 0.9.7 with a fixed synthetic fixture; real MD and live VS Code timing remain unverified.
 
 ## Quick start
 
