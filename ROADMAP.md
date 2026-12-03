@@ -42,7 +42,7 @@ Disable MIO Settings and New MIO in the UI and extension host. Retain their impl
 
 ## 0.9.7 — Production Cleanup
 
-Finalize packaging, documentation, diagnostics and release readiness. Retain repository history, tests and user drafts. Do not remove working functionality or deferred source merely to reduce package size.
+Audit the verified 0.9.6 VSIX (18 files, 158.19 KB), add an explicit package allowlist, and clarify current installation, Draft and diagnostic limitations. Preserve extension identity, repository history, tests, user drafts and deferred source. Keep performance optimization and full live MD validation for 0.9.8–0.9.9.
 
 ## 0.9.8 — Performance & Stability
 
