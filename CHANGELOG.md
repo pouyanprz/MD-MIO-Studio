@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.9 — Release Candidate
+
+- Add a read-only MD source audit for cold/warm catalogue equivalence, representative MIO inspection and indexed diagnostics.
+- Add synthetic regression coverage for audit source isolation and representative inspection.
+- Document real-workspace, installation, Draft and runtime acceptance gates. Full live validation remains outstanding.
+
 ## 0.9.8 — Performance & Stability
 
 - Index direct equipment group membership and reuse catalogue snapshots; invalidate on scan or localization change.

@@ -1,4 +1,8 @@
-# MD MIO Studio 0.9.8 — Performance & Stability
+# MD MIO Studio 0.9.9 — Release Candidate
+
+## Changes in 0.9.9
+
+Read-only source audit and release acceptance checklist are available in the repository. CI exercises the audit on synthetic source. Use `python scripts/audit099.py "<MD source folder>"` from the repository checkout for a local source audit. Full live MD/VS Code and in-game acceptance are still required; no new editing features are enabled.
 
 ## Changes in 0.9.8
 
