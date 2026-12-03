@@ -43,10 +43,6 @@ The MD source root is detected from the organization file path. Override it with
 - MIO Settings, Create New MIO, Trait Logic, Game Preview, graphical N-of-M editing, Trait Description and Smart Modifier Suggestions are on hold. Existing script remains editable through the appropriate raw or native source editor.
 - Unstaged raw input is session-local. Stage or reset it before closing. Drafts are not source-file saves.
 - No game assets or MD source archives are redistributed with the extension.
-## Upgrading from a private test build
-
-Save wanted drafts in the old extension, then disable `local-development.md-mio-studio` and reload VS Code before using `pouyanprz.md-mio-studio`. Existing `mdMioStudio.*` settings are retained; extension-specific drafts and preferences do not automatically transfer. Keep the old build until you have verified your work.
-
 ## Credits
 
 Developed by pouyanprz, Millennium Dawn development team member, for the Millennium Dawn modding community.
