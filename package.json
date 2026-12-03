@@ -1,9 +1,9 @@
 {
   "name": "md-mio-studio",
   "displayName": "MD MIO Studio",
-  "description": "Graphical Millennium Dawn MIO editor",
-  "version": "0.9.11",
-  "publisher": "local-development",
+  "description": "Visual Military Industrial Organization editor for Hearts of Iron IV: Millennium Dawn",
+  "version": "1.0.0",
+  "publisher": "pouyanprz",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -101,6 +101,15 @@
     "media/*.js",
     "media/*.css",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "media/icon.png"
+  ],
+  "icon": "media/icon.png",
+  "keywords": [
+    "HOI4",
+    "Hearts of Iron IV",
+    "Millennium Dawn",
+    "MIO",
+    "modding"
   ]
 }
