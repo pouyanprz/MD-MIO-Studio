@@ -24,8 +24,8 @@ MD MIO Studio brings together the active visual design, source editing and revie
 
 ### Distribution
 - GitHub Actions build and regression checks.
-- Trusted Publishing OIDC authentication successfully verified; public Marketplace publishing and final identity migration remain release gates.
-- Native VS Code updates planned for Marketplace installations.
+- Trusted Publishing OIDC authentication successfully verified; final publisher identity and packaged extension icon configured. Public publishing remains gated by approval.
+- Native VS Code updates for Marketplace installations after publication. Legacy private installations use a different extension identity; follow the README migration instructions.
 
 ### Deferred features
 MIO Settings, Create New MIO, Trait Logic, Game Preview, graphical N-of-M editing, Trait Description and Smart Modifier Suggestions remain on hold. Static validation is not full HOI4 runtime certification.
