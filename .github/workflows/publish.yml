@@ -1,0 +1,71 @@
+name: Marketplace publishing
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Verify OIDC only, or publish a tested public release
+        type: choice
+        options: [verify, publish]
+        default: verify
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && inputs.mode == 'verify'
+    runs-on: ubuntu-latest
+    environment: marketplace
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Verify token exchange without publishing
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          const url = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          url.searchParams.set('audience','marketplace.visualstudio.com');
+          const response = await fetch(url,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN,Accept:'application/json'},redirect:'error'});
+          if(!response.ok) throw Error('GitHub OIDC HTTP '+response.status);
+          const {value}=await response.json();
+          if(typeof value!=='string'||!value) throw Error('Missing GitHub OIDC token');
+          const exchange=await fetch('https://marketplace.visualstudio.com/_apis/gallery/token?api-version=7.2-preview.1',{method:'POST',headers:{Authorization:'FederatedToken '+value,Accept:'application/json','Content-Type':'application/json','User-Agent':'vsce'},body:JSON.stringify({publisherName:'pouyanprz'}),redirect:'error'});
+          if(!exchange.ok) throw Error('Marketplace OIDC exchange HTTP '+exchange.status);
+          const {credential}=await exchange.json();
+          if(typeof credential!=='string'||!credential) throw Error('Missing Marketplace credential');
+          console.log('Marketplace OIDC exchange successful. Nothing published.');
+          JS
+  publish:
+    if: github.ref == 'refs/heads/main' && inputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    environment: marketplace
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Require exact released version and verified VSIX
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          node -e "const p=require('./package.json');if(p.publisher!=='pouyanprz'||p.name!=='md-mio-studio'||!/^([1-9][0-9]*)\\.[0-9]+\\.[0-9]+$/.test(p.version))process.exit(1)"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/v$version" --jq .sha)" = "$GITHUB_SHA"
+          mkdir dist
+          gh release download "v$version" --pattern "MD_MIO_Studio_v${version}.vsix" --dir dist
+          python - <<'PY'
+          import json, pathlib, zipfile
+          p=json.loads(pathlib.Path('package.json').read_text())
+          with zipfile.ZipFile(next(pathlib.Path('dist').glob('*.vsix'))) as z:
+              m=json.loads(z.read('extension/package.json'))
+              assert z.testzip() is None
+              assert all(m[k]==p[k] for k in ('publisher','name','version'))
+              assert m.get('icon') and 'extension/'+m['icon'] in z.namelist()
+          PY
+      - name: Publish exact release VSIX
+        run: npx --yes @vscode/vsce@4.0.2 publish --oidc --packagePath dist/*.vsix
