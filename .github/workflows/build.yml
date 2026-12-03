@@ -180,6 +180,30 @@ jobs:
           test -f "$asset"
           python3 scripts/release_notes.py "$VERSION" CHANGELOG.md > /tmp/md-mio-release-notes.md
 
+          # One-time correction of the private, never Marketplace-published 1.0.0.
+          # Only the explicitly identified old release and tag may be updated.
+          if [[ "$VERSION" == "1.0.0" && "$GITHUB_REPOSITORY" == "pouyanprz/MD-MIO-Studio" ]]; then
+            old="bff5a0e425de176c8c786494f41325d0fe9aad4c"
+            target="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha 2>/dev/null || true)"
+            if [[ "$target" == "$old" ]]; then
+              test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true
+              test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .id)" = 467596807
+              test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .immutable)" = false
+              test "$(gh api "repos/$GITHUB_REPOSITORY/compare/$old...$GITHUB_SHA" --jq .status)" = ahead
+              test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.assets | length')" = 1
+              test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.assets[0].name')" = "MD_MIO_Studio_v1.0.0.vsix"
+              # Replace only the named package, then advance the tag without force.
+              gh release upload "$tag" "$asset" --clobber --repo "$GITHUB_REPOSITORY"
+              digest="sha256:$(sha256sum "$asset" | cut -d ' ' -f1)"
+              test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.assets[0].digest')" = "$digest"
+              gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file /tmp/md-mio-release-notes.md
+              gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" -f sha="$GITHUB_SHA" -F force=false >/dev/null
+              test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha)" = "$GITHUB_SHA"
+              echo "Corrected the private 1.0.0 package; all other releases preserved." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+
           # Listing releases distinguishes an absent release from an API failure.
           existing="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')"
           if grep -Fxq "$tag" <<< "$existing"; then
