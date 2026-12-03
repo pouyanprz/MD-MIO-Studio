@@ -1,4 +1,8 @@
-# MD MIO Studio 0.9.10 — MD Integration & Compatibility
+# MD MIO Studio 0.9.11 — Marketplace Preparation
+
+## Changes in 0.9.11
+
+Prepare gated Marketplace publishing with GitHub Actions OIDC. The default workflow action verifies credentials without publishing. Public publishing requires a verified GitHub release at version 1.0.0 or later, the final publisher identity and packaged icon. The private test extension retains its existing publisher until migration is ready.
 
 ## Changes in 0.9.10
 
